@@ -32,6 +32,17 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const write = process.argv.includes("--write");
 
+/** sc-gear: SC_GEAR_DIR as tools/sclang/build.sh resolves it ("none": without). */
+const GEAR_ENV = process.env.SC_GEAR_DIR ?? "";
+const GEAR_DIR = GEAR_ENV === "none" ? ""
+  : GEAR_ENV || (fs.existsSync(path.join(ROOT, "gear/juno106/plugin/KR106.cpp")) ? path.join(ROOT, "gear") : "");
+const GEAR = !GEAR_DIR ? [] : [
+  ["juno106/plugin", "KR106.cpp"],
+  ["tr808/plugin", "TR808.cpp"],
+  ["tr909/plugin", "TR909.cpp"],
+  ["a3630/plugin", "A3630.cpp"],
+].filter(([dir, file], i) => i === 0 || fs.existsSync(path.join(GEAR_DIR, dir, file))).map(([dir]) => dir);
+
 /**
  * Where to look, and it must match what the link line actually includes.
  *
@@ -41,6 +52,11 @@ const write = process.argv.includes("--write");
  */
 const SOURCES = [
   { dir: "third_party/supercollider/server/plugins", required: true },
+  // sc-gear's UGens, from the checkout the build was given (SC_GEAR_DIR, see
+  // tools/sclang/build.sh) or, unset, the copy in gear/ (E9-284) — the same
+  // rule as build.sh, so the list says what the link line has. KR106 always,
+  // the others when the checkout has them.
+  ...GEAR.map((g) => ({ dir: path.relative(ROOT, path.join(GEAR_DIR, g)), required: true })),
   // ONLY THE SETS ON THE LINK LINE. Scanning the whole checkout would
   // promise the server UGens it does not have, which is this file's own
   // failure mode inverted. Keep in step with `sc3_plugin_targets` in

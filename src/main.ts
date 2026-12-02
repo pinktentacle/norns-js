@@ -1758,10 +1758,20 @@ async function main(): Promise<void> {
    *
    * The screen canvas divides it back out (see `zoom` in CanvasOptions), so
    * 128x64 still lands on whole device pixels.
+   *
+   * E9-283 — EXCEPT THE RAIL AND WHAT HANGS OFF IT, which `--unzoom` puts
+   * back at 100% (index.html). The rail grew with the page and took the
+   * width the devices then had to give up: at 250% in a 604 px window the
+   * rail was enormous and the norns smaller than at 100%. The toolbar is
+   * the browser's chrome, not the page's; and the zoom bar no longer moves
+   * under the finger that drags it.
    */
   const applyZoom = (): void => {
     const z = settings.zoom;
-    document.documentElement.style.zoom = z === 1 ? "" : String(z);
+    const root = document.documentElement.style;
+    root.zoom = z === 1 ? "" : String(z);
+    if (z === 1) root.removeProperty("--unzoom");
+    else root.setProperty("--unzoom", String(1 / z));
   };
   applyZoom();
   /** Set once the stage exists; until then nothing can be arranging. */

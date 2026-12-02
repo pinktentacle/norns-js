@@ -204,10 +204,10 @@ index 27f33034ba79865d3ff513011c8599ab3eb2fa94..20872d5331e463f4514a522f861c6c1e
 +    ENV['HOME'] = '/home/we';
 +});
 diff --git a/server/plugins/CMakeLists.txt b/server/plugins/CMakeLists.txt
-index e54fed7713d40ecd17e094383baa67b8c1bde745..c105f20752930b2b1624d633efa9d9e4d03656c1 100644
+index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d4037735600 100644
 --- a/server/plugins/CMakeLists.txt
 +++ b/server/plugins/CMakeLists.txt
-@@ -107,6 +107,768 @@ foreach(plugin_src ${plugin_sources})
+@@ -107,6 +107,836 @@ foreach(plugin_src ${plugin_sources})
      endif()
  endforeach()
  
@@ -584,6 +584,74 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..c105f20752930b2b1624d633efa9d9e4
 +        endif()
 +        list(APPEND plugins x_${x_name})
 +    endforeach()
++endif()
++
++# --- norns-js: UGens from a local sc-gear checkout -----------------------
++#
++# KR106 (the Ultramaster KR-106 Juno engine, GPL-3.0), built only when
++# SC_GEAR_DIR names a checkout of sc-gear. Empty by default: a normal build
++# is the same as before.
++if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/juno106/plugin/KR106.cpp")
++    message(STATUS "sc-gear: building KR106 from ${SC_GEAR_DIR}")
++    add_library(gear_KR106 ${TYPE} "${SC_GEAR_DIR}/juno106/plugin/KR106.cpp")
++    target_link_libraries(gear_KR106 PRIVATE plugin_common)
++    target_include_directories(gear_KR106 PRIVATE
++        "${SC_GEAR_DIR}/juno106/kr106" "${SC_GEAR_DIR}/juno106/plugin")
++    # The engine holds std::atomic members: under wasm its object must carry
++    # the atomics feature, as ByteBeat's does, or wasm-ld refuses the link.
++    target_compile_options(gear_KR106 PRIVATE -pthread)
++    list(APPEND plugins gear_KR106)
++endif()
++# TR808 (the TR-808's voicing board, Lemus's circuit solver and netlists,
++# AGPL-3.0), when the checkout has it. The netlists come as a header
++# generated in sc-gear (tr808/plugin/generated). The solver includes SSE2
++# intrinsics, which emscripten maps onto wasm SIMD.
++if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/tr808/plugin/TR808.cpp")
++    message(STATUS "sc-gear: building TR808 from ${SC_GEAR_DIR}")
++    add_library(gear_TR808 ${TYPE}
++        "${SC_GEAR_DIR}/tr808/plugin/TR808.cpp"
++        "${SC_GEAR_DIR}/tr808/lemus/core/circuit.cpp"
++        "${SC_GEAR_DIR}/tr808/lemus/core/voiceboard.cpp"
++        "${SC_GEAR_DIR}/tr808/lemus/core/oversampler.cpp")
++    target_link_libraries(gear_TR808 PRIVATE plugin_common)
++    target_include_directories(gear_TR808 PRIVATE
++        "${SC_GEAR_DIR}/tr808/lemus/core" "${SC_GEAR_DIR}/tr808/plugin/generated")
++    set_target_properties(gear_TR808 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
++    target_compile_options(gear_TR808 PRIVATE -pthread -O3 -msimd128 -msse2
++        -fno-builtin-memcpy -fno-builtin-memmove)
++    list(APPEND plugins gear_TR808)
++endif()
++# TR909 likewise (Lemus's TR-909 voicing board, AGPL-3.0). Its sample voices
++# take Roland's ROM images from buffers at run time; none is built in.
++if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/tr909/plugin/TR909.cpp")
++    message(STATUS "sc-gear: building TR909 from ${SC_GEAR_DIR}")
++    add_library(gear_TR909 ${TYPE}
++        "${SC_GEAR_DIR}/tr909/plugin/TR909.cpp"
++        "${SC_GEAR_DIR}/tr909/plugin/TR909R.cpp"
++        "${SC_GEAR_DIR}/tr909/lemus/core/circuit.cpp"
++        "${SC_GEAR_DIR}/tr909/lemus/core/voiceboard.cpp"
++        "${SC_GEAR_DIR}/tr909/lemus/core/oversampler.cpp"
++        "${SC_GEAR_DIR}/tr909/lemus/core/noise.cpp"
++        "${SC_GEAR_DIR}/tr909/lemus/core/hihat.cpp"
++        "${SC_GEAR_DIR}/tr909/lemus/core/cymbals.cpp")
++    target_link_libraries(gear_TR909 PRIVATE plugin_common)
++    target_include_directories(gear_TR909 PRIVATE
++        "${SC_GEAR_DIR}/tr909/lemus/core" "${SC_GEAR_DIR}/tr909/plugin/generated")
++    set_target_properties(gear_TR909 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
++    target_compile_options(gear_TR909 PRIVATE -pthread -O3 -msimd128 -msse2
++        -fno-builtin-memcpy -fno-builtin-memmove)
++    list(APPEND plugins gear_TR909)
++endif()
++# A3630 (the Alesis 3630 compressor: its service manual's control path, the
++# VCA after dirty630; GPL-3.0), when the checkout has it.
++if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/a3630/plugin/A3630.cpp")
++    message(STATUS "sc-gear: building A3630 from ${SC_GEAR_DIR}")
++    add_library(gear_A3630 ${TYPE} "${SC_GEAR_DIR}/a3630/plugin/A3630.cpp")
++    target_link_libraries(gear_A3630 PRIVATE plugin_common)
++    target_include_directories(gear_A3630 PRIVATE
++        "${SC_GEAR_DIR}/a3630/core" "${SC_GEAR_DIR}/a3630/dirty630")
++    target_compile_options(gear_A3630 PRIVATE -pthread -O3)
++    list(APPEND plugins gear_A3630)
 +endif()
 +
 +# --- norns-js E9-35: PortedPlugins, compiled IN -------------------------
@@ -976,7 +1044,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..c105f20752930b2b1624d633efa9d9e4
  # BelaUGens
  
  if(AUDIOAPI STREQUAL bela)
-@@ -299,6 +1061,12 @@ if(NOT NO_LIBSNDFILE)
+@@ -299,6 +1129,12 @@ if(NOT NO_LIBSNDFILE)
          if (APPLE)
              target_link_libraries(DiskIO_UGens PRIVATE "-framework CoreServices")
          endif()
@@ -1030,10 +1098,10 @@ index e07fe78c9dace7ab599b4cd01205990987fcd043..1d15fd637c99048b84977c505e067e1e
  PluginLoad(ML_UGens) {
      ft = inTable;
 diff --git a/server/plugins/SC_StaticPlugins.h b/server/plugins/SC_StaticPlugins.h
-index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..7ba0d7e3164f38fb37ebafb0e5b3f56a6e1b37ef 100644
+index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b95b590dfa 100644
 --- a/server/plugins/SC_StaticPlugins.h
 +++ b/server/plugins/SC_StaticPlugins.h
-@@ -52,9 +52,230 @@ void Test_Load(InterfaceTable* table);
+@@ -52,9 +52,245 @@ void Test_Load(InterfaceTable* table);
  void PhysicalModeling_Load(InterfaceTable* table);
  void Demand_Load(InterfaceTable* table);
  void DynNoise_Load(InterfaceTable* table);
@@ -1182,6 +1250,21 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..7ba0d7e3164f38fb37ebafb0e5b3f56a
 +void ByteBeat_Load(InterfaceTable* table);
 +#    endif
 +
++// norns-js: KR106, from a local sc-gear checkout (SC_GEAR_DIR).
++#    ifdef SC_GEAR_PLUGINS
++void KR106_Load(InterfaceTable* table);
++#    endif
++#    ifdef SC_GEAR_TR808
++void TR808_Load(InterfaceTable* table);
++#    endif
++#    ifdef SC_GEAR_TR909
++void TR909_Load(InterfaceTable* table);
++void TR909R_Load(InterfaceTable* table);
++#    endif
++#    ifdef SC_GEAR_A3630
++void A3630_Load(InterfaceTable* table);
++#    endif
++
 +// norns-js E9-35: PortedPlugins. The pack seven catalogue scripts wait on
 +// — AnalogTape, AnalogChew, AnalogDegrade, AnalogLoss,
 +// AnalogVintageDistortion, Fverb and Fverb2 — built from
@@ -1264,7 +1347,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..7ba0d7e3164f38fb37ebafb0e5b3f56a
  #    ifndef NO_LIBSNDFILE
  void DiskIO_Unload();
  #    endif
-@@ -91,6 +312,155 @@ void loadStaticPlugins(InterfaceTable* table) {
+@@ -91,6 +327,168 @@ void loadStaticPlugins(InterfaceTable* table) {
      iPhone_Load(table);
  #    endif
      FFT_UGens_Load(table);
@@ -1355,6 +1438,19 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..7ba0d7e3164f38fb37ebafb0e5b3f56a
 +    TrianglePTRUGens_Load(table);
 +    ByteBeat_Load(table);
 +#    endif
++#    ifdef SC_GEAR_PLUGINS
++    KR106_Load(table);
++#    endif
++#    ifdef SC_GEAR_TR808
++    TR808_Load(table);
++#    endif
++#    ifdef SC_GEAR_TR909
++    TR909_Load(table);
++    TR909R_Load(table);
++#    endif
++#    ifdef SC_GEAR_A3630
++    A3630_Load(table);
++#    endif
 +#    ifdef PORTED_PLUGINS
 +    AnalogChewUGens_Load(table);
 +    AnalogDegradeUGens_Load(table);
@@ -1421,10 +1517,10 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..7ba0d7e3164f38fb37ebafb0e5b3f56a
  
  void unloadStaticPlugins() {
 diff --git a/server/scsynth/CMakeLists.txt b/server/scsynth/CMakeLists.txt
-index 75c228c87672e3e94c40b1e72e800f55e1b78068..fd11dd86db42b4be92cc3021794a0255f3dc2b22 100644
+index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3cf471bdf2 100644
 --- a/server/scsynth/CMakeLists.txt
 +++ b/server/scsynth/CMakeLists.txt
-@@ -234,6 +234,55 @@ endif()
+@@ -234,6 +234,68 @@ endif()
  
  if(STATIC_PLUGINS)
      target_compile_definitions(libscsynth PRIVATE "-DSTATIC_PLUGINS")
@@ -1454,6 +1550,19 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..fd11dd86db42b4be92cc3021794a0255
 +    if(SC_EXTRA_DIR AND EXISTS "${SC_EXTRA_DIR}")
 +        target_compile_definitions(libscsynth PRIVATE "-DSC_EXTRA_PLUGINS")
 +    endif()
++    # norns-js: KR106 from a local sc-gear checkout, when one is named.
++    if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/juno106/plugin/KR106.cpp")
++        target_compile_definitions(libscsynth PRIVATE "-DSC_GEAR_PLUGINS")
++    endif()
++    if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/tr808/plugin/TR808.cpp")
++        target_compile_definitions(libscsynth PRIVATE "-DSC_GEAR_TR808")
++    endif()
++    if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/tr909/plugin/TR909.cpp")
++        target_compile_definitions(libscsynth PRIVATE "-DSC_GEAR_TR909")
++    endif()
++    if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/a3630/plugin/A3630.cpp")
++        target_compile_definitions(libscsynth PRIVATE "-DSC_GEAR_A3630")
++    endif()
 +    # norns-js E9-35: PortedPlugins, its own checkout and its own variable.
 +    if(PORTED_PLUGINS_DIR AND EXISTS "${PORTED_PLUGINS_DIR}")
 +        target_compile_definitions(libscsynth PRIVATE "-DPORTED_PLUGINS")
@@ -1480,7 +1589,7 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..fd11dd86db42b4be92cc3021794a0255
      # add plugin archives
      target_link_libraries(libscsynth PRIVATE ${static_plugins})
  endif()
-@@ -326,8 +375,63 @@ elseif(AUDIOAPI STREQUAL webaudio)
+@@ -326,8 +388,63 @@ elseif(AUDIOAPI STREQUAL webaudio)
          --bind -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME='ScSynth'
          --pre-js "${CMAKE_SOURCE_DIR}/platform/wasm/scsynth.pre.js"
          -sEXPORTED_FUNCTIONS=['_malloc','_free','_webOscBindingAnchor']

@@ -58,7 +58,7 @@
     "blockers": "node tools/build-blockers.mjs"
   },
   "main": "desktop/main.js",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "author": "pinktentacle",
   "homepage": "https://norns-js.pages.dev/",
   "repository": {

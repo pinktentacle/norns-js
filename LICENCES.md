@@ -126,6 +126,23 @@ in [`PINS.md`](PINS.md), and the build script that produced the binary.
 Nothing here is modified. All three are vendored unpatched, and
 `tools/pins.mjs --check` fails if that stops being true.
 
+## sc-gear's UGens, compiled into scsynth (E9-284)
+
+Five more UGens, built from [`gear/`](gear/README.md), a copy of sc-gear
+kept in this repository so that every build has them and the source of what
+is linked is published with it.
+
+| folder | licence | what |
+|---|---|---|
+| `gear/juno106` | GPL-3.0 | `KR106`: the Ultramaster KR-106's Juno-106 engine, unmodified |
+| `gear/tr808`, `gear/tr909` | AGPL-3.0 | `TR808`, `TR909`, `TR909R`: Lemus's voicing-board solver and netlists |
+| `gear/a3630` | GPL-3.0 | `A3630`: after dirty630 |
+| `gear` (root), `gear/mt2` | MIT | sc-gear's own wrappers, and the `MT2` class |
+
+GPL-3.0 and AGPL-3.0 combine by §13 of each, and norns-js is AGPL-3.0, so
+the whole is offered under it. No Roland ROM is included: the TR-909's
+sample voices take ROM images at run time and are silent without them.
+
 ## The notices that travel with the build (E9-75)
 
 This page is the argument and `SETTINGS > ABOUT` is the offer.

@@ -43,6 +43,11 @@ export const COMPONENTS: readonly Component[] = [
   { what: "FFTW", who: "Matteo Frigo and Steven G. Johnson, MIT", licence: "GPL-2.0-or-later" },
   { what: "ByteBeat, PulsePTR, TrianglePTR, FormantTriPTR", who: "their authors", licence: "GPL-3.0-or-later" },
   { what: "softcut-lib", who: "monome", licence: "GPL-3.0" },
+  // E9-284 — sc-gear's UGens, built from gear/ into scsynth.
+  { what: "sc-gear", who: "the sc-gear contributors", licence: "MIT" },
+  { what: "Ultramaster KR-106", who: "kayrockscreenprinting and contributors", licence: "GPL-3.0" },
+  { what: "Lemus", who: "the Lemus contributors", licence: "AGPL-3.0" },
+  { what: "dirty630", who: "minusro", licence: "GPL-3.0" },
   // E9-117 — the interpreter is PUC Lua now, compiled from source by
   // `tools/lua53/build.sh`. It IS distributed: 232 KB of wasm in the
   // bundle, which is what puts it on this list.

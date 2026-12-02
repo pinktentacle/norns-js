@@ -103,6 +103,18 @@ export function createStage(opts: StageOptions): Stage {
 
   const visible = (d: StageDevice): boolean => !d.el.hidden;
   const stageWidth = (): number => Math.max(MIN_W, stage.clientWidth);
+  /**
+   * E9-283 — THE WIDTH A DEVICE MAY TAKE, which zooming in makes larger.
+   *
+   * The stage is in layout pixels, and a zoomed page has fewer of them: at
+   * 250% a 604 px window is a 180 px stage. Clamped to that, a device that
+   * already filled the window at 100% could not grow, and as the rail grew
+   * it shrank. Zooming in is asking for a bigger instrument, so the room is
+   * the stage as it is at 100%, and past the window the page scrolls, as a
+   * browser's own zoom does. Zooming out changes nothing: the stage is
+   * wider than ever then, and the devices keep their size in layout pixels.
+   */
+  const room = (): number => Math.round(stageWidth() * Math.max(1, settings.zoom));
 
   const kindNow = (): MachineKind => opts.kind?.() ?? "normal";
 
@@ -144,7 +156,7 @@ export function createStage(opts: StageOptions): Stage {
 
   /** What a device would be, on this machine, if nobody had arranged it. */
   const defaultWidth = (id: DeviceId): number => {
-    const sw = stageWidth();
+    const sw = room();
     const kind = kindNow();
     if (kind === "normal") return Math.min(DESK_W, sw);
     const shown = devices.filter(visible);
@@ -176,7 +188,7 @@ export function createStage(opts: StageOptions): Stage {
   const widthFor = (id: DeviceId): number => {
     const stored = settings.layout[id]?.w;
     const want = stored ?? defaultWidth(id);
-    return Math.max(MIN_W, Math.min(want, stageWidth()));
+    return Math.max(MIN_W, Math.min(want, room()));
   };
 
   const apply = (el: HTMLElement, x: number, y: number, w: number): void => {
@@ -267,7 +279,9 @@ export function createStage(opts: StageOptions): Stage {
         first = false;
         continue;
       }
-      const x = twoColumns ? sw - d.el.offsetWidth : (sw - d.el.offsetWidth) / 2;
+      // never left of the stage: a device zoomed wider than it (room above)
+      // runs off to the right, where the page scrolls to it
+      const x = Math.max(0, twoColumns ? sw - d.el.offsetWidth : (sw - d.el.offsetWidth) / 2);
       stacked.set(d.id, { x, y });
       y += d.el.offsetHeight + GAP;
     }

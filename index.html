@@ -72,6 +72,19 @@
     font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     display: flex; flex-direction: column; align-items: center; gap: 22px;
   }
+  /*
+    E9-283 — the rail is not zoomed (`--unzoom` below), so neither is the
+    room left for it: 46 px on the screen at any zoom, not 115 at 250% and
+    23 at 50%, which was under the rail.
+  */
+  body { padding-right: calc(46px * var(--unzoom, 1)); }
+  /*
+    E9-283 — THE RAIL AND ITS PANELS STAY AT 100%. The page's zoom (main.ts)
+    is on the root; `--unzoom` is its inverse, and zoom multiplies down the
+    tree, so these come out at 1 whatever the page is at. They are anchored
+    to the rail's icons in pixels, so they have to be the rail's size.
+  */
+  :is(.rail, .dv, .sp) { zoom: var(--unzoom, 1); }
   h1 { font-size: 12px; margin: 0; letter-spacing: .18em; color: var(--dim); font-weight: normal; }
 
   /* ------------------------------------------------------- the top line */

@@ -78,6 +78,20 @@ for c in emcc.bat emcc.exe emcc; do
 done
 [ -z "$EMCC" ] && { echo "no emcc found under $EMSDK_P"; exit 1; }
 
+# --- sc-gear ----------------------------------------------------------------
+# SC_GEAR_DIR=/path/to/sc-gear builds its UGens in: KR106, TR808, TR909 and
+# TR909R, A3630 (see third_party/supercollider/server/plugins/CMakeLists.txt).
+# E9-284: unset, it is the copy in this repository, gear/, so that every
+# build has them; SC_GEAR_DIR=none builds without.
+if [ -z "${SC_GEAR_DIR:-}" ] && [ -f "$ROOT/gear/juno106/plugin/KR106.cpp" ]; then
+  SC_GEAR_DIR="$ROOT/gear"
+fi
+if [ "${SC_GEAR_DIR:-}" = "none" ]; then SC_GEAR_DIR=""; fi
+if [ -n "${SC_GEAR_DIR:-}" ]; then
+  SC_GEAR_DIR="$(w "$SC_GEAR_DIR")"
+  echo "sc-gear  : $SC_GEAR_DIR"
+fi
+
 # --- sc3-plugins ------------------------------------------------------------
 # wasm has no dlopen, so UGens that are not on the link line do not exist.
 # 15 of the 51 .sc files under ~/dust/code reach one (Decimator, DFM1, SVF,
@@ -282,7 +296,7 @@ SCSYNTH_MEMORY="${SCSYNTH_MEMORY:-536870912}"
   -DPORTED_PLUGINS_DIR="$PORTED_PLUGINS" \
   -DDAISYSP_DIR="$DAISYSP" \
   -DEIGEN_DIR="$EIGEN" \
-  -DSC_EXTRA_DIR="$SC_EXTRA" \
+  -DSC_EXTRA_DIR="$SC_EXTRA"   -DSC_GEAR_DIR="${SC_GEAR_DIR:-}" \
   -DFFTW3F_INCLUDE="$FFTW3F_INCLUDE" \
   -DSC_WASM_INITIAL_MEMORY="$SCSYNTH_MEMORY" \
   -DNO_AVAHI=yes \
