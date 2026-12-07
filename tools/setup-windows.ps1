@@ -4,7 +4,7 @@
   Put the tools norns-js needs on a Windows machine, and nothing else.
 
 .DESCRIPTION
-  E9-77. Two machines are involved in publishing this and they need very
+  Two machines are involved in publishing this and they need very
   different things, so this takes a role:
 
     -Role publish   git and Node. Enough to make the repository, push it, and
@@ -149,7 +149,7 @@ function Require-Tool {
 
     # A TOOL THAT WILL NOT SAY ITS VERSION IS NOT A TOOL.
     #
-    # E9-82, found on a real machine and not here. Windows plants App
+    # Found on a real machine and not here. Windows plants App
     # Execution Aliases in `…\AppData\Local\Microsoft\WindowsApps` — zero-byte
     # stubs that Get-Command reports as an Application. `python.exe` is one
     # of them, and running it prints "Python est introuvable ; exécutez sans
@@ -296,7 +296,7 @@ function Install-Emsdk {
 
   # ASKED BEFORE THE 2 GB, not after.
   #
-  # E9-82, measured on a real machine: the clone and the checkout succeeded,
+  # Measured on a real machine: the clone and the checkout succeeded,
   # `install 4.0.18` printed "Python est introuvable ; exécutez sans
   # arguments à installer à partir du Microsoft Store", and the only clue
   # was a message about something else entirely, two gigabytes in.
@@ -377,7 +377,7 @@ function Install-NodeModules {
     Ok "node_modules" "present"
     return
   }
-  # `ci` AND NOT `install` WHEN THERE IS A LOCKFILE. E9-95. `npm install`
+  # `ci` AND NOT `install` WHEN THERE IS A LOCKFILE. `npm install`
   # resolves the ranges in package.json afresh and may write a different
   # lockfile; `npm ci` takes `package-lock.json` exactly as published and
   # fails if the two disagree. On a machine that is about to produce the
@@ -430,7 +430,7 @@ Require-Tool -Name "node" -Exe "node" -Minimum $nodeMin `
   -Why "vitest 5.1 declares node ^22.12.0 || ^24.0.0 || >=26.0.0"
 
 if ($Role -eq "publish") {
-  # E9-78 — the GitHub CLI, so the forks and the release are commands rather
+  # the GitHub CLI, so the forks and the release are commands rather
   # than a morning of clicking. Seven forks, a repository, a release and an
   # upload is seven web forms; `gh` makes it seven lines you can read back.
   Require-Tool -Name "gh" -Exe "gh" `

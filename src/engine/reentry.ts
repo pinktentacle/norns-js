@@ -1,5 +1,5 @@
 /**
- * E9-212 — scsynth's `sendOsc` IS NEVER ENTERED TWICE AT ONCE.
+ * scsynth's `sendOsc` IS NEVER ENTERED TWICE AT ONCE.
  *
  * The page froze for good — no frame, no CDP evaluate, the tab had to be
  * closed — when a script fired short synths while buffers were loading.

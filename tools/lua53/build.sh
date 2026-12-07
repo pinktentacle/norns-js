@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E9-117 — PUC Lua 5.3 to wasm. The interpreter norns runs, in the browser.
+# PUC Lua 5.3 to wasm. The interpreter norns runs, in the browser.
 #
 #   bash tools/lua53/build.sh            build if the source is there
 #   bash tools/lua53/build.sh clean      and start from nothing
@@ -7,13 +7,14 @@
 # Writes `src/lua/lua53/lua53.mjs` and `.wasm`, which `src/lua/wasm53.ts`
 # imports. In `src/` rather than `public/` because it is 233 KB that the page
 # cannot start without: a fetch for it would be one more round trip in front
-# of the first frame, and E9-106 spent a commit taking those out.
+# of the first frame, and a whole commit was spent taking those out.
 #
-# WHY, when fengari works: `docs/13-CPU.md` measured n.kria at 152-214 ms/s,
-# 60-85% of a phone's core, and found 95% of it to be the interpreter.
-# E9-114/115/116 spiked the replacement against that number and got 18.8x on
+# WHY, when fengari works: n.kria was measured at 152-214 ms/s,
+# 60-85% of a phone's core, and 95% of it was found to be the interpreter.
+# A spike of the replacement against that number got 18.8x on
 # the same function, 7.4x on `clock.resume`, 19x on `string.format`, with
-# every coroutine check passing. And it is 5.3, which is what ADR-02 is for.
+# every coroutine check passing. And it is 5.3, the version norns itself
+# runs, which was the whole point of choosing it.
 #
 # Source and hash live in `PINS.md`, with the other upstreams.
 set -uo pipefail
@@ -59,7 +60,7 @@ EMCC=""
 for c in emcc.bat emcc.exe emcc; do
   [ -f "$EMSDK_P/upstream/emscripten/$c" ] && { EMCC="$EMSDK_P/upstream/emscripten/$c"; break; }
 done
-[ -z "$EMCC" ] && { echo "no emcc under $EMSDK_P — see docs/12-PUBLISHING.md §0.6"; exit 1; }
+[ -z "$EMCC" ] && { echo "no emcc under $EMSDK_P — run tools/setup-windows.ps1 -Role build"; exit 1; }
 echo "emsdk : $(cat "$EMSDK_P/upstream/emscripten/emscripten-version.txt" 2>/dev/null)"
 echo "lua   : $VERSION"
 

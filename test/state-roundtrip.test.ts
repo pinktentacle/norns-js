@@ -1,10 +1,11 @@
-// E5-09 — norns' own state file has to be readable by norns.
+// norns' own state file has to be readable by norns.
 //
 // `state.save_state` writes Lua source and `state.resume` dofiles it back.
 // That only works if every value it writes is a Lua literal, and one class
 // of value was not: `norns.state.mix.rev_monitor_input` and two others
 // default to `-math.huge` (state.lua:27-28, 46), and concatenating that
-// gives `-inf`, on hardware and here alike since E9-117. It is not Lua.
+// gives `-inf`, on hardware and here alike since the interpreter became
+// PUC Lua. It is not Lua.
 //
 // The symptom was not a missing file. The file was there, 3 KB of it, and
 // `state.resume` died on line 21 of norns' own output with
@@ -69,8 +70,8 @@ describe("the system state file", () => {
           .. ' / ' .. tostring(norns.state.mix.output)
       `),
     ).toBeNull();
-    // `-inf`, which is what Lua prints and what HARDWARE writes. E9-117
-    // changed this line: under fengari it read `-Infinity`, because
+    // `-inf`, which is what Lua prints and what HARDWARE writes. The move to
+    // PUC Lua changed this line: under fengari it read `-Infinity`, because
     // fengari's number-to-string was JavaScript's. Either spelling is why
     // the file could not be read back before, and the value round-trips
     // because it is written as `-math.huge` rather than as whatever
@@ -80,8 +81,8 @@ describe("the system state file", () => {
 
   it("writes a PSET an infinite level can be read back out of", () => {
     // ParamSet:read already understands "inf" and "-inf" -- Lua spells an
-    // infinity that way, and since E9-117 so do we. Fengari spelled it
-    // "-Infinity", which matched neither branch and set the param to the
+    // infinity that way, and since the move to PUC Lua so do we. Fengari
+    // spelled it "-Infinity", which matched neither branch and set the param to the
     // STRING, and the next controlspec.unmap did math.max on it. The patch
     // that fixed it covers both spellings, so this keeps passing whichever
     // interpreter writes the file.
@@ -112,7 +113,7 @@ describe("the system state file", () => {
     expect(vfs.readText("/home/we/dust/data/system.state")).toContain("Infinity/Infinity.lua");
   });
 
-  it("round-trips a path with a quote in it (E9-244)", () => {
+  it("round-trips a path with a quote in it", () => {
     // The catalogue's "carter's delay" installs into a folder of that name.
     // Upstream writes `norns.state.script = '.../carter's delay/...'`, and
     // the next boot's `state.resume` dies on it — every setting lost.

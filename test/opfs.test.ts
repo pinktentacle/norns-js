@@ -1,4 +1,4 @@
-// E6-01 / E5-09 — the overlay survives a reload.
+// the overlay survives a reload.
 //
 // The fake below is an in-memory OPFS, not a stub: it has real directories,
 // a real `entries()` and a `createWritable` that truncates. That matters
@@ -65,8 +65,8 @@ class FakeDir implements DirHandleLike {
     const got = this.children.get(name);
     if (got === undefined) return Promise.reject(new Error(`no ${name}`));
     // As OPFS does: without `recursive`, a directory with anything in it
-    // refuses. E9-56's prune leans on that refusal as its stop condition,
-    // so a fake that deletes anyway could not show the difference.
+    // refuses. The empty-folder prune leans on that refusal as its stop
+    // condition, so a fake that deletes anyway could not show the difference.
     if (got instanceof FakeDir && got.children.size > 0 && opts?.recursive !== true) {
       return Promise.reject(new Error(`${name} is not empty`));
     }
@@ -190,7 +190,7 @@ describe("the round trip", () => {
     expect(b.isDir("/home/we/dust/data/newscript")).toBe(true);
   });
 
-  // E9-56 — a user asked why maiden offered `terrarium` as installed while
+  // a user asked why maiden offered `terrarium` as installed while
   // SELECT had nothing to choose. The folder was there and empty: deleting
   // a script's files left its directory in OPFS, the restore turns every
   // OPFS directory into a `vfs.mkdir`, and maiden's installed list is
@@ -358,7 +358,7 @@ describe("a copied reference survives a reload", () => {
 });
 
 describe("what norns actually does with it", () => {
-  it("brings back the grid vport binding across a reload (E5-09)", async () => {
+  it("brings back the grid vport binding across a reload", async () => {
     // `core/state.lua:163` writes `grid.vports[i].name` into system.state,
     // and `state.resume` dofiles it at startup. The only thing missing was
     // that the file did not survive.
@@ -380,11 +380,11 @@ describe("what norns actually does with it", () => {
   });
 });
 
-// E9-65 — the phantom script folders, and why they were for ever.
+// the phantom script folders, and why they were for ever.
 //
 // A whole dust tree went missing twice in one session and what was left
 // behind was a directory per script with nothing in it. maiden listed
-// every one as installed (E9-56 asked for a file instead), and they came
+// every one as installed (it asks for a file now), and they came
 // back on every boot: an empty directory is written to the placeholder
 // sidecar, the sidecar is restored with `mkdir`, and `mkdir` puts it back
 // into the sidecar. Thirty-four of them were on this disk.
@@ -437,7 +437,7 @@ describe("an empty script folder", () => {
   });
 });
 
-// E9-137 — the two numbers that decide whether an install survives.
+// the two numbers that decide whether an install survives.
 //
 // Reported from a Pixel (user, 2026-11-19): `tmi` fails to load there and
 // not here. A fresh-profile install of it was clean on this machine — but
@@ -489,7 +489,7 @@ describe("the storage line", () => {
   });
 });
 
-// E9-142 — the reset button, and the three things it must do in order.
+// the reset button, and the three things it must do in order.
 //
 // Asked for in the settings and scoped to scripts alone (user,
 // 2026-11-19). The logic sits inline in `main.ts`, which wants a DOM and
@@ -519,7 +519,7 @@ describe("resetting the scripts", () => {
 
   // THE ONE THAT WOULD BE SILENT. Removals only queue; the mirror is
   // debounced. A reset that reloaded first would come back with the
-  // scripts still there — E9-135 and E9-140 were both exactly that.
+  // scripts still there — two earlier bugs were both exactly that.
   it("flushes before it restarts, or the reset does not survive the reload", () => {
     const b = body();
     const flush = b.indexOf("mirror.flush()");
@@ -530,7 +530,7 @@ describe("resetting the scripts", () => {
   });
 });
 
-// E9-143 — the other two buttons, and the one that must NOT flush.
+// the other two buttons, and the one that must NOT flush.
 describe("the other two resets", () => {
   const raw = fs.readFileSync(path.join(__dirname, "..", "src", "main.ts"), "utf8");
   const bodyOf = (name: string): string => {
@@ -572,7 +572,7 @@ describe("the other two resets", () => {
   });
 });
 
-// E9-216 — every file gone, every folder kept.
+// every file gone, every folder kept.
 //
 // Found on this machine for the third time: each script folder in OPFS
 // present and empty, `~/dust/data` emptied of every pset, `system.pset`

@@ -1,4 +1,4 @@
-// E9-217 — the first install of a session asks the browser to keep the
+// the first install of a session asks the browser to keep the
 // origin's storage; nothing else does.
 
 import { describe, expect, it } from "vitest";
@@ -68,7 +68,7 @@ describe("where the page asks", () => {
   it("does not ask at boot: only install paths call it", () => {
     const calls = main.match(/keepStorage\(\);/g) ?? [];
     // install, installUrl, addScript, addScriptFromUrl, samples, maiden's ;install,
-    // and (E9-227) a script's own download and the store's "get it here"
+    // and a script's own download and the store's "get it here"
     expect(calls.length).toBe(8);
   });
 });

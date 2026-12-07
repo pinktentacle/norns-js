@@ -1,6 +1,6 @@
 // norns-js: enough of libsndfile's C API for Tape.h to compile.
 //
-// Tape is not part of this build (E4-11) but `MixerClient.h:61` declares a
+// Tape is not part of this build but `MixerClient.h:61` declares a
 // `Tape<2>` MEMBER, so its 1047 lines have to compile. Declaring the API it
 // names is far less invasive than replacing the class — and it keeps Tape's
 // real code in the tree, ready for the story that gives it a filesystem.
@@ -53,7 +53,7 @@ typedef struct SF_INFO {
 static inline SNDFILE *sf_open(const char *, int, SF_INFO *) { return nullptr; }
 static inline int sf_close(SNDFILE *) { return 0; }
 static inline const char *sf_strerror(SNDFILE *) {
-    return "no libsndfile in the browser (E4-11)";
+    return "no libsndfile in the browser";
 }
 static inline int sf_command(SNDFILE *, int, void *, int) { return 0; }
 static inline int sf_error(SNDFILE *) { return 1; }

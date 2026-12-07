@@ -2,8 +2,8 @@
 //
 // Upstream, crone and matron are one process and these are direct calls into
 // `oracle.cc`, which posts an event. Here crone is an AudioWorklet and matron
-// is the main thread, so each one writes a record into the ring E3-03 already
-// built — the same ring the clock uses, with the same wake message that makes
+// is the main thread, so each one writes a record into the ring that already
+// existed — the same ring the clock uses, with the same wake message that makes
 // delivery work in a hidden tab.
 //
 // They are called FROM THE AUDIO THREAD, so they must not allocate, block or

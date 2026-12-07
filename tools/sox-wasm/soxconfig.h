@@ -1,4 +1,4 @@
-/* E9-275 — SoX's soxconfig.h for emscripten (src/soxconfig.h.cmake, filled
+/* SoX's soxconfig.h for emscripten (src/soxconfig.h.cmake, filled
  * in by hand: what emscripten's musl has, nothing that talks to hardware).
  *
  * No popen (no processes), no termios (no terminal: sox only uses it for

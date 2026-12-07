@@ -1,4 +1,4 @@
-// E9-93 — the rail's panels, checked against the page rather than the code.
+// the rail's panels, checked against the page rather than the code.
 //
 // Three defects in one report (user, 2026-11-17), and all three are the kind
 // that come back silently because nothing fails when they do:

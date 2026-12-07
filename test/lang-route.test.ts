@@ -1,4 +1,4 @@
-// E9-199 — where a packet from sclang goes, read rather than decoded.
+// where a packet from sclang goes, read rather than decoded.
 //
 // The fast path is only allowed to exist if it is the old path. So the old
 // path is still in the tree as `routeByDecoding`, and nearly everything here
@@ -215,7 +215,7 @@ describe("what the route says, so the comparison is not two wrongs agreeing", ()
     expect(routeLangPacket(msg("/d_recvx", [bytes(1)])).defs).toBe(0);
   });
 
-  it("counts a /d_recv sent by number, as JITLib sends it (E9-246)", () => {
+  it("counts a /d_recv sent by number, as JITLib sends it", () => {
     expect(routeLangPacket(numbered(5, [bytes(1, 2)])).defs).toBe(1);
     expect(routeLangPacket(numbered(9, ["x", 1, 0, 1])).defs).toBe(0);
     // An Ndef: its def, its group and a /sync, in one bundle.
@@ -224,7 +224,18 @@ describe("what the route says, so the comparison is not two wrongs agreeing", ()
     expect(routeLangPacket(bundle(bundle(numbered(5, [bytes(1)])), msg("/d_recv", [bytes(2)]))).defs).toBe(2);
   });
 
-  it("knows what may follow a def straight into the server's own queue (E9-246)", () => {
+  it("counts a def too big for sclang's OSC buffer as one, as any other", () => {
+    // Over 65504 bytes, sclang sends the /d_recv with sendRaw (see
+    // NornsJsSynthDefOverride.sc and tools/sclang/big-def-test.mjs); the
+    // page holds what follows it the same way.
+    const big = msg("/d_recv", [new Uint8Array(144_033).fill(7), msg("/s_new", ["huge", 1000, 0, 1])]);
+    expect(big.length).toBeGreaterThan(65_504);
+    expect(routeLangPacket(big)).toEqual({ matron: null, hasSync: false, defs: 1 });
+    expect(routeByDecoding(big)).toEqual(routeLangPacket(big));
+    expect(onlyDefsAndSync(big)).toBe(true);
+  });
+
+  it("knows what may follow a def straight into the server's own queue", () => {
     for (const p of [
       msg("/d_recv", [bytes(1)]),
       numbered(5, [bytes(1)]),

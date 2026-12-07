@@ -1,7 +1,7 @@
 // norns-js: JACK's lock-free ring buffer, reimplemented.
 //
 // `Tape.h` is the only file in crone that uses it, and Tape is not compiled
-// into this build yet (E4-11) — but `MixerClient.h:61` declares a `Tape<2>`
+// into this build yet — but `MixerClient.h:61` declares a `Tape<2>`
 // MEMBER, so the header has to compile even though nothing drives it.
 //
 // Implemented rather than stubbed because a stub that returned 0 from

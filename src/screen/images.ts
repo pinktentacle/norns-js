@@ -1,4 +1,4 @@
-// E5-24 — the image and PNG half of the screen API, the last seven.
+// the image and PNG half of the screen API, the last seven.
 //
 // `screen.display_png`, `screen.load_png`, `screen.create_image`,
 // `screen.display_image`, `screen.display_image_region`,
@@ -167,7 +167,7 @@ export function registerScreenImages(registry: NornsRegistry, opts: ImageOptions
     vfs.read(path) !== null || vfs.remoteAt(path) !== null;
 
   /**
-   * E9-264 — a PNG already in memory is decoded now, as cairo does: a
+   * a PNG already in memory is decoded now, as cairo does: a
    * script that reads its picture back in `init` (esper) gets pixels, not
    * zeros. Past a million pixels the synchronous decode costs a visible
    * pause (3299x2662 took 226 ms), and those keep the browser's decoder.
@@ -258,7 +258,7 @@ export function registerScreenImages(registry: NornsRegistry, opts: ImageOptions
     const skipX = ox - dx;
     const skipY = oy - dy;
 
-    // E9-280 — IN EIGHT BITS, ON THE SURFACE ITSELF, as matron's cairo
+    // IN EIGHT BITS, ON THE SURFACE ITSELF, as matron's cairo
     // does (`cairo_set_source_surface` and a fill). This went through
     // `peek` and `poke`, and `screen_peek` is upstream's: it reads the low
     // nibble of a pixel, `& 0xF`, which is the level only when the byte is
@@ -427,7 +427,7 @@ export function registerScreenImages(registry: NornsRegistry, opts: ImageOptions
     const path = lua.lua_tojsstring(S, 1);
     // Upstream raises when the file will not load, and a wrong path is the
     // failure that actually happens. What is checked here is that the file
-    // EXISTS: one in memory is then decoded at once (E9-264), one that is
+    // EXISTS: one in memory is then decoded at once, one that is
     // still to be fetched cannot be waited for.
     if (!path || !knows(path)) {
       return lauxlib.luaL_error(S, to_luastring("image loading failed"));
@@ -484,7 +484,7 @@ export function registerScreenImages(registry: NornsRegistry, opts: ImageOptions
     const img = newImage(p, 1, 1);
     pngCache.set(p, img);
     fill(img, p);
-    // Decoded on the spot (E9-264): drawn on this frame, not the next.
+    // Decoded on the spot: drawn on this frame, not the next.
     if (img.ready) blit(img, 0, 0, img.width, img.height, Number(x ?? 0), Number(y ?? 0));
   });
 

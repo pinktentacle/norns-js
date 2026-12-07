@@ -1,4 +1,4 @@
-// E2-08 — the input edge cases, as logic rather than as event handlers.
+// the input edge cases, as logic rather than as event handlers.
 //
 // Every question worth getting right here is a question about STATE, not about
 // the DOM: is this keydown a repeat, is this key already held by another

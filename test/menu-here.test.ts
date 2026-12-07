@@ -135,7 +135,7 @@ describe("the menu pages that cannot work here", () => {
     // not read as "unknown" — it reads as an idle machine running cold.
     // Three of the four and the temperature are still marks.
     //
-    // E9-112 — THE FIRST ONE IS A MEASUREMENT NOW. There is one main
+    // THE FIRST ONE IS A MEASUREMENT NOW. There is one main
     // thread here rather than four cores, and `main.ts` measures how busy
     // it is (`src/ui/cpu-meter.ts`) and sends it as `cpu1`. It arrives as
     // a number and must survive this override, because it is the reading

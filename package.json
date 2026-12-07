@@ -53,12 +53,10 @@
     "desktop:deck": "npm run desktop:payload && electron-builder --linux",
     "notices": "node tools/build-notices.mjs",
     "notices:check": "node tools/build-notices.mjs --check",
-    "licences": "node tools/audit-licences.mjs",
-    "licences:check": "node tools/audit-licences.mjs --check",
     "blockers": "node tools/build-blockers.mjs"
   },
   "main": "desktop/main.js",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "author": "pinktentacle",
   "homepage": "https://norns-js.pages.dev/",
   "repository": {

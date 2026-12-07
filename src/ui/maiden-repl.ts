@@ -1,4 +1,4 @@
-// maiden, phase 3: the two consoles, as elements.
+// maiden: the two consoles, as elements.
 //
 // WHAT MAIDEN'S IS. Tabs across the top, one per endpoint, the active one
 // below, and a narrow tool bar on the right holding a single `clear`

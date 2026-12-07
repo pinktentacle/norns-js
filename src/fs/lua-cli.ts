@@ -1,4 +1,4 @@
-// E9-276 — `lua`, the command: a standalone Lua 5.3, as a process.
+// `lua`, the command: a standalone Lua 5.3, as a process.
 //
 // Two catalogue scripts hand their real work to it. makebreakbeat runs
 //

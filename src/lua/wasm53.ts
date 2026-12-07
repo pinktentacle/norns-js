@@ -1,17 +1,18 @@
-// E9-117 — PUC Lua 5.3 in wasm, wearing fengari's interface.
+// PUC Lua 5.3 in wasm, wearing fengari's interface.
 //
 // `src/lua/lua.ts` is the only file in the project that knew which Lua this
 // was; sixteen others import `lua`, `lauxlib`, `lualib` and `to_luastring`
 // from it and use forty-eight names between them. So the port is this file:
 // the same forty-eight, over the real interpreter.
 //
-// WHY AT ALL. `docs/13-CPU.md` measured `n.kria` at 152-214 ms/s — 60-85% of
-// a phone's core — with 95% of it in the interpreter rather than in our code
-// or the audio engine. `spike/lua-vm/` then measured the replacement against
-// that number: 18.8x on the same function, 7.4x on `clock.resume`, 19x on
+// WHY AT ALL. `n.kria` was measured at 152-214 ms/s — 60-85% of a phone's
+// core — with 95% of it in the interpreter rather than in our code or the
+// audio engine. The replacement was then measured against that number:
+// 18.8x on the same function, 7.4x on `clock.resume`, 19x on
 // `string.format`, 14x at the boundary, every coroutine check passing. And
-// it is Lua 5.3, which is what ADR-02 exists for — fengari was chosen in E0
-// BECAUSE it is 5.3 and wasmoon is 5.4, and that reason survives the change.
+// it is Lua 5.3, which is what the choice of Lua was about — fengari was
+// chosen at the start BECAUSE it is 5.3 and wasmoon is 5.4, and that reason
+// survives the change.
 //
 // WHAT IS DIFFERENT, and every caller has to be read with it in mind:
 //
@@ -141,10 +142,10 @@ const LUA_REGISTRYINDEX = -1001000; // LUAI_MAXSTACK is 1000000 in 5.3
  * its initial 16 MB throughout.
  */
 const installed: Array<(L: Ptr) => number> = [];
-/** Each JavaScript function's table index, once it has one. E9-276. */
+/** Each JavaScript function's table index, once it has one. */
 const slots = new Map<(S: LuaState) => number, number>();
 
-/** How many host functions the table holds. For tests (E9-276). */
+/** How many host functions the table holds. For tests. */
 export function luaHostFunctions(): number {
   return installed.length;
 }
@@ -183,7 +184,7 @@ export const lua = {
   /** `lua_tonumber` is `lua_tonumberx(L, i, NULL)`; lua.h:331. */
   lua_tonumber: (L: LuaState, i: number): number => mod()._lua_tonumberx(L as Ptr, i, 0),
   /**
-   * E9-117 — 64-BIT MEANS BIGINT AT THE BOUNDARY.
+   * 64-BIT MEANS BIGINT AT THE BOUNDARY.
    *
    * `lua_Integer` is `long long`, and emscripten maps a 64-bit parameter or
    * return to a JavaScript BigInt. fengari had no such seam — it carried
@@ -199,7 +200,7 @@ export const lua = {
     Number(mod()._lua_tointegerx(L as Ptr, i, 0)),
   lua_rawlen: (L: LuaState, i: number): number => mod()._njs_rawlen(L as Ptr, i),
   /**
-   * E9-276 — the string at `i` as BYTES, or null when it is not one. A file
+   * the string at `i` as BYTES, or null when it is not one. A file
    * a `lua` process writes is whatever it wrote, and a UTF-8 round trip
    * would change every byte above 0x7f.
    */
@@ -223,7 +224,21 @@ export const lua = {
     const n = m._njs_tostring_len(L as Ptr, i);
     if (n < 0) return "";
     const p = m._njs_tostring_ptr(L as Ptr, i);
-    return m.UTF8ToString(p, n);
+    // A Lua string may hold NUL bytes, and UTF8ToString stops at the first
+    // one even when it is given the length: an image for `screen_poke`
+    // (one byte 0-15 a pixel) that started dark arrived empty. Decoded a
+    // piece at a time between the NULs, so a string without one is read
+    // exactly as before.
+    const bytes = m.HEAPU8.subarray(p, p + n);
+    if (bytes.indexOf(0) === -1) return m.UTF8ToString(p, n);
+    const parts: string[] = [];
+    let from = 0;
+    for (let at = bytes.indexOf(0); at !== -1; at = bytes.indexOf(0, from)) {
+      parts.push(at > from ? m.UTF8ToString(p + from, at - from) : "");
+      from = at + 1;
+    }
+    parts.push(from < n ? m.UTF8ToString(p + from, n - from) : "");
+    return parts.join("\u0000");
   },
 
   // --- pushing ----------------------------------------------------------
@@ -266,7 +281,7 @@ export const lua = {
    */
   lua_pushcfunction: (L: LuaState, fn: (S: LuaState) => number): void => {
     const m = mod();
-    // E9-276 — THE SAME FUNCTION, THE SAME SLOT. A `lua` process is a new
+    // THE SAME FUNCTION, THE SAME SLOT. A `lua` process is a new
     // state each run, and its host functions are module constants: pushed
     // again, they reuse the index they were given the first time instead
     // of growing the table by a dozen per run.
@@ -334,7 +349,7 @@ export const lua = {
   lua_pcall: (L: LuaState, na: number, nr: number, ef: number): number =>
     mod()._lua_pcallk(L as Ptr, na, nr, ef, 0, 0),
   lua_error: (L: LuaState): number => mod()._lua_error(L as Ptr),
-  /** E9-276 — a `lua` process's state, freed when the process ends. */
+  /** a `lua` process's state, freed when the process ends. */
   lua_close: (L: LuaState): void => void mod()._lua_close(L as Ptr),
 
   /**
@@ -411,7 +426,7 @@ export const lualib = {
 };
 
 /** Which interpreter this is, for the about panel and the boot log. */
-/** Bytes of wasm memory the interpreter holds. Zero before it is up. E9-200. */
+/** Bytes of wasm memory the interpreter holds. Zero before it is up. */
 export function luaHeapBytes(): number {
   return M?.HEAPU8.length ?? 0;
 }

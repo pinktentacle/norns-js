@@ -1,9 +1,9 @@
-// E9-226 — a download a page cannot make, finished by hand.
+// a download a page cannot make, finished by hand.
 //
 // mx.samples installs an instrument the way a norns does it, in four shell
 // lines: `mkdir`, `curl -L -o …/download.zip https://github.com/…/releases/
 // download/samples/<id>.zip`, `unzip …/download.zip -d …/<id>/`, `rm`. The
-// shell already hands `curl -o` to the page (E9-37), and the page fetched
+// shell already hands `curl -o` to the page, and the page fetched
 // it — and GitHub's release downloads answer a page with a redirect and no
 // CORS header, at both hops, so the fetch could never succeed. And `unzip`
 // was not a command here at all. The instrument never arrived; the script
@@ -42,11 +42,11 @@ export interface HandDownloadsOptions {
 export interface HandDownloads {
   /**
    * The shell handed up `curl -o` / `wget -O` for this url and path — and,
-   * from a one-line `wget … && unzip …` (E9-227), where it is unzipped.
+   * from a one-line `wget … && unzip …`, where it is unzipped.
    */
   started(url: string, dest: string, unzipTo?: string): void;
   /**
-   * The page fetched it (E9-227: often through its own server's relay).
+   * The page fetched it (often through its own server's relay).
    * The bytes are written where the script said, or — when an `unzip` is
    * waiting on them — unzipped and NOT written: the script's `rm` of the
    * archive ran long before the archive arrived, and 95 MB of zip left

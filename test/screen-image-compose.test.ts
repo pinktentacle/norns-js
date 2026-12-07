@@ -1,4 +1,4 @@
-// E9-280 — an image is composited onto the screen in eight bits, as matron's
+// an image is composited onto the screen in eight bits, as matron's
 // cairo does, and a transparent part of it leaves the screen alone.
 //
 // It went through `screen_peek` and `screen_poke`, and upstream's peek reads

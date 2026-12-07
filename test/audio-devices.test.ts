@@ -1,4 +1,4 @@
-// E9-15 — the sound card list, and the one thing it must never do.
+// the sound card list, and the one thing it must never do.
 //
 // A picker is only as honest as the list under it, and the browser hands
 // back two very different lists depending on a permission: three real

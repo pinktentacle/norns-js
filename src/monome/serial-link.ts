@@ -1,4 +1,4 @@
-// E9-204 — one serial port, open, with bytes going both ways.
+// one serial port, open, with bytes going both ways.
 //
 // The thinnest thing that can sit between Web Serial and a protocol: it
 // opens the port the way libmonome's `platform/posix.c` does — 115200 8N1,

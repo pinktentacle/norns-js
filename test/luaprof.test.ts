@@ -1,4 +1,4 @@
-// E9-200 — the two instruments on the Lua side of the bridge: the sampler
+// the two instruments on the Lua side of the bridge: the sampler
 // inside the interpreter, and the timing of what Lua calls on the page.
 //
 // Both are checked against a real Lua state, because what is under test is

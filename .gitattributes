@@ -18,12 +18,12 @@
 *.tar.gz binary
 
 # Reference transcripts are diffed byte-for-byte against runs on real norns
-# hardware (E0-17b). A line-ending rewrite would make every line differ.
+# hardware. A line-ending rewrite would make every line differ.
 tools/screen/fp-*.txt     -text
 spike/probe/runs/*.txt    -text
 
 # =========================================================================
-# E9-78 — WHAT GOES OUT, declared here and nowhere else.
+# WHAT GOES OUT, declared here and nowhere else.
 #
 # `git archive HEAD` is how the published tree is cut (see the publishing
 # runbook, which is itself one of the things that stays behind), and it
@@ -38,13 +38,9 @@ spike/probe/runs/*.txt    -text
 # they apply to. Everything below is working material: true, useful, and
 # not part of what anybody was handed.
 #
-# THREE THINGS MOVED TO THE ROOT so they could stay while `docs/` goes:
-# `LICENCES.md`, `PINS.md` and `PORTABLE.md`. PINS is not optional — a patch
-# without the commit it applies to is not source, it is a riddle. PORTABLE
-# moved in E9-129 for a harder reason: `tools/build-portable.mjs` COPIES it
-# into the portable archive as its README, so a published tree without it
-# cannot build the desktop application at all, and a source that cannot
-# build the binary it accompanies is not corresponding source.
+# TWO THINGS MOVED TO THE ROOT so they could stay while `docs/` goes:
+# `LICENCES.md` and `PINS.md`. PINS is not optional — a patch without the
+# commit it applies to is not source, it is a riddle.
 #
 # `test/` STAYS, which is a judgement and not an obligation. 1064 tests are
 # the only evidence for every number in the README, and a clone where
@@ -55,12 +51,12 @@ docs/           export-ignore
 research/       export-ignore
 .claude/        export-ignore
 
-# E9-85 — `desktop/` and `electron-builder.yml` were export-ignored and are
+# `desktop/` and `electron-builder.yml` were export-ignored and are
 # not any more. The Windows app is PUBLISHED now, and a conveyed binary is
 # §6 of the AGPL rather than §13: the source has to go with it. The shell
 # is four files; the page it wraps is the same `src/` as everything else.
 
-# E9-92 — `spike/` IS NOW ALL SPIKE, so it goes whole.
+# `spike/` IS NOW ALL SPIKE, so it goes whole.
 #
 # The three that were not — the sclang, screen and pack builds — moved to
 # `tools/`, where everything else written after the project had a shape

@@ -1,6 +1,6 @@
 -- norns-js Lua profiler
 --
--- E9-200 — WHICH LUA FUNCTION, WHICH LINE.
+-- WHICH LUA FUNCTION, WHICH LINE.
 --
 -- Every other instrument on this page stops at the edge of the
 -- interpreter. `metro 380 ms over 300` says a callback is dear and

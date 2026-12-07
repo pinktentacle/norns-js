@@ -1,4 +1,4 @@
-// E9-247 — the SynthDef files sclang wrote reach the server before it is
+// the SynthDef files sclang wrote reach the server before it is
 // asked to load them (grains' cached defs).
 
 import { describe, expect, it } from "vitest";

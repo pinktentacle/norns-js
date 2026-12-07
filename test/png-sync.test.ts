@@ -1,4 +1,4 @@
-// E9-264 — PNGs decoded synchronously, the way cairo does on a norns.
+// PNGs decoded synchronously, the way cairo does on a norns.
 
 import { describe, expect, it } from "vitest";
 import { deflateSync } from "node:zlib";

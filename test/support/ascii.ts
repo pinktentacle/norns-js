@@ -1,4 +1,4 @@
-// E2-09 — render the 4-bit panel buffer as text.
+// render the 4-bit panel buffer as text.
 //
 // A hash would catch a change. It would not say WHAT changed, and a screen
 // regression is exactly the kind you want to see rather than be told about:
@@ -8,7 +8,7 @@
 // Each pixel is one character. Level 0 is a space, so the shape of the page
 // is visible at a glance, and levels 1-15 are hex digits, so the comparison
 // is exact rather than impressionistic. `screen_level(z)` lands on panel
-// nibble `z` (measured in E0-17), which is what this prints — the bytes that
+// nibble `z` (measured), which is what this prints — the bytes that
 // would reach the SSD1322, not an approximation of how they look.
 
 export const LEVEL_CHARS = " 123456789abcdef";

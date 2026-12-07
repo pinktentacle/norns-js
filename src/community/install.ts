@@ -1,4 +1,4 @@
-// E6-11 — installing a script from its repository, without a zip.
+// installing a script from its repository, without a zip.
 //
 // WHY NOT A ZIP, which would have been the obvious route and is the one
 // `src/fs/transfer.ts` already has. Measured from the running page, which is
@@ -24,8 +24,8 @@
 //
 // THE LICENCE FILE IS ALWAYS TAKEN. It costs nothing, it is the one file
 // that says what the user may do with the rest, and leaving it behind is how
-// a tidy filter turns into a compliance problem (E7-13 found exactly that in
-// our own build).
+// a tidy filter turns into a compliance problem (the licence audit found
+// exactly that in our own build).
 
 import type { Vfs } from "../fs/vfs.js";
 import moved from "./moved.json";
@@ -34,21 +34,10 @@ import limits from "./limits.json";
 export interface Repo {
   readonly owner: string;
   readonly repo: string;
-  /**
-   * E9-213 — a script the page serves itself, from `own-scripts/<name>/`
-   * (see `own-scripts.ts`): its listing is `files.json` there and its
-   * files are beside it. No GitHub, no jsDelivr, no submodules.
-   */
-  readonly base?: string;
-}
-
-/** One of the scripts made for norns-js, by the folder it is served from. */
-export function ownRepo(name: string, base: string): Repo {
-  return { owner: "norns-js", repo: name, base: base.replace(/\/*$/, "/") };
 }
 
 /**
- * E9-203 — a repository the catalogue still points at and GitHub no longer
+ * a repository the catalogue still points at and GitHub no longer
  * forwards. See `moved.json` for what is in it and how each row was checked.
  */
 export function resolveMoved(repo: Repo): Repo {
@@ -109,7 +98,7 @@ const NOT_A_SCRIPT = new Set([
   ".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar",
   ".mp4", ".mov", ".avi", ".webm", ".mkv",
   ".pdf", ".psd", ".ai", ".sketch", ".jpg", ".jpeg", ".gif", ".svg", ".webp",
-  // E9-67 — an image EDITOR'S document, which is not an image a script
+  // an image EDITOR'S document, which is not an image a script
   // draws. `splnkr` keeps `images/logo/splnkr.xcf`, 2.96 MB of GIMP, and
   // an unknown extension counts as data, so the installer fetched it —
   // and jsDelivr, which does not serve it, took the whole install down
@@ -195,7 +184,7 @@ const MAX_DATA_TOTAL = 32 * 1024 * 1024;
  * past it, the rest is skipped and SAID, rather than quietly downloading a
  * gigabyte into somebody's browser storage.
  *
- * E9-261 — ONE NUMBER, AND THE PERSON'S. It was 16 MB a file and 64 MB an
+ * ONE NUMBER, AND THE PERSON'S. It was 16 MB a file and 64 MB an
  * install, and `nc01-drone` is three drones of 31, 26 and 65 MB: all three
  * skipped, the script loaded and played nothing. The per-file cap was the
  * dust packer's (tools/build-dust.mjs), which is about what this build
@@ -206,7 +195,7 @@ export const DEFAULT_MAX_AUDIO_MB: number = limits.installMaxAudioMb;
 /**
  * How many files an install will take before it refuses.
  *
- * E9-72 — A NUMBER SOMEBODY CAN CHANGE, and a different number than it
+ * A NUMBER SOMEBODY CAN CHANGE, and a different number than it
  * was. 400 was a guess about what "a sample library wearing a script's
  * hat" looks like, and measuring it against the catalogue showed what the
  * guess cost: of the 351 repositories that list, exactly ONE is over 400,
@@ -333,15 +322,6 @@ export async function listFiles(
    */
   ref?: string,
 ): Promise<{ branch: string; files: Candidate[]; commit?: string }> {
-  if (repo.base !== undefined) {
-    const body = (await fetchJson(`${repo.base}files.json`)) as { files?: unknown };
-    const raw = Array.isArray(body.files) ? (body.files as Array<{ path?: unknown; size?: unknown }>) : [];
-    const files = raw
-      .filter((f) => typeof f.path === "string" && f.path !== "")
-      .map((f) => ({ path: String(f.path), size: typeof f.size === "number" ? f.size : 0 }));
-    if (files.length === 0) throw new Error(`could not list ${repo.repo} (${repo.base}files.json has no files)`);
-    return { branch: "norns-js", files };
-  }
   const errors: string[] = [];
   // A submodule pinned by its parent is already at a commit.
   if (ref !== undefined && COMMIT.test(ref)) {
@@ -349,7 +329,7 @@ export async function listFiles(
     if (tree !== null) return { branch: ref, files: tree, commit: ref };
   }
   for (const branch of ref ? [ref] : ["main", "master"]) {
-    // E9-221 — THE BRANCH'S COMMIT, and the files of THAT commit. See
+    // THE BRANCH'S COMMIT, and the files of THAT commit. See
     // `headCommit`. Only when it cannot be had does the branch name go to
     // the CDN, as it always did.
     if (ref === undefined) {
@@ -387,7 +367,7 @@ export async function listFiles(
 const COMMIT = /^[0-9a-f]{40}$/;
 
 /**
- * E9-221 — WHICH COMMIT A BRANCH IS AT, so an install is ONE version.
+ * WHICH COMMIT A BRANCH IS AT, so an install is ONE version.
  *
  * Every file was fetched as `cdn.jsdelivr.net/gh/<o>/<r>@main/<path>`, and
  * jsDelivr caches a branch FILE BY FILE: each path is resolved and kept on
@@ -424,7 +404,7 @@ async function headCommit(
 }
 
 /**
- * E9-56 — the file list, from the repository rather than from a cache.
+ * the file list, from the repository rather than from a cache.
  *
  * jsDelivr's listing and jsDelivr's FILES can come from different commits,
  * and when they do the install is a tree that never existed:
@@ -437,7 +417,7 @@ async function headCommit(
  *
  *     ### MISSING INCLUDE: lib/needs
  *
- * E9-53 read that message and concluded the repository did not publish the
+ * Somebody read that message and concluded the repository did not publish the
  * file. It does. The listing was three days stale, and nothing about a
  * missing include says whether the file is absent upstream or merely absent
  * from the index we walked — which is the whole reason this now asks the
@@ -486,7 +466,7 @@ async function defaultJson(url: string): Promise<unknown> {
 }
 
 /**
- * E9-27 — a submodule is a POINTER, and a listing does not follow pointers.
+ * a submodule is a POINTER, and a listing does not follow pointers.
  *
  * jsDelivr serves a repository's own tree. Where a submodule sits, git
  * stores a gitlink — a commit id, not a directory — so `?structure=flat`
@@ -635,7 +615,7 @@ async function collectSources(
   chain: readonly string[] = [],
 ): Promise<Source[]> {
   const out: Source[] = [{ repo, branch, prefix: "", files }];
-  if (depth >= 2 || repo.base !== undefined) return out;
+  if (depth >= 2) return out;
   if (!files.some((f) => f.path.replace(/^\//, "") === ".gitmodules")) return out;
 
   const getBytes = opts.fetchBytes ?? defaultBytes;
@@ -696,7 +676,7 @@ export interface InstallProgress {
 export interface CommunityInstall {
   readonly name: string;
   readonly branch: string;
-  /** The commit every file came from, when GitHub said (E9-221). */
+  /** The commit every file came from, when GitHub said. */
   readonly commit?: string;
   readonly files: number;
   readonly bytes: number;
@@ -715,9 +695,9 @@ export interface CommunityInstall {
 }
 
 /**
- * E9-107 — ONE SHARED BUDGET OF REQUESTS, however many installs are running.
+ * ONE SHARED BUDGET OF REQUESTS, however many installs are running.
  *
- * Eight files at a time inside one install was measured in E9-21 and is
+ * Eight files at a time inside one install was measured and is
  * still right. What changed is that installs now run SEVERAL AT A TIME, and
  * eight each would have meant twenty-four requests on jsDelivr — tripling
  * what one person's click puts on somebody else's CDN to buy a speed-up that
@@ -753,7 +733,7 @@ async function withSlot<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /**
- * E9-107 — ONE INSTALL AT A TIME PER DESTINATION, whoever asked for it.
+ * ONE INSTALL AT A TIME PER DESTINATION, whoever asked for it.
  *
  * This is the hazard that kept installs sequential, and it has to be shut
  * before they are allowed to overlap. Two installs of the same name share
@@ -822,7 +802,7 @@ async function installOne(
      */
     signal?: AbortSignal;
     /**
-     * E9-72 — how many files this install may take, from SETTINGS > FILES.
+     * how many files this install may take, from SETTINGS > FILES.
      *
      * Counted on the LISTING, before `wanted` has dropped anything: the
      * question it answers is "is this a script-sized repository", and that
@@ -830,10 +810,10 @@ async function installOne(
      * after.
      */
     maxFiles?: number;
-    /** E9-261 — how many MB of audio this install may take, from SETTINGS > FILES. */
+    /** how many MB of audio this install may take, from SETTINGS > FILES. */
     maxAudioMb?: number;
     /**
-     * E9-140 — MAKE IT DURABLE BEFORE SAYING IT IS INSTALLED.
+     * MAKE IT DURABLE BEFORE SAYING IT IS INSTALLED.
      *
      * Awaited after the move into `code/` and before this returns, so
      * "installed" means on disk rather than in memory. See the move for
@@ -845,7 +825,7 @@ async function installOne(
 ): Promise<CommunityInstall> {
   const maxFiles = opts.maxFiles ?? DEFAULT_MAX_FILES;
   const { branch, files, commit } = await listFiles(repo, opts.fetchJson);
-  /** Where every file is read from: the commit when there is one (E9-221). */
+  /** Where every file is read from: the commit when there is one. */
   const at = commit ?? branch;
   if (files.length > maxFiles) {
     throw new Error(
@@ -854,7 +834,7 @@ async function installOne(
     );
   }
 
-  // E9-27. The script's listing, plus one per library it carries as a git
+  // The script's listing, plus one per library it carries as a git
   // submodule — which the listing does not mention at all. See
   // `parseGitmodules`.
   const subSkips: Array<{ path: string; why: string }> = [];
@@ -877,7 +857,7 @@ async function installOne(
       const p = s.prefix + bare;
       if (urlFor.has(p)) continue;
       all.push({ path: p, size: f.size });
-      // E9-53 — THREE SOURCES, because one 404 is not the same as absent.
+      // THREE SOURCES, because one 404 is not the same as absent.
       // Measured on the three scripts the sweep could not install at all:
       //
       //   Ygg/lib/migration2.lua       jsdelivr@main 404, raw@main 200
@@ -889,12 +869,8 @@ async function installOne(
       // fetched still stops the install -- a script missing one of its own
       // files is worse than one not installed -- so the way to save these
       // is to ask the other sources before giving up, not to let it pass.
-      if (s.repo.base !== undefined) {
-        urlFor.set(p, [`${s.repo.base}${bare}`]);
-        continue;
-      }
       const gh = `${s.repo.owner}/${s.repo.repo}`;
-      // E9-221 — at a commit, only places that serve THAT commit. The
+      // at a commit, only places that serve THAT commit. The
       // unversioned jsDelivr url is whatever the CDN has for the default
       // branch, which is exactly the mixture a commit is there to prevent.
       urlFor.set(
@@ -924,7 +900,7 @@ async function installOne(
   const skip = [...ownSkip, ...subSkips];
   if (take.length === 0) throw new Error("nothing in that repository looks like a norns script");
 
-  // E9-37: THE CALLER'S SPELLING WINS, and only the default is folded.
+  // THE CALLER'S SPELLING WINS, and only the default is folded.
   //
   // The dialogue passes the catalogue's name already lower-cased, so
   // nothing changes there. What changed is a destination somebody else
@@ -933,7 +909,7 @@ async function installOne(
   //     git clone https://github.com/skibu/nornsLib.git ~/dust/code/nornsLib
   //
   // and folding that to `nornslib` puts the library somewhere the script
-  // did not ask for. The include would still find it — E9-31 added a
+  // did not ask for. The include would still find it — it has a
   // case-insensitive last resort — but a script's own `util.file_exists`
   // on the path it chose would not.
   const name = opts.name ?? repo.repo.toLowerCase();
@@ -986,7 +962,7 @@ async function installOne(
   // The files are independent: each writes its own path, and `done` and
   // `bytes` are only ever touched between awaits on one thread.
   //
-  // E9-107 — and eight is still per install, but no longer the whole story:
+  // and eight is still per install, but no longer the whole story:
   // `withSlot` above holds every install running at once to ONE budget of
   // twelve, so three of these pools do not become twenty-four requests on
   // somebody else's CDN.
@@ -1021,7 +997,7 @@ async function installOne(
         opts.onProgress?.({ done, total, path: file.path });
       } catch (e) {
         if (cancelled()) return;
-        // E9-27. A FILE THAT IS NOT CODE DOES NOT COST THE USER THE SCRIPT.
+        // A FILE THAT IS NOT CODE DOES NOT COST THE USER THE SCRIPT.
         //
         // Measured: `juhavaaraniemi/giro` is four files, and one run of its
         // install died on
@@ -1069,12 +1045,12 @@ async function installOne(
   sweep();
 
   /**
-   * E9-140 — AND WHOLE ON DISK, WHICH IS A DIFFERENT CLAIM.
+   * AND WHOLE ON DISK, WHICH IS A DIFFERENT CLAIM.
    *
    * The loop above is synchronous and has no awaits in it, so the OVERLAY
    * is never half-moved: in memory `code/<name>` is the old tree or the
-   * new one. The comment above has been true since E6-11 and says all it
-   * knew.
+   * new one. The comment above has been true since installs from
+   * norns.community began and says all it knew.
    *
    * The disk is the other half and nobody owned it. Every `write` and
    * `remove` here only queues a path; the OPFS mirror runs on a 150 ms
@@ -1099,7 +1075,7 @@ async function installOne(
    *
    * So the install does not finish until the disk agrees. The flush is
    * the caller's because the mirror is the page's, same division as
-   * E9-135's reload — and this is the second time that division has had
+   * RESTART's reload — and this is the second time that division has had
    * to be made, which is what says it is the right one.
    */
   await opts.commit?.();
@@ -1156,7 +1132,7 @@ async function fetchWithRetry(
       try {
         return await get(urls[u]!, signal);
       } catch (e) {
-        // E9-67 — ONLY THE CALLER'S ABORT ENDS THIS.
+        // ONLY THE CALLER'S ABORT ENDS THIS.
         //
         // It used to end on any AbortError, which meant the stall deadline
         // below ended the whole install instead of moving to the next
@@ -1180,7 +1156,7 @@ async function fetchWithRetry(
  * pushed forward by the headers and by every chunk, so a slow transfer
  * never trips it and a dead one trips in twenty seconds.
  *
- * E9-67, measured on `splnkr`, which would not install twice in a row. One
+ * Measured on `splnkr`, which would not install twice in a row. One
  * file did it: `images/logo/splnkr.xcf`. jsDelivr answered 404 for it after
  * 17.7 seconds, twice, and then the URL without a ref NEVER ANSWERED AT
  * ALL — still nothing after forty seconds. The third source,

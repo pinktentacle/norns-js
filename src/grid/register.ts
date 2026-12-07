@@ -1,4 +1,4 @@
-// E5-02 — the nine `_norns` grid functions.
+// the nine `_norns` grid functions.
 //
 // Each one is a lookup and a call. The interesting parts are the conversions
 // at the boundary, and there are exactly three:
@@ -13,7 +13,7 @@
 //      a rotation, so returning nothing makes a rotated grid report `nil`
 //      rows and every later draw a comparison against nil.
 //
-// ON RE-ENTRANCY, because research/grid-design.md §1.5 raises it and the
+// ON RE-ENTRANCY, because a design note raises it and the
 // answer here is different from the one it expects. On hardware, key events
 // cross a lock-free queue and are delivered on matron's single event thread
 // so they can never interleave with Lua. The note concludes that a DOM
@@ -24,8 +24,8 @@
 // runs as a task, and a task only starts when the stack is empty; Fengari is
 // synchronous, so Lua is never suspended mid-call waiting for one. The
 // existing `_norns.key` and `_norns.enc` path has called straight through
-// from a DOM handler since E2 for the same reason. The note's requirement is
-// right about hardware and about any host with threads — it is not a
+// from a DOM handler for a long time, for the same reason. The note's
+// requirement is right about hardware and about any host with threads — it is not a
 // constraint this one has, and adding a queue would add latency to buy
 // nothing.
 

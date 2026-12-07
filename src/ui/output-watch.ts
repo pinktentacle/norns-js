@@ -1,12 +1,12 @@
 /**
- * E9-166 — WHERE THE SOUND STOPS, FROM INSIDE THE AUDIO THREAD.
+ * WHERE THE SOUND STOPS, FROM INSIDE THE AUDIO THREAD.
  *
  * Three rounds of "there is no sound" were spent narrowing by hand what
  * this file answers in one line, and the measurement it uses had been
  * arriving every 50 ms the whole time with nobody reading it.
  *
  * `MixerClient.cpp:21` polls twelve peaks and `crone.poll("vu", true)`
- * has been asking for them since E4-14. They are taken INSIDE the audio
+ * has long been asking for them. They are taken INSIDE the audio
  * worklet, at the points that matter:
  *
  *     0,1   in        the ADC
@@ -90,7 +90,7 @@ export interface Verdict {
   /**
    * What KIND of trouble this is, for rate limiting.
    *
-   * E9-172 — SEPARATE FROM THE SENTENCE, because the sentence carries
+   * SEPARATE FROM THE SENTENCE, because the sentence carries
    * an elapsed time and so is never equal to the last one. The caller
    * compared whole strings and its thirty-second quiet period
    * therefore never once applied: a log from a silent `amen` carries

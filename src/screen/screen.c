@@ -1,9 +1,9 @@
-// E2-01 — norns' screen, in wasm.
+// norns' screen, in wasm.
 //
 // This is a transcription of `third_party/norns/matron/src/hardware/screen.cc`
 // with the hardware removed, kept function-for-function and call-for-call so
 // it can be diffed against upstream by eye. Where it departs, the comment says
-// so and why. Nothing here is "improved": E0-17 bounded our fidelity by
+// so and why. Nothing here is "improved": our fidelity was bounded by
 // showing that the same cairo calls in the same order produce the same bytes,
 // and that argument only holds while the calls stay the same.
 //
@@ -11,21 +11,21 @@
 //
 //   * `ssd1322_*`. There is no panel. `brightness`, `contrast`, `gamma` and
 //     `invert` are stored and handed to JS, which applies them when it puts
-//     the buffer on a canvas (E2-03). Upstream sends them to the display
+//     the buffer on a canvas. Upstream sends them to the display
 //     controller; the VALUES are identical, only the consumer differs.
 //   * `screen_results_*`. Upstream returns text extents through a queue
 //     because matron's draw thread is not the Lua thread. Here JS calls
 //     straight in, so extents are written to out-parameters.
 //   * `cr_primary` / contexts / surfaces for `screen.draw_to`. That is the
-//     image-object half of §4.3 and belongs with the rest of E2-01; the hooks
-//     are here, the implementation is not.
+//     image-object half of the screen API and belongs with the rest of the
+//     image work; the hooks are here, the implementation is not.
 //
 // One upstream oddity is reproduced deliberately: `screen_init` sets
 // `CAIRO_ANTIALIAS_SUBPIXEL` and `init_font_faces()` then overwrites it with
 // `CAIRO_ANTIALIAS_GRAY`. GRAY wins. Keeping both calls in order means our
-// output tracks upstream if they ever reorder them. See E0-17d, and
-// research/upstream-reports.md #6 for why reviving the dead line would be
-// worse than deleting it.
+// output tracks upstream if they ever reorder them. Reviving the dead line
+// would be worse than deleting it: it would break the R=G=B invariant that
+// `ssd1322.cc` documents.
 
 #include <math.h>
 #include <stdbool.h>
@@ -74,7 +74,7 @@ static double panel_gamma = 1.0;
 static int panel_inverted = 0;
 
 // screen.cc:33. Sixteen levels, evenly spaced, 0 to 1. Not a gamma ramp:
-// E0-17 measured `screen_level(z)` landing on panel nibble z exactly.
+// `screen_level(z)` was measured landing on panel nibble z exactly.
 static const float c[16] = {0,
                             0.066666666666667,
                             0.13333333333333,
@@ -95,7 +95,7 @@ static const float c[16] = {0,
 // screen.cc:37. The order IS the API: `screen.blend_mode(i)` is an index,
 // and lua/core/screen.lua's BLEND_MODES names those indexes.
 //
-// E9-224 — IN UPSTREAM'S ORDER, which this was not. The four HSL operators
+// IN UPSTREAM'S ORDER, which this was not. The four HSL operators
 // had been placed after EXCLUSION, at 14-17; upstream (and BLEND_MODES) has
 // them LAST, at 25-28, with CLEAR at 14. So every mode from 14 on was off by
 // four: `screen.blend_mode('clear')` drew with HSL_HUE, 'saturate' (24) with
@@ -192,8 +192,8 @@ EMSCRIPTEN_KEEPALIVE const char *screen_font_name(int i) {
  *
  * norns ships 69 fonts and they are 14 MB on disk, 12 MB of it the `bmp/`
  * bitmap set. Preloading all of them would put more on the wire than the
- * entire rest of the app — E0-38a spent a whole story getting a cold load to
- * 2.1 MB, and this would have more than doubled it for fonts that almost no
+ * entire rest of the app — a whole piece of work went into getting a cold
+ * load to 2.1 MB, and this would have more than doubled it for fonts that almost no
  * script selects. Compressed they are still ~3.4 MB.
  *
  * So the build preloads `norns.ttf` and `liquid.ttf` only: index 0 is the
@@ -387,7 +387,7 @@ EMSCRIPTEN_KEEPALIVE void screen_clear(void) {
  * Upstream's `screen_update` ends in `ssd1322_update(surface, …)`, which
  * converts to 4-bit grey and pushes over SPI. Ours flushes and hands the
  * pointer to JS, which does the same conversion on the way to a canvas
- * (E2-07). The flush matters: cairo may be holding drawing in a cache.
+ * The flush matters: cairo may be holding drawing in a cache.
  */
 EMSCRIPTEN_KEEPALIVE unsigned char *screen_buffer(void) {
     cairo_surface_flush(surface);

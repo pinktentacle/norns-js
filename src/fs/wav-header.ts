@@ -45,7 +45,7 @@ export function parseWavHeader(data: Uint8Array): WavInfo | null {
 }
 
 /**
- * E9-235 — the same three numbers from a FLAC or an AIFF header too.
+ * the same three numbers from a FLAC or an AIFF header too.
  *
  * libsndfile, which answers `audio.file_info` on a norns, reads all three
  * formats, and the catalogue uses them: amenbreak's 425 breaks are .flac.

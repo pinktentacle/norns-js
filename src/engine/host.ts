@@ -1,7 +1,9 @@
-// E4-01 / E4-03 — sclang and scsynth, wired the way norns wires them.
+// sclang and scsynth, wired the way norns wires them.
 //
-// Three decisions here are architectural and each cost a day of E0 to find.
-// They are ADR-04c, ADR-04d and the `numInputBusChannels` trap.
+// Three decisions here are architectural and each cost a day of the early
+// work to find. They are that norns-js owns the OSC demultiplexer, that
+// sclang boots the server and norns-js never pre-boots it, and the
+// `numInputBusChannels` trap.
 
 import { installCapture, captured, uncapturedAudioContext } from "./capture.js";
 import { timed } from "../norns/call-cost.js";
@@ -63,17 +65,17 @@ export interface EngineHostOptions {
    */
   readonly soundFiles?: ReadonlyMap<string, { frames: number; channels: number; sampleRate: number }>;
   /**
-   * E9-219 — the server has stopped completing `/d_recv`. Said once; the
+   * the server has stopped completing `/d_recv`. Said once; the
    * page tells the user and offers a restart (see `liveness.ts`).
    */
   readonly onDead?: (why: string) => void;
   /**
-   * E9-260 — a `/b_read*` sclang sent the server by hand: done by the page's
+   * a `/b_read*` sclang sent the server by hand: done by the page's
    * loader instead (scsynth has no libsndfile). What follows waits for it.
    */
   readonly onRawBufferRead?: (read: RawBufferRead) => Promise<unknown>;
   /**
-   * E9-268 — a sound file the server finished writing (Buffer.write,
+   * a sound file the server finished writing (Buffer.write,
    * Recorder, DiskOut), carried out of its own filesystem for the page's.
    * See `sound-writes.ts`.
    */
@@ -81,7 +83,7 @@ export interface EngineHostOptions {
 }
 
 export interface EngineHost {
-  /** What the `/d_recv` barrier cost. See E5-20. */
+  /** What the `/d_recv` barrier cost. */
   readonly transport: {
     acks: number;
     ackTotalMs: number;
@@ -91,16 +93,16 @@ export interface EngineHost {
     dead: boolean;
     /**
      * Inbound messages this side READ against ones it only relayed.
-     * E9-197: on a Pixel, 318 of 327 in a note-heavy phase were `/n_go`
+     * on a Pixel, 318 of 327 in a note-heavy phase were `/n_go`
      * and `/n_end`, which nothing here looks at.
      */
     oscRead: number;
     oscRelayed: number;
-    /** E9-212 — server sends that waited for another to return. */
+    /** server sends that waited for another to return. */
     readonly serverSendsDeferred: number;
   };
   /**
-   * What the SERVER says its own load is, from `/status.reply`. E9-112.
+   * What the SERVER says its own load is, from `/status.reply`.
    *
    * `avgCpu` and `peakCpu` are percentages of the block period scsynth's
    * DSP took, which is the audio thread's load and not the page's. `at` is
@@ -124,7 +126,7 @@ export interface EngineHost {
   until(pred: () => boolean, ms: number, what: string): Promise<boolean>;
   injectNorns(): Promise<number>;
   /**
-   * E9-234 — the sound-file table again, after `soundFiles` changed: a WAV
+   * the sound-file table again, after `soundFiles` changed: a WAV
    * written or removed during the session. sclang re-reads it when the
    * generation in `/sc/soundfiles.gen` moves on.
    */
@@ -135,7 +137,7 @@ export interface EngineHost {
   /**
    * Wait until the server has processed everything sent before this.
    *
-   * E9-171 — BECAUSE NOTHING ELSE DOES. `sendToServer` queues a packet
+   * BECAUSE NOTHING ELSE DOES. `sendToServer` queues a packet
    * and returns; it says the message was SENT, never that it was acted
    * on. For most commands that is fine — the queue is FIFO and the next
    * command lands behind this one. It is not fine when something
@@ -154,7 +156,7 @@ export interface EngineHost {
   /**
    * Read samples back OUT of a server buffer.
    *
-   * E9-171 — THE ONLY WAY TO KNOW THE SAMPLES ARRIVED. Everything else
+   * THE ONLY WAY TO KNOW THE SAMPLES ARRIVED. Everything else
    * in this file reports what was SENT. `/b_alloc` and fifty-two
    * `/b_setn` are queued and the loader logs a line saying how many
    * frames went; nothing anywhere confirms that any of them landed, and
@@ -174,7 +176,7 @@ export interface EngineHost {
    */
   sendToLang(address: string, args?: readonly OscArg[]): void;
   runCode(code: string): void;
-  /** E9-251 — a file in SCLANG's filesystem (a sound file's samples for `readData`). */
+  /** a file in SCLANG's filesystem (a sound file's samples for `readData`). */
   writeLangFile(path: string, bytes: Uint8Array): void;
   removeLangFile(path: string): void;
   readonly context: AudioContext | null;
@@ -202,7 +204,7 @@ const NORNS_CLASSES = [
  * `SystemOverwrites/`, which is how SuperCollider wants a deliberate override
  * declared rather than a patched file.
  *
- * `Pipe` — E9-66, the same missing `fork` reached from the other side, and
+ * `Pipe` — the same missing `fork` reached from the other side, and
  * it cost two scripts. A `Pipe` IS a subprocess, so in a browser it can
  * only ever fail, and it fails in the worst way: `getLine` calls
  * `_FileReadLine`, the primitive fails, and the error is raised wherever
@@ -281,10 +283,10 @@ const INLINE_OVERRIDES: Record<string, string> = {
  *
  * `NornsJsPollOverride` rebuilds norns' poll transport on `/c_get`, because
  * `Bus:getSynchronous` needs scsynth's shared memory and there is none between
- * two separate wasm modules with two separate heaps (E0-34).
+ * two separate wasm modules with two separate heaps.
  *
  * `NornsJsShmOverride` leaves `serverInterface` nil rather than an Integer, so
- * `hasShmInterface` stops answering a false `true` (E0-33).
+ * `hasShmInterface` stops answering a false `true`.
  */
 const OVERRIDE_FILES = import.meta.glob("./sc-overrides/SystemOverwrites/*.sc", {
   query: "?raw",
@@ -365,7 +367,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   // compiled in, and was already producing an intermittent
   // `Uncaught <address>` from the worklet thread before that.
   //
-  // E9-223 — NOW 512 MB, AND THE OLD 128 MB SERVER IS THE FALLBACK. 128 MB
+  // NOW 512 MB, AND THE OLD 128 MB SERVER IS THE FALLBACK. 128 MB
   // was not enough for eastwind (two 300 s stereo buffers, ~230 MB) and
   // filled up over a session of ordinary scripts; scsynth then aborted and
   // every later script was silent. 512 MB is reserved up front, and a
@@ -386,14 +388,14 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
     const { default: ScSynthSmall } = await import(/* @vite-ignore */ `${small}/scsynth.js`);
     scsynth = await ScSynthSmall({ locateFile: (p: string) => `${small}/${p}` });
   }
-  // E9-212 — before anything can send. A second `sendOsc` started while
+  // before anything can send. A second `sendOsc` started while
   // one is inside the server deadlocks the main thread; see reentry.ts.
   const serverSend = serialiseSend<Uint8Array>(scsynth.sendOsc.bind(scsynth));
   scsynth.sendOsc = serverSend;
-  // E9-271 — Bus:getSynchronous reads the server's buses through this.
+  // Bus:getSynchronous reads the server's buses through this.
   installControlBusView(scsynth);
 
-  // E9-30 — STK's wavetables, into the SERVER's filesystem.
+  // STK's wavetables, into the SERVER's filesystem.
   //
   // `StkInst` and `StkUGens` are built from the STK vendored in
   // sc3-plugins, and Plucked, Mandolin, Shakers and Sitar read a `.raw`
@@ -437,8 +439,8 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   //
   // When a thread in scsynth throws, the browser reports it as
   // `Uncaught 17681784` -- the address of the exception object and nothing
-  // else. That number is why E5-20 and E5-21 both took a day: the server
-  // stops answering and the only evidence is an integer.
+  // else. That number is why two of these deaths each took a day to find:
+  // the server stops answering and the only evidence is an integer.
   //
   // The integer is enough. A `std::runtime_error` is {vptr, char*}, so the
   // message is a NUL-terminated string at the pointer four bytes in, and
@@ -474,7 +476,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   });
   const sclang: ScModule = await ScLang({ locateFile: (p: string) => `${sclangUrl}/${p}` });
 
-  // E4-02 — THE CLASS LIBRARY ARRIVES AS AN ARCHIVE, not baked into the
+  // THE CLASS LIBRARY ARRIVES AS AN ARCHIVE, not baked into the
   // binary. sclang is built without `--preload-file`, so `/sc/SCClassLibrary`
   // is empty until this unpacks 373 files into it.
   //
@@ -513,7 +515,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   scsynth.onPrint = capture("  s| ");
   scsynth.onStdout = capture("  s| ");
 
-  // --- the router (ADR-04c) --------------------------------------------
+  // --- the router ------------------------------------------------------
   //
   // sclang-wasm removed the concept of an address and a port, so EVERYTHING
   // sclang sends leaves through one callback: traffic for the server and
@@ -526,7 +528,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   // loudly rather than vanish.
   //
   // The set itself, and the reading of a packet against it, are in
-  // `lang-route.ts` (E9-199), where they can be tested without a server's
+  // `lang-route.ts`, where they can be tested without a server's
   // worth of setup.
 
   type Decoded = { address?: string; args?: OscArg[]; bundle?: Array<{ address: string }> };
@@ -553,7 +555,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   // comes. The queue is FIFO, so the order sclang sent in is the order the
   // server sees — all the UDP socket on hardware was ever giving us.
   //
-  // `/sync` WAITS ITS TURN TOO (E9-246). It used to be let past, on the
+  // `/sync` WAITS ITS TURN TOO. It used to be let past, on the
   // reasoning that it is a question and the answer comes after the work.
   // It does not: the server can only answer after the work it HAS, and the
   // work still held here had not been sent. So `server.sync` returned before
@@ -585,11 +587,11 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   // is what ruled out the obvious explanation.
   /**
    * What the barrier costs, so a slow session can be diagnosed rather than
-   * guessed at. `/d_recv` is the one message the page waits on, and E5-20 is
-   * about why it sometimes waits two seconds.
+   * guessed at. `/d_recv` is the one message the page waits on, and it
+   * sometimes waits two seconds.
    */
   /**
-   * E9-112 — WHAT THE SERVER SAYS ITS OWN LOAD IS.
+   * WHAT THE SERVER SAYS ITS OWN LOAD IS.
    *
    * norns' home overlay draws `_norns.audio_get_cpu_load()`, which on
    * hardware is jack's figure for the audio thread. Here it was a stub
@@ -625,7 +627,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
     get oscRelayed() {
       return oscIn.relayed;
     },
-    /** E9-212 — sends that arrived inside another send and waited for it. */
+    /** sends that arrived inside another send and waited for it. */
     get serverSendsDeferred() {
       return serverSend.deferred;
     },
@@ -639,7 +641,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   let consecutiveTimeouts = 0;
   let sentAt = 0;
   let outstanding = 0;
-  /** E9-260 — `/b_read*` being done by the page; everything after waits. */
+  /** `/b_read*` being done by the page; everything after waits. */
   let reading = 0;
   const held: Array<{ bytes: Uint8Array; defs: number; async: boolean; read?: RawBufferRead }> = [];
   let releaseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -714,7 +716,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   };
 
   /**
-   * E9-260 — DO A `/b_read*` HERE, IN ITS PLACE IN THE QUEUE.
+   * DO A `/b_read*` HERE, IN ITS PLACE IN THE QUEUE.
    *
    * Nothing behind it moves until it is done, `/sync` included: twins sends
    * a megaframe's `/b_readChannel` and then `s.sync`, and expects the sync
@@ -737,7 +739,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   };
 
   /**
-   * E9-160 — THE OSC PATHS ARE TIMED, in the same account as everything
+   * THE OSC PATHS ARE TIMED, in the same account as everything
    * else.
    *
    * The first busy span that reported where it went came to 7.9% of
@@ -761,7 +763,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
    */
   sclang.onOsc = (bytes: Uint8Array) => timed("osc:from-lang", () => onLangOsc(bytes));
 
-  // E9-268 — what the server writes lands in the page's filesystem: the
+  // what the server writes lands in the page's filesystem: the
   // folder made in the server's before the command, the finished file
   // carried out after its `/done`. See `sound-writes.ts`.
   const soundWrites = createWriteTracker({
@@ -779,7 +781,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   });
 
   const onLangOsc = (bytes: Uint8Array): void => {
-    // E9-247 — a SynthDef file the server is asked to load was written by
+    // a SynthDef file the server is asked to load was written by
     // sclang, into sclang's filesystem: it goes across first. See def-files.ts.
     const load = defLoadOf(bytes);
     if (load !== null && sclang.FS && scsynth.FS) {
@@ -790,28 +792,28 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
         log(`engine: could not hand ${load.path} to the server: ${(e as Error).message}`);
       }
     }
-    // E9-199 — read, not decoded, unless it is one of the few packets
+    // read, not decoded, unless it is one of the few packets
     // whose contents decide something. See `lang-route.ts`.
     const route = routeLangPacket(bytes);
     if (route.matron !== null) {
       opts.onMatron?.(route.matron);
       return;
     }
-    // E9-268 — a `/b_write` (alone, in a bundle, or as Recorder's
+    // a `/b_write` (alone, in a bundle, or as Recorder's
     // completion message) needs its folder in the server's filesystem
     // before the server runs it. Cheap for anything else: two bytes read.
     if (scsynth.FS) soundWrites.fromLang(bytes);
-    // E9-260 — a `/b_read*` by hand is done by the page, in its turn.
+    // a `/b_read*` by hand is done by the page, in its turn.
     const raw = opts.onRawBufferRead !== undefined && !transport.dead ? rawBufferReadOf(bytes) : null;
     if (raw !== null) {
       if (outstanding > 0 || held.length > 0 || reading > 0) held.push({ bytes, defs: 0, async: false, read: raw });
       else startRead(raw);
       return;
     }
-    // E9-246 — `/sync` WAITS ITS TURN like everything else; see above.
+    // `/sync` WAITS ITS TURN like everything else; see above.
     if (outstanding > 0 || held.length > 0 || reading > 0) {
       // Defs and syncs go on into the server's own queue, which keeps their
-      // order; only what acts at once waits for them (E9-246). Behind
+      // order; only what acts at once waits for them. Behind
       // anything already held, everything waits, so nothing is reordered.
       // A page-side read is not in that queue, so nothing passes it.
       const async = onlyDefsAndSync(bytes);
@@ -828,7 +830,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   scsynth.onOscReply = (bytes: Uint8Array) => timed("osc:from-server", () => onServerOsc(bytes));
 
   /**
-   * E9-171 — `/sync` IDs OUTSTANDING, and who is waiting for each.
+   * `/sync` IDs OUTSTANDING, and who is waiting for each.
    *
    * The id matters: two loaders can be in flight at once — a script
    * that reads four samples in its `init` does exactly that — and a
@@ -836,11 +838,11 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
    */
   const syncWaiting = new Map<number, (ok: boolean) => void>();
   let nextSyncId = 1;
-  /** `/b_getn` answers in flight, keyed by `bufnum:index`. E9-171. */
+  /** `/b_getn` answers in flight, keyed by `bufnum:index`. */
   const peekWaiting = new Map<string, (v: number[] | null) => void>();
 
   /**
-   * E9-197 — THE ADDRESS, WITHOUT DECODING THE MESSAGE.
+   * THE ADDRESS, WITHOUT DECODING THE MESSAGE.
    *
    * An OSC message begins with its address as a null-padded string, so it
    * can be read without parsing the type tag or any argument. This handler
@@ -864,12 +866,12 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
     return watched.has(s) ? s : null;
   };
 
-  /** Messages that only had to be relayed, and the ones we read. E9-197. */
+  /** Messages that only had to be relayed, and the ones we read. */
   const oscIn = { relayed: 0, read: 0 };
 
   const onServerOsc = (bytes: Uint8Array): void => {
     // Nothing below reads a message this is not one of, so a notification
-    // goes straight to the relay at the end. E9-197.
+    // goes straight to the relay at the end.
     const watched = addressIs(bytes, WATCHED);
     if (watched === null) {
       oscIn.relayed++;
@@ -891,7 +893,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
         status.peakCpu = Number(a[6] ?? 0);
         status.at = performance.now();
       }
-      // E9-171 — the server's own copy of what it holds.
+      // the server's own copy of what it holds.
       if (r.address === "/b_setn") {
         const a = (r.args ?? []) as number[];
         const key = `${Number(a[0] ?? -1)}:${Number(a[1] ?? -1)}`;
@@ -901,11 +903,11 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
           waiter(a.slice(3).map(Number));
         }
       }
-      // E9-268 — a file the server finished writing, or could not.
+      // a file the server finished writing, or could not.
       if ((r.address === "/done" || r.address === "/fail") && scsynth.FS) {
         soundWrites.fromServer(r.address, r.args ?? []);
       }
-      // E9-171 — the answer from behind the server's queue.
+      // the answer from behind the server's queue.
       if (r.address === "/synced") {
         const id = Number((r.args ?? [])[0] ?? -1);
         const waiter = syncWaiting.get(id);
@@ -952,7 +954,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
     timed("osc:to-sclang", () => sclang.sendOsc(bytes));
   };
 
-  // --- the boot gate (ADR-04d) -----------------------------------------
+  // --- the boot gate ---------------------------------------------------
   //
   // sclang boots the server by evaluating JavaScript: SuperCollider's own
   // `overwrites.sc` replaces `Server.bootServerApp` with
@@ -992,7 +994,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   }
 
   /**
-   * E9-106 — THE CLASS FILES ARRIVE AT ONCE, NOT ONE AFTER THE OTHER.
+   * THE CLASS FILES ARRIVE AT ONCE, NOT ONE AFTER THE OTHER.
    *
    * Every injector below used to `await fetch` inside its own loop, and
    * between them that is 184 round trips taken strictly in turn. Measured on
@@ -1081,7 +1083,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
    */
   async function injectSc3Classes(FS: NonNullable<typeof sclang.FS>): Promise<number> {
     let n = 0;
-    // E9-28 — the list comes from the build, not from here.
+    // the list comes from the build, not from here.
     //
     // `SC3_CLASSES` below was eight names and is now the FALLBACK: a
     // `public/` built before this change has no manifest, and the eight it
@@ -1185,7 +1187,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   }
 
   /**
-   * The same, for PortedPlugins. E9-35.
+   * The same, for PortedPlugins.
    *
    * Read from `ported/index.json`, which the build writes beside the files
    * it copied — 38 of them, which is well past the point where a list kept
@@ -1217,7 +1219,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
   /**
    * The same, for mi-UGens and for the PTR oscillators.
    *
-   * E9-36: the lists come from the build's own manifests now. `MI_CLASSES`
+   * the lists come from the build's own manifests now. `MI_CLASSES`
    * below is the fallback for a `public/` built before they existed.
    */
   async function injectFromIndex(
@@ -1273,7 +1275,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
       FS.writeFile(path, body);
       n++;
     }
-    // E9-215 — AND WHERE THE SCRIPT THINKS THEY ARE. A class can name its
+    // AND WHERE THE SCRIPT THINKS THEY ARE. A class can name its
     // own files by their path on the device rather than relative to itself:
     // dronecaster compiles every drone from
     //
@@ -1444,7 +1446,7 @@ export async function createEngineHost(opts: EngineHostOptions = {}): Promise<En
     scLog.length = 0;
 
     /**
-     * E9-152 — THE GESTURE IS ASKED FOR BEFORE THE BOOT, NOT DURING IT.
+     * THE GESTURE IS ASKED FOR BEFORE THE BOOT, NOT DURING IT.
      *
      * The order below already fixed one version of this: resume the
      * context, THEN wait for the handshake. It left the boot itself on

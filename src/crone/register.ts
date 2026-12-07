@@ -1,9 +1,9 @@
-// E4-07 / E4-08 / E4-09 — bind crone to the `_norns` boundary.
+// bind crone to the `_norns` boundary.
 //
 // 62 of the 178, and the count is not mine: `src/crone/lua-surface.json` is
 // derived from weaver.cc, oracle.cc and crone.h by
-// `tools/extract-crone-lua.mjs`, and it comes to 62 on its own. p1-api-plan
-// §0.3 said 62 from a different direction, which is the kind of agreement
+// `tools/extract-crone-lua.mjs`, and it comes to 62 on its own. An earlier
+// plan said 62 from a different direction, which is the kind of agreement
 // worth noticing.
 //
 // WHY THE MAPPING IS DERIVED AND NOT TYPED OUT. The chain is three files
@@ -49,7 +49,8 @@ interface SurfaceEntry {
 const ENTRIES = surface.functions as unknown as readonly SurfaceEntry[];
 
 /**
- * Nothing is deferred any more. E4-11 bound the last twenty-four.
+ * Nothing is deferred any more. The last twenty-four, every function that
+ * touches a file, were bound together.
  *
  * Kept as an empty table rather than deleted, because test/crone-lua.test.ts
  * holds the implemented set to "the manifest minus this", and a test that
@@ -125,7 +126,7 @@ export interface CroneRegisterOptions {
   /**
    * Called when a script opens the audio input into a softcut voice.
    *
-   * E9-173 — the caller knows whether there IS an input; this file only
+   * the caller knows whether there IS an input; this file only
    * knows that something just asked for one.
    */
   readonly onWantsInput?: () => void;
@@ -151,7 +152,7 @@ export interface CroneRegisterOptions {
 }
 
 /**
- * E9-233 — WHERE MATRON SUBTRACTS ONE, and which argument.
+ * WHERE MATRON SUBTRACTS ONE, and which argument.
  *
  * Lua counts softcut's voices 1..6 and its buffers 1..2; crone counts them
  * from 0. matron is the only translator between the two: `weaver.cc` takes
@@ -215,7 +216,7 @@ export function registerCrone(
     }
     registry.implement(entry.name, (...args) => {
       /**
-       * E9-173 — A LOOPER WITH NOTHING TO LOOP SAYS NOTHING ON ITS OWN.
+       * A LOOPER WITH NOTHING TO LOOP SAYS NOTHING ON ITS OWN.
        *
        * `level_input_cut(channel, voice, amp)` is how a script opens the
        * audio INPUT into a softcut voice, and it is the whole basis of
@@ -240,7 +241,7 @@ export function registerCrone(
   // and compressor. The NAME is checked against the generated table before
   // it crosses: crone resolves it with `std::map::at` inside a `try`, and
   // this build has exceptions off, so an unknown name aborts the module
-  // rather than printing a line (research/crone-port.md §3).
+  // rather than printing a line.
   const param = (name: string, args: readonly unknown[]) => {
     try {
       crone.param(String(name), ...args.map(Number));
@@ -552,7 +553,7 @@ export function registerCrone(
   registry.implement("tape_pause", () => crone.call("cronejs_tape_pause", [], []));
   registry.implement("tape_resume", () => crone.call("cronejs_tape_resume", [], []));
 
-  // E9-233 — last, so it wraps whatever each name was given above.
+  // last, so it wraps whatever each name was given above.
   for (const [name, positions] of Object.entries(ONE_BASED)) {
     const fn = registry.implementationFor(name);
     if (fn === undefined) continue;
@@ -595,7 +596,7 @@ export function croneFileWriter(vfs: Vfs, log: (line: string) => void = () => {}
  * Here it is held until the stop, because an OPFS write is asynchronous and
  * a tape that paused for one would not be a tape. The cost is memory: an
  * hour of stereo at 48 kHz is 1.3 GB, which this will not survive. That is a
- * real limit and it is in research/crone-port.md rather than discovered.
+ * real limit and it was known in advance rather than discovered.
  */
 export function croneTapeWriter(
   vfs: Vfs,
@@ -658,7 +659,7 @@ export function croneTapeWriter(
  * both places gives a voice that exists and is the wrong one.
  */
 export function croneEvents(cb: Callbacks, log: (line: string) => void = () => {}): CroneEvents {
-  /** The last tape reading handed to Lua, and when. E9-174. */
+  /** The last tape reading handed to Lua, and when. */
   let lastTape: {
     playState: number;
     playPos: number;
@@ -688,7 +689,7 @@ export function croneEvents(cb: Callbacks, log: (line: string) => void = () => {
       cb.softcutRender(r.channel, r.start, r.secPerSample, Array.from(r.samples));
     },
     /**
-     * E9-174 — TWENTY A SECOND, FOR A TAPE THAT IS NOT RUNNING.
+     * TWENTY A SECOND, FOR A TAPE THAT IS NOT RUNNING.
      *
      * `MixerClient.cpp:62` sets the tape poll to 50 ms and crone sends
      * it whether or not anything is playing or recording. Every one of
@@ -727,7 +728,7 @@ export function croneEvents(cb: Callbacks, log: (line: string) => void = () => {
     tapeFile: (kind) => {
       // crone sends a TYPE, not a name: 0 = play_close, 1 = rec_close. The
       // path upstream passes is the one matron remembered when it opened the
-      // file, and nothing here has opened one yet — E4-11.
+      // file, and nothing here has opened one yet.
       if (kind === 0) cb.tapePlayFile("");
       else cb.tapeRecFile("");
     },

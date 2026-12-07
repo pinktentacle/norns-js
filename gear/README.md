@@ -1,27 +1,31 @@
 # gear
 
 Circuit models of music gear, as SuperCollider UGens, compiled into
-norns-js's scsynth (E9-284). A copy of sc-gear (commit `418d0fdcd442`),
-only what the build and a script need:
+norns-js's scsynth. They come from sc-gear, keeping only what the build and a
+script need:
 
 | folder | what | UGens | licence |
 |---|---|---|---|
 | `juno106` | a Juno-106: the Ultramaster KR-106 engine (`kr106/`, its `Source/DSP` at `bc15caee5843`, unmodified) | `KR106` | GPL-3.0 |
 | `tr808` | the TR-808's voicing board: Lemus's circuit solver and netlists (`lemus/`, commit in `lemus/COMMIT`) | `TR808` | AGPL-3.0 |
 | `tr909` | the TR-909's voicing board, likewise: `TR909` runs it in real time, `TR909R` renders each hit ahead and plays the render | `TR909`, `TR909R` | AGPL-3.0 |
+| `tb303` | the TB-303's voice: Lemus's model of its main board from the CPU latch on (`lemus/`, commit in `lemus/COMMIT`, unmodified); no sequencer, its inputs are the lines the 303's CPU drives | `TB303` | AGPL-3.0 |
 | `a3630` | the Alesis 3630 compressor: its control path from the service manual's schematic, the VCA after dirty630 (`dirty630/`, commit in `dirty630/COMMIT`) | `A3630` | GPL-3.0 |
 | `mt2` | the Boss MT-2 pedal, as a pseudo-UGen class (no plugin) | — | MIT |
 
 The root `LICENSE` (MIT) is for sc-gear's own code; each folder carries the
-licence of what it wraps, and norns-js is AGPL-3.0. Each folder's README
-says how the model was made and measured.
+licence of what it wraps, and norns-js is AGPL-3.0.
+
+Each folder's README is sc-gear's own and says how the model was made and
+measured. The `tools/` it names (renderers, comparisons, measurements) belong
+to sc-gear and are not part of this copy.
 
 ## Building
 
 `tools/sclang/build.sh` builds these in by default. `SC_GEAR_DIR=<path>`
-names another checkout of sc-gear; `SC_GEAR_DIR=none` builds without them.
-`tools/build-ugen-list.mjs` follows the same rule, so `ugens.json` lists
-exactly what the server has.
+builds from another copy of sc-gear instead; `SC_GEAR_DIR=none` builds
+without them. `tools/build-ugen-list.mjs` follows the same rule, so
+`ugens.json` lists exactly what the server has.
 
 ## Using them in a script
 

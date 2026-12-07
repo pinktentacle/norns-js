@@ -1,4 +1,4 @@
-// E9-117 — the interpreter, up once for the whole suite.
+// the interpreter, up once for the whole suite.
 //
 // fengari was a JavaScript module: importing it was having it. PUC Lua is
 // wasm and has to be instantiated, which is asynchronous, so something has

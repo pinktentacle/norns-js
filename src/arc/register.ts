@@ -1,4 +1,4 @@
-// E5-12 — the two `_norns` arc functions.
+// the two `_norns` arc functions.
 //
 // Two, because `monome_refresh` and `monome_intensity` are shared with the
 // grid: matron has one `dev_monome` and one pair of functions for both, and

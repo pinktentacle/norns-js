@@ -1,5 +1,5 @@
 {
- "what": "What happened when each script in public/community-blockers.json was installed and run here, one at a time with the engine up: the campaigns written down in docs/11-MISSING.md, sections 9, 17, 18 and 19. The blockers table says what is MISSING and is worked out from the source; this says what that cost, and is measured. A verdict counts only while the script is still in that table — one that is fixed leaves the table and its row here stops meaning anything. A script in the table and not here gets the plain 'something is missing' mark. A row with `samples` is a script that needs a pack of samples a person downloads by hand: its standing goes once the folder named in `holds` has files in it, and the store offers the download and the import on its page.",
+ "what": "What happened when each script in public/community-blockers.json was installed and run here, one at a time with the engine up. The blockers table says what is MISSING and is worked out from the source; this says what that cost, and is measured. A verdict counts only while the script is still in that table — one that is fixed leaves the table and its row here stops meaning anything. A script in the table and not here gets the plain 'something is missing' mark. A row with `samples` is a script that needs a pack of samples a person downloads by hand: its standing goes once the folder named in `holds` has files in it, and the store offers the download and the import on its page.",
  "verdicts": {
   "gone": "it cannot be installed",
   "no": "it starts, or tries to, and cannot do what it is for",
@@ -16,14 +16,9 @@
    "label": "needs a midi device",
    "measured": "it stops in ping_midi_devices with no MIDI device attached, and runs with one: the keyboard in the rail is enough"
   },
-  "fixed-filter-banking-crisis": {
-   "verdict": "needs",
-   "label": "brings fx with it",
-   "measured": "it runs, 301 pixels lit, with sixolet/fx beside it — which installing it here fetches too"
-  },
   "makebreakbeat": {
    "verdict": "no",
-   "measured": "it starts, 147 pixels lit; sox, the program that does its work, is built for the Raspberry Pi and is not here"
+   "measured": "it starts, 147 pixels lit; K2 hands the beat to dnb.lua, which runs with the page's own lua and sox and stops at 'need to install aubioonset first'"
   },
   "moonraker": {
    "verdict": "needs",
@@ -50,7 +45,7 @@
   },
   "sampswap": {
    "verdict": "no",
-   "measured": "it draws its screen and stays silent, peak 0.0005: sox and sendosc, which do its work, are programs built for the Raspberry Pi"
+   "measured": "it draws its screen, 2877 pixels lit, and stays silent, peak 0: sampswap_nrt, the second server it renders on, never answers"
   },
   "tulpamancer": {
    "verdict": "no",

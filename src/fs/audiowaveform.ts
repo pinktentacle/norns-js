@@ -1,4 +1,4 @@
-// E9-267 — audiowaveform (BBC), the parts the catalogue uses.
+// audiowaveform (BBC), the parts the catalogue uses.
 //
 // amenbreak, zxcvbn and paracosms draw their sample views with it, and
 // makebreakbeat its onset pictures. None ships with norns: each script

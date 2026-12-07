@@ -1,4 +1,4 @@
-// E5-07 — the MIDI device table, and the bridge into Lua.
+// the MIDI device table, and the bridge into Lua.
 //
 // The same shape as `GridManager`, for the same reasons: ids are monotonic
 // and NEVER REUSED, because `core/midi.lua:461` indexes `Midi.devices[id]`
@@ -12,7 +12,7 @@ export interface MidiLuaBridge {
   midiAdd(id0: number, name: string, dev: unknown): void;
   midiRemove(id0: number): void;
   midiEvent(id0: number, bytes: readonly number[]): void;
-  /** Not a norns callback: where real-time bytes go. E3-09 consumes it. */
+  /** Not a norns callback: where real-time bytes go. The MIDI clock source consumes it. */
   clockByte?(id0: number, byte: number, atSeconds: number): void;
 }
 

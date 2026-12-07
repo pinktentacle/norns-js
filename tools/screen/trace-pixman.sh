@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E0-17c step 1 -- MEASURE which pixman entry points and which composite fast
+# MEASURE which pixman entry points and which composite fast
 # paths cairo 1.16.0 actually reaches for the norns 128x64 ARGB32 surface.
 #
 # Builds an INSTRUMENTED copy of pixman 0.42.2 (a copy under tools/screen/build;

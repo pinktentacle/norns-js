@@ -1,4 +1,4 @@
-// E9-75 — the notices that travel WITH the build.
+// the notices that travel WITH the build.
 //
 // `LICENCES.md` is the argument and `SETTINGS > ABOUT` is the
 // offer; this is the artefact. A deployed copy of norns-js carries other
@@ -151,7 +151,6 @@ const COMPONENTS = [
     licence: "fftw3/COPYING",
   },
   {
-    // E9-268
     what: "libsndfile",
     who: "Erik de Castro Lopo and the libsndfile contributors",
     spdx: "LGPL-2.1-or-later",
@@ -160,7 +159,7 @@ const COMPONENTS = [
     ships: "the sound files scsynth writes: Buffer.write, Recorder, DiskOut",
     licence: "libsndfile/COPYING",
   },
-  // E9-269 — libsndfile's codecs, linked into scsynth.wasm with it.
+  // libsndfile's codecs, linked into scsynth.wasm with it.
   {
     what: "libogg",
     who: "Xiph.Org Foundation",
@@ -216,7 +215,7 @@ const COMPONENTS = [
     licence: "lame/COPYING",
   },
   {
-    // E9-275 — the sox program (GPL-2.0+); libsox alone is LGPL-2.1+, and
+    // the sox program (GPL-2.0+); libsox alone is LGPL-2.1+, and
     // it is linked into the program here, so the program's licence leads.
     what: "SoX",
     who: "Chris Bagwell, Lance Norskog and the SoX contributors",
@@ -235,16 +234,16 @@ const COMPONENTS = [
     ships: "four UGens compiled into scsynth.wasm",
     licence: "sc-plugins-extra/LICENSE",
   },
-  // E9-284 — sc-gear's UGens, compiled into scsynth.wasm from gear/ (in this
+  // sc-gear's UGens, compiled into scsynth.wasm from gear/ (in this
   // repository, so `licence: null` and `from`). Each folder there carries
   // the licence of what it wraps.
   {
-    what: "sc-gear (the KR106, TR808, TR909, TR909R and A3630 UGen wrappers, the MT2 class)",
+    what: "sc-gear (the KR106, TR808, TR909, TR909R, TB303 and A3630 UGen wrappers, the MT2 class)",
     who: "the sc-gear contributors",
     spdx: "MIT (its own code; each wrapped engine keeps its licence, below)",
     url: "gear/README.md in this repository",
     pin: "gear/README.md",
-    ships: "five UGens compiled into scsynth.wasm",
+    ships: "six UGens compiled into scsynth.wasm",
     licence: null,
     from: "gear/LICENSE",
   },
@@ -259,12 +258,12 @@ const COMPONENTS = [
     from: "gear/juno106/LICENSE",
   },
   {
-    what: "Lemus (the TR-808 and TR-909 voicing boards: circuit solver and netlists)",
+    what: "Lemus (the TR-808 and TR-909 voicing boards: circuit solver and netlists; the TB-303 voice)",
     who: "the Lemus contributors",
     spdx: "AGPL-3.0",
     url: "https://github.com/lemus-dev/lemus",
     pin: "65f2da7dcf6a",
-    ships: "the TR808, TR909 and TR909R UGens in scsynth.wasm",
+    ships: "the TR808, TR909, TR909R and TB303 UGens in scsynth.wasm",
     licence: null,
     from: "gear/tr909/LICENSE",
   },
@@ -288,7 +287,7 @@ const COMPONENTS = [
     licence: "softcut-lib/LICENSE.txt",
   },
   {
-    // E9-117 — this was fengari, a Lua written in JavaScript, until the
+    // this was fengari, a Lua written in JavaScript, until the
     // interpreter became the interpreter: PUC Lua itself, compiled from
     // source by `tools/lua53/build.sh`. 5.3 because norns is 5.3, which is
     // the reason fengari was chosen in the first place and the reason this
@@ -355,7 +354,7 @@ const COMPONENTS = [
     spdx: "MIT",
     url: "https://github.com/markedjs/marked",
     pin: "marked, the version in package-lock.json",
-    ships: "the README in the info sheet (E9-277)",
+    ships: "the README in the info sheet",
     licence: null,
     from: "node_modules/marked/LICENSE",
   },
@@ -466,7 +465,7 @@ function build() {
   return out.join("\n") + "\n";
 }
 
-// E9-186 — WHAT THIS NEEDS TO READ, BEFORE IT READS IT.
+// WHAT THIS NEEDS TO READ, BEFORE IT READS IT.
 //
 // `--needs` prints one path per line and reads nothing. It exists for
 // `release-kit/2-build.ps1`, which checks that a publishing machine has

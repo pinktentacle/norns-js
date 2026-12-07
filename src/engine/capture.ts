@@ -1,4 +1,4 @@
-// E4-01 — get hold of the AudioContext and the worklet node scsynth builds.
+// get hold of the AudioContext and the worklet node scsynth builds.
 //
 // `scsynth.getAudioContext()` and `getScsynthWorkletNode()` return emscripten
 // WebAudio **handles** — plain integers — and this build does not export
@@ -28,7 +28,7 @@ let installed = false;
 /**
  * The real constructor, before the patch above replaced it.
  *
- * E9-152 — ANYTHING THAT WANTS A CONTEXT OF ITS OWN HAS TO USE THIS.
+ * ANYTHING THAT WANTS A CONTEXT OF ITS OWN HAS TO USE THIS.
  * `installCapture` swaps `globalThis.AudioContext` for a subclass that
  * records every context constructed, because the only one worth having
  * is the one scsynth makes and emscripten will not hand it over. A

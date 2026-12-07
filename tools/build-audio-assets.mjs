@@ -10,7 +10,7 @@
 // `locateFile` is why the directory structure is preserved exactly:
 // emscripten resolves a .wasm against the script URL but a --preload-file
 // .data package against the DOCUMENT, so sclang.data has to sit beside
-// sclang.js at the path the loader names (E0-19 lost an afternoon to this).
+// sclang.js at the path the loader names (an afternoon was once lost to this).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -62,7 +62,7 @@ function copyDist(name, as = name) {
 }
 
 console.log("wasm dists:");
-// E4-02: the NO-PRELOAD sclang, served as /sclang/. Its class library is not
+// the NO-PRELOAD sclang, served as /sclang/. Its class library is not
 // baked into a 2 MB `sclang.data`; it arrives as an archive, below.
 //
 // The build that still has the preload stays in wasm-dist/sclang/ and is not
@@ -137,7 +137,7 @@ const SC3_FILES = [
 ];
 
 /**
- * E9-28 — the sets added to reach what norns actually has.
+ * the sets added to reach what norns actually has.
  *
  * These carry too many classes to name one by one (290 between them), so a
  * directory is given instead. What is EXCLUDED is the point:
@@ -214,7 +214,7 @@ if (fs.existsSync(SC3_SRC)) {
     sc3N++;
     if (write) fs.copyFileSync(src, path.join(sc3Out, path.basename(rel)));
   }
-  // E9-28: the directories.
+  // the directories.
   const taken = new Map();
   for (const rel of SC3_FILES) taken.set(path.basename(rel), rel);
   for (const [set, sub] of SC3_DIRS) {
@@ -237,7 +237,7 @@ if (fs.existsSync(SC3_SRC)) {
       if (write) fs.copyFileSync(src, path.join(sc3Out, base));
     }
   }
-  // E9-28: A MANIFEST, so the two halves cannot drift apart.
+  // A MANIFEST, so the two halves cannot drift apart.
   //
   // The page used to carry this list hard-coded. Eight names were liveable;
   // seventy-five are not, and a list in two places is a list that goes out
@@ -254,7 +254,7 @@ if (fs.existsSync(SC3_SRC)) {
   console.log("  norns-sc/sc3       absent (no third_party/sc3-plugins checkout)");
 }
 
-// E9-30 — STK's wavetables, which are DATA and not code.
+// STK's wavetables, which are DATA and not code.
 //
 // `StkInst` and `StkUGens` are built from the STK that sc3-plugins vendors,
 // and several of its instruments — Plucked, Mandolin, Shakers, Sitar — read
@@ -285,7 +285,7 @@ if (fs.existsSync(STK_RAW)) {
   console.log("  stk-rawwaves       absent (no vendored stk)");
 }
 
-// E9-35 — the PortedPlugins classes.
+// the PortedPlugins classes.
 //
 // A third pack with a third licence (GPL-3) and a directory of its own, so
 // a missing checkout reports itself as PortedPlugins rather than as
@@ -323,11 +323,11 @@ if (fs.existsSync(PP_SRC)) {
 // file and leaves the UGen out when it is missing, so the class is tested
 // for here too: shipping a class whose UGen is absent gives a SynthDef that
 // builds and a server that refuses it.
-// E9-36/40 — the single-plugin repositories: the three PTR oscillators
+// the single-plugin repositories: the three PTR oscillators
 // and ByteBeat, vendored one repository each from
 // robbielyman/{FormantTriPTR,pulseptr,triangleptr}. Four scripts bundle an
 // ARM `.so` for these and copy it into Extensions, which is the half-state
-// E9-33 refuses — so until they were built those scripts could not have
+// the shell refuses — so until they were built those scripts could not have
 // them at all.
 const EXTRA_SRC = path.join(ROOT, "third_party", "sc-plugins-extra");
 let extraN = 0;
@@ -357,7 +357,7 @@ const MI_SRC = path.join(ROOT, "third_party", "mi-UGens", "sc", "Classes");
 const MI_BRAIDS = fs.existsSync(
   path.join(ROOT, "third_party", "mi-UGens", "projects", "MiBraids", "libsamplerate", "src", "samplerate.c"),
 );
-// E9-36 — the four added beside the five. MiBeads is not among them and
+// the four added beside the five. MiBeads is not among them and
 // cannot be: there is no MiBeads in v7b1/mi-UGens, here or upstream.
 const MI_FILES = [
   "MiRings.sc",
@@ -369,7 +369,7 @@ const MI_FILES = [
   "MiVerb.sc",
   "MiMu.sc",
   "MiOmi.sc",
-  // E9-58 — the last three in the checkout, now on the link line too.
+  // the last three in the checkout, now on the link line too.
   "MiTides.sc",
   "MiWarps.sc",
   "MiGrids.sc",

@@ -1,4 +1,4 @@
-// E6-08 — getting a tree out, and getting one back in.
+// getting a tree out, and getting one back in.
 //
 // Everything a user makes here lives in one origin's storage. Clear the site
 // data, use a private window, or switch machines, and it is gone — with no
@@ -190,7 +190,7 @@ export async function installScript(
 }
 
 /**
- * E9-211 — a sample pack, put where its script's instructions put it.
+ * a sample pack, put where its script's instructions put it.
  *
  * Some scripts are silent until a pack of samples is in `~/dust/audio`,
  * and on a norns that is a line their README has you paste into maiden:

@@ -1,5 +1,5 @@
 /**
- * E9-251 — a sound file's SAMPLES, for sclang.
+ * a sound file's SAMPLES, for sclang.
  *
  * sclang reads a sound file with `SoundFile.openRead` / `seek` / `readData`,
  * which are libsndfile primitives, and this sclang has no libsndfile.

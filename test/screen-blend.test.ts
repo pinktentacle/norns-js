@@ -1,4 +1,4 @@
-// E9-224 — `screen.blend_mode(i)` is an index into matron's operator table,
+// `screen.blend_mode(i)` is an index into matron's operator table,
 // and lua/core/screen.lua's BLEND_MODES names the indexes. Ours had the four
 // HSL operators at 14-17 instead of 25-28, so everything from CLEAR on was
 // four places out. Read straight from the two C files and the Lua table.

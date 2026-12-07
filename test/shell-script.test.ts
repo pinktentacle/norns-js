@@ -1,4 +1,4 @@
-// E9-45 — a shell script the repository ships, read and run.
+// a shell script the repository ships, read and run.
 //
 // Nine catalogue scripts run one by name. Until now `.sh` was not installed
 // at all, so the refusal named a path that did not exist — which is how

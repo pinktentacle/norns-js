@@ -1,4 +1,4 @@
-// E9-66 — the two source defects that took sclang down, and the scanner
+// the two source defects that took sclang down, and the scanner
 // that has to tell them from code that merely looks like them.
 //
 // Every case below is either a file that was measured in the browser or a
@@ -110,7 +110,7 @@ describe("the byte-order mark that crashes the compiler", () => {
 });
 
 describe("the one line that is a correction and not a repair", () => {
-  // E9-68 — splnkr. `Tartini.kr` is control rate and `Clip.ar` refuses a
+  // splnkr. `Tartini.kr` is control rate and `Clip.ar` refuses a
   // first input that is not audio rate, so the SynthDef never built, the
   // engine registered none of its thirty commands, and the script died in
   // init on `engine.set_numSegs`. The other two uses of `freq` in the file

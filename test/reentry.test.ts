@@ -1,4 +1,4 @@
-// E9-212 — a server send that starts inside another one waits for it.
+// a server send that starts inside another one waits for it.
 //
 // The freeze it guards against needs scsynth's threads and a busy machine
 // to happen for real, so it is modelled here: a native `sendOsc` that holds

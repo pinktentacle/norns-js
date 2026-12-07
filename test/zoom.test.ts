@@ -1,4 +1,4 @@
-// E9-61 — one zoom, for the whole page.
+// one zoom, for the whole page.
 //
 // It used to scale the devices on the stage and nothing else: the rail, the
 // panels and maiden stayed the size they were, so a person who made the

@@ -1,4 +1,4 @@
-// E9-268 — the sound files scsynth writes, carried out of its filesystem.
+// the sound files scsynth writes, carried out of its filesystem.
 //
 // scsynth is built with libsndfile now (tools/sclang/build-sndfile.sh), so
 // `/b_write` does what it says: Buffer.write, Recorder and DiskOut write

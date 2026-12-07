@@ -1,4 +1,4 @@
-// E5-07 — Web MIDI, and the one thing it does not give you.
+// Web MIDI, and the one thing it does not give you.
 //
 // PAIRING. ALSA gives matron one rawmidi device per piece of hardware, with
 // both directions on it, so `dev_midi` has a read end and a write end and

@@ -1,4 +1,4 @@
-// E9-204 — a grid, an arc and a crow, on the device's side of the wire.
+// a grid, an arc and a crow, on the device's side of the wire.
 //
 // Nobody here has the hardware, so these stand in for it. They are written
 // from the DEVICE's point of view and from the same sources as the host —

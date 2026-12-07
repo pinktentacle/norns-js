@@ -7,10 +7,11 @@
 // the tests pass against the sources, and the behaviour is the old one.
 //
 // That is not hypothetical. Adding `source_ref` to the clock processor for
-// E3-09 looked like it had simply not worked — the clock followed the
-// external tempo in `clock.get_tempo()` while its beat kept advancing at the
-// old 90 bpm, because the main-thread mirror had the new code and the worklet
-// did not. Twenty minutes went into the wrong half of the system.
+// MIDI clock as a source looked like it had simply not worked — the clock
+// followed the external tempo in `clock.get_tempo()` while its beat kept
+// advancing at the old 90 bpm, because the main-thread mirror had the new
+// code and the worklet did not. Twenty minutes went into the wrong half of
+// the system.
 //
 // The check is the build tool's own concatenation, repeated. If the two ever
 // diverge, the test is wrong and the build tool is right — but they cannot

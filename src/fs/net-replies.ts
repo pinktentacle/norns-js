@@ -1,5 +1,5 @@
 /**
- * E9-203 — THE REPLY TO A `curl` A SCRIPT WANTS TO READ.
+ * THE REPLY TO A `curl` A SCRIPT WANTS TO READ.
  *
  * Three scripts in the catalogue ask a public service something and play
  * the answer — the weather, the CO2 at Mauna Loa, where the space station
@@ -14,7 +14,7 @@
  * blocks — which the hardware cannot say, where matron stands still for as
  * long as curl takes.
  *
- * A CALLER THAT CANNOT SLEEP gets what a download gets (E9-37): nothing
+ * A CALLER THAT CANNOT SLEEP gets what a download gets: nothing
  * this time, and the reply the next time it asks the same thing.
  *
  * WHAT IT WILL NOT DO. A service that does not send

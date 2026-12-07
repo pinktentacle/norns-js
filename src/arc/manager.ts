@@ -1,4 +1,4 @@
-// E5-13 / E5-16 — the arc device table and the bridge into Lua.
+// the arc device table and the bridge into Lua.
 //
 // Ids are monotonic and never reused, as `GridManager`'s are and for the
 // same reason: `core/arc.lua:228` indexes `Arc.devices[id]` and a recycled

@@ -48,7 +48,7 @@
   body {
     margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--text);
     /*
-      E9-110 — THE RAIL IS FIXED, AND THE PAGE HAS TO LEAVE IT ROOM.
+      THE RAIL IS FIXED, AND THE PAGE HAS TO LEAVE IT ROOM.
 
       Measured on a phone at 375 CSS px: the norns ran to x=359 and the
       rail starts at x=337, so twenty-two pixels of the instrument were
@@ -73,13 +73,13 @@
     display: flex; flex-direction: column; align-items: center; gap: 22px;
   }
   /*
-    E9-283 — the rail is not zoomed (`--unzoom` below), so neither is the
+    the rail is not zoomed (`--unzoom` below), so neither is the
     room left for it: 46 px on the screen at any zoom, not 115 at 250% and
     23 at 50%, which was under the rail.
   */
   body { padding-right: calc(46px * var(--unzoom, 1)); }
   /*
-    E9-283 — THE RAIL AND ITS PANELS STAY AT 100%. The page's zoom (main.ts)
+    THE RAIL AND ITS PANELS STAY AT 100%. The page's zoom (main.ts)
     is on the root; `--unzoom` is its inverse, and zoom multiplies down the
     tree, so these come out at 1 whatever the page is at. They are anchored
     to the rail's icons in pixels, so they have to be the rail's size.
@@ -370,7 +370,7 @@
 
 
   /*
-    E9-108 — TWO BODIES, AND THE POSITIONS LIVE HERE RATHER THAN INLINE.
+    TWO BODIES, AND THE POSITIONS LIVE HERE RATHER THAN INLINE.
     ---------------------------------------------------------------------
 
     There are two norns. The official one is a wide aluminium box with the
@@ -527,7 +527,7 @@
   /* ----------------------------------------------------------- the script store */
 
   /*
-    E9-208. Laid out like an application store because that is a gesture
+    Laid out like an application store because that is a gesture
     nobody has to be taught: shelves to wander along, a search, a library,
     and one button on every script that says `get` and then says `open`.
 
@@ -619,7 +619,7 @@
   }
   @keyframes st-in { from { opacity: 0; } to { opacity: 1; } }
 
-  /* E9-209 — how a script stands here, said across its picture */
+  /* how a script stands here, said across its picture */
   .st-cover[data-standing="no"] img, .st-cover[data-standing="gone"] img { filter: grayscale(1) brightness(.36); }
   .st-cover[data-standing="part"] img { filter: grayscale(.55) brightness(.55); }
   .st-cover[data-standing="no"] .st-cover-name, .st-cover[data-standing="gone"] .st-cover-name,
@@ -811,6 +811,8 @@
   .st-d-name { margin: 0; font-size: 21px; font-weight: 500; overflow-wrap: anywhere; }
   .st-d-second { display: flex; gap: 16px; min-height: 20px; margin-top: 8px; }
   .st-d-desc { margin: 14px 0; color: #cdcdd3; font-size: 13px; line-height: 1.55; }
+  /* which of the merged catalogues list the script. */
+  .st-d-from { margin: -6px 0 12px; color: #8a8a90; font-size: 11px; }
   .st-d-info, .st-d-fail {
     margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 11px;
     border: 1px solid #2c4356; background: rgba(106, 169, 216, .08); color: #b9d6ea;
@@ -840,7 +842,7 @@
   .st-d-notes ul { margin: 3px 0 0; padding-left: 18px; }
   .st-d-notes ul + .st-d-small { margin-top: 7px; }
   .st-d-small { margin: 0; color: #9b8a66; font-size: 10px; }
-  /* E9-211 — download the pack, then hand it over */
+  /* download the pack, then hand it over */
   .st-samples { display: grid; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(224, 160, 64, .18); }
   .st-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .st-step-n {
@@ -858,7 +860,7 @@
   /* ------------------------------------------------------------ the info sheet */
 
   /*
-    E9-277. The store's sheet, narrower: something to read. The README and
+    The store's sheet, narrower: something to read. The README and
     the posts keep the store's colours, with type sized for reading rather
     than for a list.
   */
@@ -1211,7 +1213,15 @@
   #maidenpanel[data-activity="config"] .mdn-side { display: none; }
   #maidenpanel[data-activity="config"],
   #maidenpanel[data-activity="project"] { grid-template-columns: 44px 1fr; }
-  .mdn-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  /*
+    ISOLATED, so that what Ace stacks stays inside it. Its gutter is
+    `z-index: 4` and its scrollbars 6, and nothing here made a stacking
+    context of its own, so on a phone, where the file tree is an overlay at
+    `z-index: 3`, the gutter was drawn ON TOP of the tree: the line numbers
+    covered the start of every name (`aud|io`, `cod|e`, `dat|a`) and the
+    tree could not be used (user, 2026-12-07, from a phone).
+  */
+  .mdn-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; }
   .mdn-edit { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
   .mdn-edit[hidden] { display: none; }
 
@@ -1330,14 +1340,14 @@
   .mdn-proj-job-state[data-state="done"] { color: #B5BD68; }
   .mdn-proj-job-state[data-state="failed"] { color: #CC6666; }
   .mdn-proj-short {
-  /* E9-39 — what a catalogue script is missing here. Set apart from the
+  /* what a catalogue script is missing here. Set apart from the
      description because it is about THIS machine, not about the script. */
   display: block;
   color: var(--warn, #c8a24a);
   font-size: 0.92em;
 }
 .mdn-proj-need {
-  /* E9-32 — the line that says what a script still needs. Set apart from
+  /* the line that says what a script still needs. Set apart from
      the download rows above it because it is a QUESTION, not a state:
      those rows report, this one asks. */
   border-top: 1px solid var(--line, #333);
@@ -1356,7 +1366,7 @@
   .mdn-proj-job-x:hover { border-color: #6a6e76; }
   .mdn-proj-note { padding: 6px 12px; color: #6f7276; font-size: 11px; min-height: 14px; }
   /*
-    E9-110 — `min-height: 0` IS WHY THE SUMMARY SAT ON TOP OF THE FIRST ROW.
+    `min-height: 0` IS WHY THE SUMMARY SAT ON TOP OF THE FIRST ROW.
 
     A flex item will not shrink below its content by default, so the
     scroller refused to give up height — and the siblings above it, which
@@ -1374,7 +1384,7 @@
     flex: 0 0 auto;
   }
   /*
-    E9-184 — WHICH ROW IS THE POINTER ON.
+    WHICH ROW IS THE POINTER ON.
 
     Reported on a desk rather than a phone: moving down a catalogue of
     355 rows, each a line of text with its buttons at the far right of a
@@ -1423,6 +1433,13 @@
   .mdn-proj-pick ~ .mdn-proj-left { cursor: pointer; }
   .mdn-proj-name { color: #C5C8C6; }
   .mdn-proj-by { color: #969896; font-size: 11px; }
+  /* a script that is not norns.community's says whose it is. */
+  .mdn-proj-from {
+    color: #B294BB; font-size: 10px; padding: 0 5px;
+    border: 1px solid #4a3f50; border-radius: 3px; white-space: nowrap;
+  }
+  /* what the one list is made of, above it. */
+  .mdn-proj-sources { padding: 6px 0 8px; color: #6f7276; font-size: 11px; }
   .mdn-proj-desc {
     color: #6f7276; font-size: 11px; overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap;
@@ -1442,7 +1459,7 @@
   .mdn-proj-empty { padding: 16px 0; color: #6f7276; font-size: 11px; }
 
   /*
-    E9-110 — MAIDEN ON A PHONE.
+    MAIDEN ON A PHONE.
     ----------------------------------------------------------------------
 
     Reported with four screenshots from a Pixel 9 Pro (user, 2026-11-18).
@@ -1494,7 +1511,7 @@
     /*
       With a tickbox in front of it, a basis of the WHOLE line pushes the
       name onto the second row and leaves the first holding a 13px box and
-      nothing else. 21px is the box and the gap. E9-184.
+      nothing else. 21px is the box and the gap.
     */
     .mdn-proj-pick ~ .mdn-proj-left { flex: 0 0 calc(100% - 21px); }
     .mdn-proj-desc { flex: 0 0 100%; white-space: normal; }
@@ -1530,7 +1547,7 @@
   .mdn-config-note { color: #6f7276; font-size: 11px; max-width: 42em; margin-top: 18px; }
   .mdn-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 6px; }
   /*
-    E9-110 - the file tree's button. Only on a screen too narrow for three
+    the file tree's button. Only on a screen too narrow for three
     columns: where the tree is a column it is always there, and a button
     beside it saying `files` would be a button that lies about what it
     does.
@@ -1541,6 +1558,8 @@
     color: #C5C8C6; background: #2b2e31; border: 1px solid #34383c;
   }
   .mdn-files[aria-pressed="true"] { color: #e0a040; border-color: #e0a040; }
+  /* `save`, beside it: nothing to save is a grey button, not a missing one. */
+  .mdn-files:disabled { opacity: .4; cursor: default; }
   @media (max-width: 720px) {
     .mdn-files { display: block; }
     /* It belongs with the file it opens, so it goes first in the row. */
@@ -1577,7 +1596,7 @@
   */
   .sp {
     /*
-      CLEAR OF THE RAIL, at the same `right` as the popovers (E9-93).
+      CLEAR OF THE RAIL, at the same `right` as the popovers.
       It was at 14px, which is INSIDE the rail: the rail is at right 10px
       and 28px wide, and it has the higher z-index, so it was drawn over
       the panel's top-right corner and the × that closes it could not be
@@ -1612,7 +1631,7 @@
   .sp-reset:hover, .sp-toggle:hover, .sp-add:hover { border-color: #4d4d52; color: var(--text); }
   .sp-toggle { padding: .3rem .6rem; }
   .sp-toggle[aria-pressed="true"] { background: #e0a040; border-color: #e0a040; color: #121212; }
-  /* E9-142 - the one button in here that destroys something. Red at rest
+  /* the one button in here that destroys something. Red at rest
      because the label alone is easy to click past, and FILLED once it is
      armed, so the second click is visibly not the first. */
   .sp-danger { color: #CC6666; border-color: #5a3a3a; }
@@ -1851,7 +1870,7 @@
     state of the instrument.
   */
   /*
-    SIX TABS WRAP RATHER THAN PUSH (E9-93). They are 330px laid end to end
+    SIX TABS WRAP RATHER THAN PUSH. They are 330px laid end to end
     and the panel is 302px inside its padding, so `nowrap` made the PANEL
     wider than itself: a horizontal scrollbar along the bottom of a column
     of settings, and `about` cut in half at the right edge. Wrapping costs
@@ -1887,7 +1906,7 @@
   .sp-warn { margin: 12px 0 0; color: #c08a50; line-height: 1.45; }
 
   /*
-    The device pickers (E9-15).
+    The device pickers.
 
     A NATIVE <select>, styled only as far as its box: a sound card list can
     be two entries or fifteen, it has to work with a finger and with a
@@ -1946,7 +1965,7 @@
       </svg>
       </button>
 
-      <!-- E9-208. The script store: a bag, because that is what a shop's button is. -->
+      <!-- The script store: a bag, because that is what a shop's button is. -->
       <button id="scripts" class="rail-b" aria-expanded="false" aria-label="scripts" data-tip="scripts">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" class="i-bag">
           <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -2039,7 +2058,7 @@
       </button>
 
       <!--
-        E9-277 -- INFO, under the console: the loaded script's README and its
+        INFO, under the console: the loaded script's README and its
         thread on lines, over the page. What a script does with its keys is
         written there, and it was a new tab away, from the store only.
       -->
@@ -2181,7 +2200,7 @@
 
     IT GOES ABOVE ZERO, which a master fader normally should not. The
     reason is measured rather than stylistic: `amen` arrives about 17 dB
-    quieter from the engine in the desktop shell than in a tab (E9-13), and
+    quieter from the engine in the desktop shell than in a tab, and
     a control that stopped at unity could not make it audible. The panel
     says what that costs.
   -->
@@ -2272,13 +2291,13 @@
       <span class="dv-label">monome</span>
       <button id="arcattach" aria-pressed="false">arc</button>
       <!--
-        E9-204. A real grid, arc or crow on a serial port. A click, because
+        A real grid, arc or crow on a serial port. A click, because
         the browser will only show its port picker from one.
       -->
       <button id="hwattach" aria-pressed="false">usb</button>
     </div>
     <!--
-      E9-205. Which serial port, in the desktop application: Chrome has a
+      Which serial port, in the desktop application: Chrome has a
       window of its own for this and Electron has none, so the list is
       shown here. Empty and hidden until the application asks.
     -->
@@ -2301,19 +2320,20 @@
   <div class="sp" id="settings" hidden></div>
 
   <!--
-    The community catalogue, built by src/ui/community-panel.ts. Read live
-    from norns.community's own data file; nothing of it is kept here.
+    The script catalogues (norns.community's two and splines.cc's) are read
+    live and merged by src/community/maiden-catalogs.ts; nothing of them is
+    kept here.
   -->
   <!--
     maiden. An overlay rather than a second window: everything it reaches
     lives in this page's heap, and a second tab would mean a last-writer
     race over OPFS and a channel invented to talk to ourselves. Built by
-    src/ui/maiden-panel.ts; see docs/08-MAIDEN.md.
+    src/ui/maiden-panel.ts.
   -->
   <div id="maidenpanel" hidden></div>
   <!-- Built by src/ui/scripts-store.ts; empty until then. -->
   <div id="scriptspanel" hidden></div>
-  <!-- E9-277 -- the info sheet: src/ui/info-panel.ts -->
+  <!-- the info sheet: src/ui/info-panel.ts -->
   <div id="infopanel" hidden></div>
 
   <!--

@@ -1,4 +1,4 @@
-// E9-15 — what sound cards are there, and may we know their names.
+// what sound cards are there, and may we know their names.
 //
 // THE ONE THING THAT DECIDES THE SHAPE OF THIS FILE: device enumeration is
 // gated on the MICROPHONE permission, even when all you want is to choose a

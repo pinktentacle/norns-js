@@ -1,5 +1,5 @@
 /**
- * E9-247 — `/d_load` and `/d_loadDir` read SynthDef files from the SERVER's
+ * `/d_load` and `/d_loadDir` read SynthDef files from the SERVER's
  * disk.
  *
  * On a norns sclang and scsynth share one filesystem, so an engine can write
@@ -12,7 +12,7 @@
  * `writeDefFile` lands in sclang's, and the server was asked to read a
  * folder it had never seen. With exceptions off in that file the server's
  * own "Directory does not exist" killed its async thread for the session
- * (fixed apart, E9-247's -fexceptions); with it on, grains would load with
+ * (fixed apart, with -fexceptions); with it on, grains would load with
  * none of its SynthDefs.
  *
  * So the files go across first: the matching `.scsyndef` files are copied

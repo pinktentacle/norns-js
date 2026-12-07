@@ -1,4 +1,4 @@
-// E9-27 — `os.rename`, the last of Lua's file operations still pointing at
+// `os.rename`, the last of Lua's file operations still pointing at
 // fengari.
 //
 // Fengari's goes through a browser `fs` shim that answers every write with

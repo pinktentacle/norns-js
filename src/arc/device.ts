@@ -1,13 +1,12 @@
-// E5-12 / E5-14 — the arc device.
+// the arc device.
 //
 // It is `dev_monome` with `quads = 4` and different addressing, which is not
 // a simplification: `device_monome.cc` really does give an arc the same
 // `uint8_t data[4][64]` back buffer, the same `dirty[4]` and the same
-// `dev_monome_refresh`. Four rings of 64 ARE four quads of 64. See
-// `research/arc-design.md` §1.
+// `dev_monome_refresh`. Four rings of 64 ARE four quads of 64.
 //
 // So the transport gains exactly one method — `ledRingMap(ring, levels)` in
-// place of `ledLevelMap(xOff, yOff, levels)` — and loses nothing. ADR-06
+// place of `ledLevelMap(xOff, yOff, levels)` — and loses nothing. The design
 // said that would be the shape and it is.
 //
 // RING AND LED WRAP, THEY DO NOT CLAMP. `data[n & 3][x & 63]`, so

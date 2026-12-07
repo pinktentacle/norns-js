@@ -1,4 +1,4 @@
-// E9-277 — what the `info` sheet needs to know about a script, without a page.
+// what the `info` sheet needs to know about a script, without a page.
 //
 // The sheet (src/ui/info-panel.ts) shows the script's README and its thread
 // on lines. Everything here is a decision about addresses — which repository,

@@ -1,4 +1,4 @@
-// E5-24 — the seven that are about the machine norns is running on.
+// the seven that are about the machine norns is running on.
 //
 // `platform`, `platform_factory`, `platform_shield`, `adc_rev`, `gain_hp`,
 // `audio_get_cpu_load`, `audio_get_xrun_count`. None of them is a capability

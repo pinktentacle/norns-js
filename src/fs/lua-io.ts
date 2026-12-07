@@ -1,9 +1,9 @@
-// E6-02 — `io.open` and `loadfile`, over the virtual filesystem.
+// `io.open` and `loadfile`, over the virtual filesystem.
 //
 // Implemented in LUA on top of four JS primitives, rather than in JavaScript
 // against the interpreter's own C-level `liolib`. That is the smaller and the
-// more honest choice, and E9-117 only sharpened it — `liolib` is now real C
-// inside a wasm module rather than fengari's JavaScript:
+// more honest choice, and the move to PUC Lua only sharpened it — `liolib`
+// is now real C inside a wasm module rather than fengari's JavaScript:
 //
 //   * that io is a file-descriptor implementation either way. Replacing it
 //     means reimplementing its FILE userdata, its metatable, its buffering and
@@ -30,14 +30,14 @@ export function installVfsPrimitives(
   vfs: Vfs,
   onShellRefused?: (command: string, reason: string) => void,
   /**
-   * E9-37 — a download the shell recognised and cannot do itself.
+   * a download the shell recognised and cannot do itself.
    *
    * Handed up rather than attempted here: this call is synchronous and a
    * download is not. The host starts it; the script is told, through the
    * refusal beside this, that the files are not there YET.
    */
   onShellFetch?: (fetch: ShellFetch) => void,
-  /** E9-203 — where a `curl` whose output is being read goes to be answered. */
+  /** where a `curl` whose output is being read goes to be answered. */
   net?: NetReplies,
 ): void {
   const fn = (name: string, impl: (args: unknown[]) => unknown): void => {
@@ -118,7 +118,7 @@ export function installVfsPrimitives(
   fn("_vfs_shell", (a) => {
     const cmd = String(a[0] ?? "");
     const r = runShell(vfs, cmd);
-    // E9-203 — a reply the caller wants to READ (`io.popen`, which says so
+    // a reply the caller wants to READ (`io.popen`, which says so
     // with its second argument; `os.execute` throws the output away and
     // has nothing to wait for). A third value is the token to wait on.
     if (r.request !== undefined && a[1] === true && net !== undefined) {
@@ -403,7 +403,7 @@ os.remove = function(path)
   return nil, path .. ': No such file or directory'
 end
 
--- E9-27. os.rename was the one left pointing at fengari, and fengari's
+-- os.rename was the one left pointing at fengari, and fengari's
 -- goes through a browser fs shim that answers every write with
 --
 --     nil   EROFS: read-only file system, rename
@@ -426,7 +426,7 @@ os.rename = function(from, to)
   return nil, from .. ': No such file or directory'
 end
 
--- E9-203. A reply from the network that a script is asking to read.
+-- A reply from the network that a script is asking to read.
 --
 -- Nothing here can stop and wait for it. A CLOCK COROUTINE CAN SLEEP,
 -- though, and every catalogue script that reads a service does it from
@@ -481,7 +481,7 @@ end
 `;
 
 /**
- * E9-203 — `_norns.execute`, taught to wait for a reply.
+ * `_norns.execute`, taught to wait for a reply.
  *
  * `util.os_capture` is `_norns.execute`, which is a function of the page's
  * and cannot sleep. Wrapped in Lua it can: the page answers with a token

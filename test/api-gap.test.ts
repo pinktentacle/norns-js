@@ -1,8 +1,8 @@
-// E5-24 — the last fifteen.
+// the last fifteen.
 //
 // What is tested here is the part that has no browser in it: the arithmetic,
 // the framing and the answers. The image family's decoding and encoding need
-// a canvas and are measured in the page instead (`docs/measurements/`).
+// a canvas and are measured in the page instead.
 
 import { describe, expect, it } from "vitest";
 import { NornsRegistry } from "../src/norns/registry.js";

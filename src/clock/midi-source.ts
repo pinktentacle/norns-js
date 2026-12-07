@@ -1,4 +1,4 @@
-// E3-09 — MIDI clock as a source. A port of `clocks/clock_midi.cc`.
+// MIDI clock as a source. A port of `clocks/clock_midi.cc`.
 //
 // A MIDI clock is 24 pulses per quarter note and nothing else: no tempo
 // number is ever transmitted, only ticks, so the tempo has to be MEASURED

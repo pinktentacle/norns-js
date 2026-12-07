@@ -1,4 +1,4 @@
-// E9-204 — a real grid, arc or crow, on a serial port the page has opened.
+// a real grid, arc or crow, on a serial port the page has opened.
 //
 // THE WAY A NORNS DOES IT. matron has no serialosc: it opens the device's
 // serial port and speaks to it — libmonome's `mext` to a grid or an arc,

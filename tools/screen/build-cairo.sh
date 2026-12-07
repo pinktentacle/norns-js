@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P0 spike — build pixman + cairo for wasm32 from source, on the CURRENT emsdk.
+# build pixman + cairo for wasm32 from source, on the CURRENT emsdk.
 #
 # No ./configure, no make: the sandbox does not permit executing build scripts
 # from downloaded archives, and we do not want to. Instead:
@@ -164,7 +164,7 @@ TTF="$RES/norns.ttf"
 
 ls -la "$BUILD"/screen-test.wasm | awk '{printf "  screen-test.wasm  %7.0f KB\n", $5/1024}'
 
-# --- link the fidelity fingerprint (E0-17) ---------------------------------
+# --- link the fidelity fingerprint ---------------------------------
 # Same libraries, but this binary mirrors screen.cc exactly and emits a
 # deterministic transcript for diffing against a run on real hardware.
 echo

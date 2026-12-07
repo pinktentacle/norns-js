@@ -10,8 +10,8 @@
 //
 // One script is tested once, whatever its tags: what has been swept is kept
 // in localStorage (`DONE`) across categories, and a category only plans what
-// is not in it yet. `start` adds the names in docs/measurements/browser-sweep.json
-// (the copy on disk, refreshed by hand after a sweep).
+// is not in it yet. `start` adds the names in the sweep's export on disk
+// (the file `doneOnDisk` fetches, refreshed by hand after a sweep).
 //
 // A BATCH is installed, with the dependencies the app would install with each
 // script (`installDeps`), the page reloads so sclang compiles the batch's
@@ -92,7 +92,7 @@ function catalogue() {
     .filter((e) => typeof e.name === "string" && typeof e.url === "string");
 }
 
-/** What docs/measurements/browser-sweep.json says is done: the pane's storage can be wiped. */
+/** What the sweep's export on disk says is done: the pane's storage can be wiped. */
 async function doneOnDisk() {
   try {
     const r = await fetch("/docs/measurements/browser-sweep.json", { cache: "no-store" });
@@ -103,7 +103,7 @@ async function doneOnDisk() {
 }
 
 /**
- * Write what is known to docs/measurements/browser-sweep.json (the dev
+ * Write what is known to the sweep's export on disk (the dev
  * server's /__sweep/export, vite.config.ts), MERGED with what is there: a
  * wiped localStorage must add nothing and take nothing away. One row per
  * label and name; this page's row wins.
@@ -227,7 +227,7 @@ export async function ensureRunning() {
 /**
  * What the app installs WITH a script, installed with it here: `needsOf`
  * after each install, the providers into the same tree, two levels deep at
- * most (maiden-project.ts, E9-34 and NEED_DEPTH). Without this the sweep
+ * most (maiden-project.ts and NEED_DEPTH). Without this the sweep
  * noted "missing Moonshine" for streams, which the store makes work.
  * Recorded in `s.deps` under the folder, with the batch scripts it was for;
  * removed with the batch.

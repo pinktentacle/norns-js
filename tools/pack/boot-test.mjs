@@ -1,12 +1,12 @@
-// E0-38a — sclang boots from the tar on a build that has no data package.
+// sclang boots from the tar on a build that has no data package.
 //
 //   SCLANG_DIST=third_party/supercollider/build-wasm/wasm-dist/sclang-nopreload \
 //     node tools/pack/boot-test.mjs
 //
-// E0-38 answered the runtime question on the preload build, by deleting
+// An earlier test answered the runtime question on the preload build, by deleting
 // /sc/SCClassLibrary out of MEMFS and unpacking the archive in its place.
-// E0-38a answers the build question: with -DSC_WASM_PRELOAD_CLASSLIB=OFF
-// (tools/sclang/classlib-preload-option.patch, built by
+// This one answers the build question: with -DSC_WASM_PRELOAD_CLASSLIB=OFF
+// (in patches/supercollider.patch, built by
 // tools/sclang/build-nopreload.sh) there is no sclang.data at all, so:
 //
 //   1  instantiate sclang and check that NOTHING populated /sc/SCClassLibrary
@@ -14,10 +14,10 @@
 //   3  unpack sclang-lib.tar.gz into /sc with the loader
 //   4  bootInterpreter() and see whether it compiles
 //
-// Checks 1 and 2 are the E0-38 checks inverted: there, the preloaded tree had
+// Checks 1 and 2 are that earlier test's checks inverted: there, the preloaded tree had
 // to be present and then deleted; here it has to be absent to begin with.
-// `--expect-preload` restores the E0-38 behaviour so the same test still runs
-// against the preload build. See research/class-library-packaging.md §11.
+// `--expect-preload` restores the earlier behaviour so the same test still runs
+// against the preload build.
 //
 // Plain Node: the target is built with -sENVIRONMENT=web,worker,node.
 
@@ -41,7 +41,7 @@ process.on("uncaughtException", (e) => {
   if (String(e.message).includes("__emscripten_thread_crashed")) {
     console.error(
       "\nemscripten's pthread glue failing to start under Node - a toolchain\n" +
-      "mismatch, not this test. See research/sclang-wasm-osc-proof.md §6.");
+      "mismatch, not this test.");
   }
   process.exit(4);
 });
@@ -95,7 +95,7 @@ function walkFS(dir, out = []) {
 
 const fsExists = (p) => { try { FS.stat(p); return true; } catch { return false; } };
 
-// What the preload used to carry. E0-38 §1 established that sclang.data's 356
+// What the preload used to carry. That earlier test established that sclang.data's 356
 // extents are exactly, name for name, the 356 files in the SCClassLibrary
 // source tree, so the tree is a sound stand-in — and on a build where MEMFS
 // starts empty it is the only one available. The later checks compare against
@@ -115,8 +115,8 @@ const expected = walkSrc(path.join(ROOT, "third_party/supercollider/SCClassLibra
 
 // ----------------------------------- 1, 2  the package must not exist at all ----
 //
-// The E0-38 pair, inverted. There the preloaded tree had to be present so it
-// could be deleted; the whole point of E0-38a is that there is nothing to
+// The earlier test's pair, inverted. There the preloaded tree had to be present so it
+// could be deleted; the whole point of the no-preload build is that there is nothing to
 // delete. Two separate claims, because they can fail separately: the link
 // line may still carry the package (sclang.data on disk, loadPackage() in the
 // glue), or it may not and something else may still have written the tree.

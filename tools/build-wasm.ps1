@@ -4,7 +4,7 @@
   Build every generated artefact norns-js needs, in the order that works.
 
 .DESCRIPTION
-  E9-95. `npm run build` cannot run on a fresh clone. Ten megabytes of
+  `npm run build` cannot run on a fresh clone. Ten megabytes of
   WebAssembly and the `public/` tree it lives in are generated, gitignored,
   and produced by six scripts that have to run in a particular order with a
   particular shell. Following the list by hand went wrong three times while
@@ -23,7 +23,7 @@
   interrupted hour continues rather than starting again. `-Force` does it
   anyway.
 
-  STAGE 2 ALWAYS RUNS, and E9-101 is why. A build machine had an
+  STAGE 2 ALWAYS RUNS, and this is why. A build machine had an
   `sclang`/`scsynth` pair from an earlier run, so that step was skipped —
   correctly, by its own rule — and then `audio` was skipped too, because
   `public/scsynth/` existed. The result was a `public/` holding a 1493 KB
@@ -50,7 +50,7 @@
       report and writes nothing, which looks exactly like success. The
       publishing runbook said that for a week.
 
-  A FIFTH, AND THE WORST OF THEM (E9-105): `tools/build-ugen-list.mjs` was
+  A FIFTH, AND THE WORST OF THEM: `tools/build-ugen-list.mjs` was
   in no npm script and in no list anywhere. It writes
   `public/norns-sc/ugens.json`, the names of the UGens THIS scsynth was
   compiled with, and the page checks every SynthDef against it before
@@ -70,7 +70,7 @@
   identical to what is regenerated; if it is not, the screen was built
   against the other one.
 
-  A FOURTH, FOUND ON THE FIRST REAL RUN (E9-97): `build-fftw.sh` was not in
+  A FOURTH, FOUND ON THE FIRST REAL RUN: `build-fftw.sh` was not in
   the list either, and nothing stops without it. `tools/sclang/build.sh`
   looks for `third_party/fftw3/build-wasm/libfftw3f.a`, does not find it,
   prints `fftw3f : absent — Tartini, Qitch and the NCAnalysis UGens will
@@ -166,7 +166,7 @@ $steps = @(
     Always = $true   # tracked, cheap, and stage 1 compiles it
   },
   @{
-    # E9-117 — the Lua interpreter every script runs in.
+    # the Lua interpreter every script runs in.
     #
     # Stage 1 because it is a wasm build like the others and skips when it
     # is already there; it is also the fastest of them, about a minute,
@@ -175,7 +175,7 @@ $steps = @(
     Name = "lua"; Stage = 1; How = "bash"; Clean = $true
     Run  = @("tools/lua53/build.sh")
     Makes = @("src/lua/lua53/lua53.wasm", "src/lua/lua53/lua53.mjs")
-    Why  = "PUC Lua 5.3, which replaced fengari (docs/13-CPU.md): 2.4-13x per script"
+    Why  = "PUC Lua 5.3, which replaced fengari: 2.4-13x per script"
   },
   @{
     Name = "fftw"; Stage = 1; How = "bash"; Clean = $true
@@ -184,7 +184,7 @@ $steps = @(
     Why  = "libfftw3f.a, which sclang links or does without IN SILENCE"
   },
   @{
-    # E9-268 — before sclang, for the same reason as fftw: build.sh links
+    # before sclang, for the same reason as fftw: build.sh links
     # it when it is there and builds a server that cannot write sound
     # files, without a word, when it is not.
     Name = "sndfile"; Stage = 1; How = "bash"; Clean = $true
@@ -193,7 +193,7 @@ $steps = @(
     Why  = "libsndfile.a: Buffer.write, Recorder and DiskOut in scsynth"
   },
   @{
-    # E9-275 — the sox command scripts run, after sndfile because its FLAC,
+    # the sox command scripts run, after sndfile because its FLAC,
     # Ogg Vorbis and LAME come from there.
     Name = "sox"; Stage = 1; How = "bash"; Clean = $true
     Run  = @("tools/sox/build.sh")
@@ -271,7 +271,7 @@ $steps = @(
 
 # `--no-scripts` unless asked otherwise. A published build ships an empty
 # script folder: norns.community is read live, so nothing of anybody else's
-# is served by us at all (E6-11, and it settles E7-13 outright).
+# is served by us at all, which settles the licence audit outright.
 if (-not $Scripts) {
   foreach ($s in $steps) { if ($s.Name -eq "dust") { $s.Run += "--no-scripts" } }
 }
@@ -371,7 +371,7 @@ try {
     $started = Get-Date
 
     if ($s.How -eq "bash") {
-      # `-Force` ON A CMAKE BUILD MEANS CLEAN. E9-102: reconfiguring in
+      # `-Force` ON A CMAKE BUILD MEANS CLEAN. Reconfiguring in
       # place leaves the old cache, and a cache is exactly how
       # `SC_WASM_PRELOAD_CLASSLIB` once looked like a pass — CMake accepts
       # an unknown `-D` in silence and keeps whatever it decided last time.
@@ -428,7 +428,7 @@ if ($script:Skipped.Count -gt 0) { Say ("skipped " + ($script:Skipped -join ", "
 if ($Only -eq "") {
   Say ""
   Say "Next, and all of it should pass before you build:" "DarkGray"
-  Say "  npm run licences:check; npm run notices:check; npm run pins:check" "DarkGray"
+  Say "  npm run notices:check; npm run pins:check" "DarkGray"
   Say "  npm test; npm run typecheck" "DarkGray"
   Say '  $env:VITE_SOURCE_URL = "https://github.com/pinktentacle/norns-js"' "DarkGray"
   Say "  npm run build" "DarkGray"

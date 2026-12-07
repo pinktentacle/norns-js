@@ -1,20 +1,20 @@
-// E3-02 / E3-07 — the clock itself: frames in, beats out.
+// the clock itself: frames in, beats out.
 //
 // Plain JavaScript, no imports (see scheduler.js).
 //
-// The design is E0-39's and it is not a browser workaround. norns' own beat
+// The design is not a browser workaround. norns' own beat
 // clock is counted in audio sample frames: `matron/src/clock.cc` routes
 // `clock_get_system_time()` through `jack_frame_time() / sample_rate`. Driving
 // this from `currentFrame` is the faithful port; a timer would be the
 // deviation.
 //
-// E0-39a measured what that buys. In a hidden tab a 100 ms `setTimeout` went
+// What that buys was measured. In a hidden tab a 100 ms `setTimeout` went
 // to 294 ms effective with one gap of **18.9 seconds**, while the audio thread
 // beside it rendered 6m33s at 0.999990x real time and missed no quantum.
 //
-// E3-07, the wall-clock witness: `currentFrame` STOPS across a
+// The wall-clock witness: `currentFrame` STOPS across a
 // `ctx.suspend()` and resumes contiguous, so a clock anchored on frames alone
-// cannot tell a suspension from nothing happening. Measured in E0-39a stage 8:
+// cannot tell a suspension from nothing happening. Measured:
 // 0.54 s of audio across 3.52 s of wall time, and the frame sequence
 // unbroken. So the core carries `Date.now()` beside the frame counter and
 // reports the discrepancy rather than silently swallowing it.
@@ -35,7 +35,7 @@ export class ClockCore {
     this.refFrame = 0;
     this.refBeat = 0;
 
-    /** Wall clock, for noticing a suspension (E3-07). */
+    /** Wall clock, for noticing a suspension. */
     this.wallStart = 0;
     this.lastWall = 0;
     /** Seconds of wall time unaccounted for by frames. */
@@ -112,8 +112,8 @@ export class ClockCore {
    *
    * `wall` is `Date.now()` read on the audio thread — the only wall clock an
    * AudioWorkletGlobalScope has, since `performance` is undefined there
-   * (measured in E0-39a across two Chromium builds, and the cause of a false
-   * pass in E0-07 before that).
+   * (measured across two Chromium builds, and before that the cause of a
+   * false pass in the first softcut worklet test).
    */
   advance(frames, wall) {
     this.frames += frames;
@@ -135,7 +135,7 @@ export class ClockCore {
     this.lastWall = wall;
 
     // Half a second is far outside anything scheduling can explain and well
-    // inside the 3 s suspension E0-39a used.
+    // inside the 3 s suspension the measurement used.
     if (drift - this.stalled > 0.5) {
       const gap = drift - this.stalled;
       this.stalled = drift;

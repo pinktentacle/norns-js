@@ -1,9 +1,8 @@
-// E0-38 — build-time packer for the SuperCollider class library.
+// build-time packer for the SuperCollider class library.
 //
 // Replaces emscripten's `--preload-file SCClassLibrary@/sc/SCClassLibrary`
 // (third_party/supercollider/lang/CMakeLists.txt:418) with an archive the
-// page fetches and unpacks into MEMFS before bootInterpreter(). See
-// research/class-library-packaging.md for the numbers and the CMake diff.
+// page fetches and unpacks into MEMFS before bootInterpreter().
 //
 //   node tools/pack/pack-classlib.mjs [--out DIR] [--no-norns] [--quiet]
 //
@@ -58,15 +57,15 @@ const NORNS_SC = path.join(ROOT, "third_party/norns/sc");
 // boot, over these.
 //
 // Named rather than walked, and read from `src/` rather than from a second
-// copy. E9-92: there WAS a second copy, `spike/sc-overrides`, byte-identical
-// and two files behind a tree of twelve — and `spike/` is not published, so
-// this build could not have run from a clone of the published tree.
+// copy. There WAS a second copy, in a working folder, byte-identical and two
+// files behind a tree of twelve — and that folder is not published, so this
+// build could not have run from a clone of the published tree.
 const OVERRIDES = path.join(ROOT, "src/engine/sc-overrides");
 const OVERRIDE_FILES = ["NornsJsPollOverride.sc", "NornsJsShmOverride.sc"];
 
 // norns' own classes. The runtime flattens core/ and engines/ into one
-// directory, which is what the engine host does today and what
-// research/sclang-wasm-osc-proof.md §6 proved compiles.
+// directory, which is what the engine host does today and what was
+// proved to compile.
 const NORNS_FILES = [
   "core/Crone.sc", "core/CroneAudioContext.sc", "core/CroneDefs.sc",
   "core/CroneEffects.sc", "core/CroneEngine.sc", "core/CronePoll.sc",
@@ -134,7 +133,7 @@ const manifest = sorted
 
 const payloadBytes = entries.reduce((n, e) => n + e.data.length, 0);
 const summary = {
-  generatedBy: "tools/pack/pack-classlib.mjs (E0-38)",
+  generatedBy: "tools/pack/pack-classlib.mjs",
   files: entries.length,
   scClassLibraryFiles: scCount,
   nornsFiles: nornsCount,

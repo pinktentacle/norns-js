@@ -1,4 +1,4 @@
-// E9-46 — `require` with an absolute path.
+// `require` with an absolute path.
 //
 // `bline/lib/classes/class_channel.lua:19` writes
 //

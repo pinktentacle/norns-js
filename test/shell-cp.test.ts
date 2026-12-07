@@ -217,7 +217,7 @@ describe("cd <dir>; ls -d *, which is how a script lists folder NAMES", () => {
   });
 });
 
-// E9-144 — a directory is a source, and `-r` is what says so.
+// a directory is a source, and `-r` is what says so.
 //
 // Reported from a Pixel: `kolor` unusable, twelve voices with no samples
 // and "Buffer UGen: no buffer data" once each. Its init copies twelve

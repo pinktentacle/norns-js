@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E9-275 — SoX for wasm: the `sox` command scripts run.
+# SoX for wasm: the `sox` command scripts run.
 #
 # sampswap, makebreakbeat, zxcvbn, norman and paracosms install sox with
 # apt and run it with os.execute: trim, splice, tempo, pitch, stretch,

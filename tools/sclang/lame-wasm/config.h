@@ -1,4 +1,4 @@
-/* E9-269 — what LAME's configure would answer for wasm32 (see CMakeLists.txt). */
+/* what LAME's configure would answer for wasm32 (see CMakeLists.txt). */
 #ifndef LAME_WASM_CONFIG_H
 #define LAME_WASM_CONFIG_H
 

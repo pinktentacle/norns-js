@@ -1,4 +1,4 @@
-// E6-10 — what this browser remembers about this page.
+// what this browser remembers about this page.
 //
 // Two things, and they are the two the user can change: which keys do what,
 // and where the devices sit and how big they are.
@@ -92,7 +92,7 @@ export type Layout = Partial<Record<DeviceId, Placement>>;
 /**
  * Which norns is drawn: the official box, or the shield.
  *
- * E9-108 — BOTH ARE REAL NORNS. The official one is the wide aluminium
+ * BOTH ARE REAL NORNS. The official one is the wide aluminium
  * unit; the shield is a Raspberry Pi hat in a nearly square case with the
  * screen across the middle. They run the same scripts and the same
  * `_norns.key` and `_norns.enc` reach them, so this decides a picture and
@@ -130,7 +130,7 @@ export interface Settings {
    *
    * IT GOES ABOVE ZERO, which a master volume normally should not, and the
    * reason is a measured one: `amen` comes out of the engine about 17 dB
-   * quieter in the desktop shell than in a tab (E9-13), and a control that
+   * quieter in the desktop shell than in a tab, and a control that
    * stops at unity could not make it audible. Above 0 dB can clip, which
    * the panel says.
    */
@@ -202,7 +202,7 @@ export interface Settings {
   /**
    * How many files an install will take before it refuses.
    *
-   * E9-72. It was a constant, 400, and measuring it against the catalogue
+   * It was a constant, 400, and measuring it against the catalogue
    * showed the guess inside it: of 351 repositories that list, exactly one
    * is over 400 — `mosaic`, at 1209 — and the next largest is 239. So it
    * refused one script in 355 and stopped nothing else. What actually
@@ -213,7 +213,7 @@ export interface Settings {
    * ours to make for them.
    */
   readonly installMaxFiles: number;
-  /** E9-261 — and the MB of audio one install will take. Same reasoning. */
+  /** and the MB of audio one install will take. Same reasoning. */
   readonly installMaxAudioMb: number;
 }
 
@@ -421,7 +421,7 @@ export function createSettings(storage: StorageLike | null): SettingsStore {
         audioIn: typeof parsed["audioIn"] === "string" ? parsed["audioIn"] : "",
         audioInOn: parsed["audioInOn"] === true,
         encoderSensitivity: clampSens(parsed["encoderSensitivity"]),
-        // E9-108 — AND IT NEVER CAME BACK, which measuring the stored blob
+        // AND IT NEVER CAME BACK, which measuring the stored blob
         // is what showed: `write` is `JSON.stringify(state)` and the field
         // on `Settings` is `machine`, so what is on disk has always been
         // `{"machine":"phone"}` while this line read `device`. No key

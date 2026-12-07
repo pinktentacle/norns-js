@@ -1,4 +1,4 @@
-// maiden, phase 5: the project activity.
+// maiden: the project activity.
 //
 // WHAT MAIDEN'S IS. Two tabs behind a switcher — `installed` and
 // `available` — over a catalogue the Go server keeps
@@ -30,6 +30,7 @@ import {
   type CatalogEntry,
 } from "../community/catalog.js";
 import type { CommunityInstall } from "../community/install.js";
+import { catalogLabel, mergeSummary } from "../community/maiden-catalogs.js";
 import { sayNeeds, type Need } from "../community/needs.js";
 import { offCatalogueEntry } from "../community/off-catalogue.js";
 
@@ -55,28 +56,28 @@ export interface MaidenProjectOptions {
   /**
    * What a freshly installed script still needs, if anything.
    *
-   * E9-32. Given here rather than worked out inside, because answering it
+   * Given here rather than worked out inside, because answering it
    * means reading the dust tree and this module has no filesystem — the
    * same division that keeps `install` and `remove` outside.
    */
   readonly needs?: (
     name: string,
     entries: readonly CatalogEntry[],
-    /** Answer as if these projects were not installed. E9-184. */
+    /** Answer as if these projects were not installed. */
     absent?: readonly string[],
   ) => Need[];
   readonly log?: (line: string) => void;
-  /** E9-209 — the catalogue a previous `catalog()` left on disk, if any. */
+  /** the catalogue a previous `catalog()` left on disk, if any. */
   readonly catalogKept?: () => Catalog | null;
   /**
-   * E9-211 — what the table says a script is missing has been brought here
+   * what the table says a script is missing has been brought here
    * by hand (its sample pack is in), so the note no longer applies.
    */
   readonly satisfied?: (name: string) => boolean;
 }
 
 /**
- * E9-208 — where one script stands: in `code/`, in the queue, or neither.
+ * where one script stands: in `code/`, in the queue, or neither.
  */
 export interface LibraryState {
   readonly installed: boolean;
@@ -91,7 +92,7 @@ export interface LibraryState {
 }
 
 /**
- * E9-208 — THE SAME QUEUE, FOR ANOTHER VIEW OF IT.
+ * THE SAME QUEUE, FOR ANOTHER VIEW OF IT.
  *
  * The script store installs, cancels and removes through this, so that it
  * and the project panel are two windows onto one thing: three downloads at
@@ -105,7 +106,7 @@ export interface CommunityLibrary {
   /** The catalogue, fetched once between both views. Null if it cannot be read. */
   load(): Promise<Catalog | null>;
   /**
-   * E9-209 — the catalogue as it is on disk from the last time it was
+   * the catalogue as it is on disk from the last time it was
    * fetched, without asking anybody. Null when it never was.
    */
   kept(): Catalog | null;
@@ -130,7 +131,7 @@ export interface MaidenProject {
   /** Shown or hidden. The catalogue is fetched the first time it is shown. */
   active(on: boolean): void;
   /**
-   * E9-109 — ASK FOR A SCRIPT BY NAME, from outside the panel.
+   * ASK FOR A SCRIPT BY NAME, from outside the panel.
    *
    * The dependency a script discovers at LOAD time is the same thing the
    * installer discovers at install time, and it deserves the same
@@ -184,7 +185,7 @@ export function createMaidenProject(opts: MaidenProjectOptions): MaidenProject {
   const updateAll = el("button", "mdn-proj-go", "update all");
   updateAll.type = "button";
   /**
-   * E9-184 — SEVERAL AT ONCE, on the installed tab.
+   * SEVERAL AT ONCE, on the installed tab.
    *
    * maiden has `update all` and nothing between that and one row at a
    * time. Removing nine of eleven scripts is nine confirmations, and
@@ -268,7 +269,7 @@ export function createMaidenProject(opts: MaidenProjectOptions): MaidenProject {
   root.append(bar, jobs, toolbar, ask, note, list);
 
   /**
-   * E9-110 — THE LIST MUST NOT MOVE UNDER THE FINGER.
+   * THE LIST MUST NOT MOVE UNDER THE FINGER.
    *
    * Reported in every version, not only on a phone (user, 2026-11-18):
    * press `install` three hundred rows down the catalogue and the row you
@@ -299,7 +300,7 @@ export function createMaidenProject(opts: MaidenProjectOptions): MaidenProject {
   let jobRowsDrawn = 0;
 
   /**
-   * E9-39 — what a script is known to be missing here, by name.
+   * what a script is known to be missing here, by name.
    *
    * Computed over the whole catalogue by `tools/build-blockers.mjs` and
    * shipped beside the page. FAILS OPEN on purpose: a script absent from
@@ -309,7 +310,7 @@ export function createMaidenProject(opts: MaidenProjectOptions): MaidenProject {
    * somebody can act on, and a red cross is not.
    *
    * THE EXAMPLE THAT USED TO BE HERE WAS "the shnth library, which is not
-   * in the catalogue", and E9-70 measured it: shnth is reached only with a
+   * in the catalogue", and it was measured: shnth is reached only with a
    * shnth plugged in, tetrabobo and tetrabotis draw the same 695 and 417
    * pixels without it, and all ten notes of that kind were wrong. What a
    * library note says now is where the library IS — the generator and the
@@ -331,7 +332,7 @@ export function createMaidenProject(opts: MaidenProjectOptions): MaidenProject {
   /**
    * What an install LEFT OUT, said rather than returned and dropped.
    *
-   * E9-45. `installFromRepo` has always computed this list with a reason
+   * `installFromRepo` has always computed this list with a reason
    * per file, and nothing ever showed it: installing `amenbreak` said
    * `105 files` while twenty were left behind, one of them the
    * `install.sh` the script runs on its first tick. A count with the
@@ -339,13 +340,13 @@ export function createMaidenProject(opts: MaidenProjectOptions): MaidenProject {
    * question; the whole list belongs in the console, not on a row.
    */
   /**
- * E9-221 — which commit an install came from, short, as git shows it. A
+ * which commit an install came from, short, as git shows it. A
  * script that misbehaves after an update can then be matched to its source.
  */
 const atCommit = (commit: string | undefined): string =>
   commit
     ? ` @${commit.slice(0, 7)}`
-    : // E9-225 — and when GitHub would not say (60 requests an hour per
+    : // and when GitHub would not say (60 requests an hour per
       // address, shared behind a phone carrier's NAT), the install went by
       // branch through the CDN, whose listing and files can be days apart:
       // terrarium came back without `lib/needs` that way in the sweep.
@@ -369,7 +370,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
   let tab: "installed" | "available" = "installed";
   let busy = false;
   /**
-   * Which installed projects are ticked. E9-184.
+   * Which installed projects are ticked.
    *
    * By the name `installed()` reports, which is the directory under
    * `code/` and the only name both the catalogue and the filesystem
@@ -381,9 +382,9 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
   /** Waiting their turn, in the order they were asked for. */
   let queue: CatalogEntry[] = [];
   /**
-   * E9-107 — HOW MANY DOWNLOAD AT ONCE.
+   * HOW MANY DOWNLOAD AT ONCE.
    *
-   * This was one, and E9-21 gave the reasons. The reason that was about
+   * This was one, and reasons were given for it. The reason that was about
    * SPEED turns out to have been wrong, and measuring it is what showed
    * why: an install's first act is a `data.jsdelivr.com` listing that takes
    * between 280 and 1470 ms and fetches no file at all, and while that
@@ -438,7 +439,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
    */
   const pending = new Map<string, Need[]>();
 
-  // E9-208 — whoever else is looking at this queue. `draw` and `drawJobs`
+  // whoever else is looking at this queue. `draw` and `drawJobs`
   // are already called at every change, so they are where it is said.
   const watchers = new Set<() => void>();
   let installedNow: Set<string> | null = null;
@@ -497,7 +498,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
       }
       jobs.append(row);
     }
-    // E9-32 — what the batch still needs, under the rows that caused it.
+    // what the batch still needs, under the rows that caused it.
     //
     // One line and one button. The line NAMES the libraries, because
     // "esper also needs mx.synths" is a sentence somebody can act on and
@@ -533,7 +534,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
   /**
    * The catalogue entry a folder in `code/` came from, if one can be named.
    *
-   * E9-71 — AND THE SIX LIBRARIES THAT ARE NOT IN THE CATALOGUE. The queue
+   * AND THE SIX LIBRARIES THAT ARE NOT IN THE CATALOGUE. The queue
    * installs them now, and a row for something this panel fetched itself
    * that says "not in the catalogue, so there is nothing to update it
    * from" is the panel contradicting itself: it knows exactly where
@@ -545,7 +546,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
     offCatalogueEntry(name);
 
   /**
-   * E9-184 — WHO ELSE IS USING THE THING YOU ARE ABOUT TO DELETE.
+   * WHO ELSE IS USING THE THING YOU ARE ABOUT TO DELETE.
    *
    * Twenty-eight of the catalogue's entries are LIBRARIES for other
    * entries, installed as projects of their own and indistinguishable in
@@ -785,7 +786,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
         remove.addEventListener(
           "click",
           // Through the same two as the selection, so one row gets the
-          // same warning about what else was using it. E9-184.
+          // same warning about what else was using it.
           () => askToRemove([name], () => removeNames([name])),
           { signal },
         );
@@ -803,9 +804,9 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
     const here = new Set(opts.installed().map((n) => n.toLowerCase()));
     const found = search(catalog.entries, query.value);
     /**
-     * E9-133 — EVERY MATCH IS DRAWN. This read `found.slice(0, 300)`.
+     * EVERY MATCH IS DRAWN. This read `found.slice(0, 300)`.
      *
-     * Written in E9-07 with no comment, when the catalogue was smaller than
+     * Written with no comment, when the catalogue was smaller than
      * its own limit and so the limit did nothing. The catalogue is other
      * people's and it grows: at 355 entries the last 55 — everything from
      * `splicer` to the end of the alphabet — were not in the DOM at all.
@@ -831,12 +832,20 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
      * is the part that does not shrink with the row count — and it has to
      * be visible on screen, which the next line is the other half of.
      */
+    // what the one list is made of: the catalogues merged, each script once.
+    const made = mergeSummary(catalog.entries);
+    if (made !== "") list.append(el("div", "mdn-proj-sources", made));
     let shown = 0;
     for (const entry of found) {
       const row = el("div", "mdn-proj-row");
       const left = el("div", "mdn-proj-left");
       left.append(el("span", "mdn-proj-name", entry.name));
       left.append(el("span", "mdn-proj-by", entry.author));
+      // where it comes from, when that is not norns.community.
+      const from = entry.catalogs;
+      if (from !== undefined && from.length > 0 && !from.includes("community")) {
+        left.append(el("span", "mdn-proj-from", from.map(catalogLabel).join(" · ")));
+      }
       if (entry.description !== "") {
         left.append(el("span", "mdn-proj-desc", entry.description));
       }
@@ -846,7 +855,10 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
       }
       row.append(left);
 
-      const page = communityUrl(entry.name);
+      // its page on norns.community, which only that catalogue's scripts
+      // have; another catalogue's page is its documentation link.
+      const page =
+        from === undefined || from.includes("community") ? communityUrl(entry.name) : entry.documentation;
       if (page !== null) {
         const a = el("a", "mdn-proj-link", "details");
         a.href = page;
@@ -895,7 +907,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
       // overwriting the queue's own line — so typing while three scripts
       // were installing replaced "installing oooooo… 40 of 96 · 2 waiting"
       // with a list of tag counts, and the progress appeared to stop.
-      // E9-133 — `shown`, NOT `found.length`. This line said "355 of 355"
+      // `shown`, NOT `found.length`. This line said "355 of 355"
       // while 300 rows were on screen: it counted the search result, which
       // is the one number that cannot disagree with itself. Counting what
       // was actually appended means the summary and the list are the same
@@ -908,15 +920,15 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
   /**
    * Add to the queue, and start the pump if it is not already going.
    *
-   * A QUEUE AND THREE WORKERS, which is a change of mind from E9-21, and
-   * the reason is at `PARALLEL` above: the listing request is where an
-   * install's time actually went, and nothing overlapped it. The hazard
-   * that argued against this — two installs of one name sharing a staging
-   * directory — is refused in `install.ts` now, where the destination is
-   * known, rather than relied upon not to happen here.
+   * A QUEUE AND THREE WORKERS, which is a change of mind from one at a
+   * time, and the reason is at `PARALLEL` above: the listing request is
+   * where an install's time actually went, and nothing overlapped it. The
+   * hazard that argued against this — two installs of one name sharing a
+   * staging directory — is refused in `install.ts` now, where the
+   * destination is known, rather than relied upon not to happen here.
    */
   /**
-   * How far a chain of needs may pull. E9-34.
+   * How far a chain of needs may pull.
    *
    * A library can itself need another, and nothing in the catalogue says
    * where that stops. Two is past every case measured — the deepest is a
@@ -924,7 +936,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
    * a repository that grows one, cannot turn an install into a download of
    * the whole catalogue.
    *
-   * E9-107 — CARRIED BY THE ENTRY RATHER THAN COUNTED PER DRAIN. It used to
+   * CARRIED BY THE ENTRY RATHER THAN COUNTED PER DRAIN. It used to
    * be one counter for the whole batch, so the THIRD script you asked for
    * got no libraries at all however shallow its own chain was: the guard is
    * about how far ONE chain pulls, and a counter shared by every chain in
@@ -1017,7 +1029,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
             paintRow(entry.name);
             sayQueue();
           });
-          // E9-253 — the restart is owed the moment THIS script is in, not
+          // the restart is owed the moment THIS script is in, not
           // when the queue drains: its dependencies may still be installing,
           // and its store button said "open" meanwhile (amen, oooooo on a Pixel).
           if (r.needsReload) opts.onEngines?.([entry.name]);
@@ -1027,14 +1039,14 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
             job.engine = r.needsReload;
           }
           log(`maiden: installed ${entry.name}${atCommit(r.commit)} — ${r.files} files${leftOut(r.skipped)}`);
-          // E9-32. ASKED HERE, while the tree is in the state the install
+          // ASKED HERE, while the tree is in the state the install
           // left it, and asked with the name the INSTALLER chose: it
           // lower-cases the folder, and `needsOf` looks for that folder.
           const short = r.name;
           const needs = opts.needs?.(short, catalog?.entries ?? []) ?? [];
           if (needs.length > 0) {
             log(`maiden: ${sayNeeds(short, needs)}`);
-            // E9-34 — FETCHED, NOT OFFERED.
+            // FETCHED, NOT OFFERED.
             //
             // A library a script cannot run without is not a choice to put
             // in front of somebody: the answer is always yes, and the
@@ -1275,7 +1287,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
     { signal },
   );
 
-  // --- E9-184: the selection's three buttons -------------------------------
+  // --- the selection's three buttons ---------------------------------------
 
   updateSel.addEventListener(
     "click",

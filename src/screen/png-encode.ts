@@ -1,4 +1,4 @@
-// E9-267 — a PNG, written. audiowaveform draws one for a script to show
+// a PNG, written. audiowaveform draws one for a script to show
 // with `screen.display_png`, and the browser has no synchronous encoder.
 //
 // Truecolour, 8 bits, no interlace, every row filter 0, and the zlib

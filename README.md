@@ -6,8 +6,9 @@ Not a re-implementation. The upstream norns Lua runs here *unmodified* —
 `lua/core` with **zero patches** — on real SuperCollider, `sclang` **and**
 `scsynth`, compiled to WebAssembly. Real softcut, real crone, and the 128×64
 screen drawn by cairo rather than approximated with Canvas2D. Scripts come
-from [norns.community](https://norns.community/) at the click of a button,
-from their authors' own repositories.
+from [norns.community](https://norns.community/) and
+[splines.cc](https://splines.cc/) at the click of a button, from their
+authors' own repositories.
 
 > **Port, don't emulate.** norns' Lua talks to its C core through one table,
 > `_norns`, with 174 functions. Implement those and every
@@ -18,12 +19,16 @@ from their authors' own repositories.
 
 ## Try it
 
-**<https://norns-js.pages.dev/>** — nothing to install. Open it, press **+**,
-pick a script.
+**<https://norns-js.pages.dev/>** — nothing to install. Open it, press
+**scripts**, pick one.
 
-The store also has a shelf of scripts **made for norns-js** — no12, poche,
-remous, nianfo and rainforest — served by the page itself until they are on
-norns.community.
+The Windows application is no longer provided ready-made. Its Electron
+shell is still here, so a copy built from this source can make one:
+`npm run desktop:dist` after `npm run build` (see *Development*).
+
+The store also has a shelf of scripts **made for norns-js**, each installed
+from its own repository like any other; a new one appears there without a
+new release.
 
 It needs a recent **Chromium** browser (Chrome, Edge, Brave, Arc) or
 **Firefox**, where it has been tried and works. Every number in this
@@ -62,20 +67,20 @@ itself when a script reaches it, so a script that behaves oddly tells you why.
 
 ## Using it
 
-**Scripts.** The pencil in the rail opens the editor; its **project** tab
-reads the live norns.community catalogue — 355 entries, nothing cached here —
-and installs any of them straight from the author's repository into
-`~/dust/code`. A script that needs another script, or another script's
+**Scripts.** **scripts** in the rail opens the store: the live catalogues
+of norns.community and splines.cc, merged into one list with each script
+once — nothing cached here — from which any script installs straight from
+its author's repository into `~/dust/code`. A script that needs another script, or another script's
 SuperCollider engine, pulls it in with it. A script that needs a GitHub
 repository nobody publishes any more says so instead.
 
-**How a script is played.** The **i** in the rail, under the console, opens
+**How a script is played.** **info** in the rail, under **console**, opens
 the loaded script's README over the page — or, for a script without one, the
 comment at the top of its file, which is what norns shows in SELECT — and its
 thread on lines, twenty posts at a time. lines lets no page read it directly,
 so the server the page came from relays that one thing (and the README's
-pictures): `tools/info-relay.mjs`, on Cloudflare, in the portable copy, in
-the desktop app and on the dev server. Served from anywhere else, the sheet
+pictures): `tools/info-relay.mjs`, on Cloudflare, in the desktop app and on
+the dev server. Served from anywhere else, the sheet
 says so and links to the thread.
 
 **Nothing of anyone else's ships inside this.** A script you install is your
@@ -88,10 +93,10 @@ arrangement.
 MIDI and it just works. Or use the on-screen grid, arc, keyboard and faders —
 they are the same code path a real one takes.
 
-**What a script is missing.** `community-blockers.json` is a sweep of all 355
-catalogue entries, and a row that needs something says what: a GitHub release
-file a browser cannot fetch, a network reply that cannot arrive in time, a
-MIDI device you have to attach first. **20 of 355** carry a note today.
+**What a script is missing.** `community-blockers.json` is a sweep of all 357
+catalogue entries, and a row that needs something says what: a program built
+for the Raspberry Pi, a network reply that cannot arrive in time, a MIDI
+device you have to attach first. **11 of 357** carry a note today.
 
 ---
 
@@ -150,11 +155,10 @@ repository and deploy a build.
 ```bash
 npm install
 npm run dev          # http://localhost:5173/, with the two headers set
-npm test             # 1100 tests
+npm test             # the whole suite, in seconds
 npm run typecheck
 npm run pins:check   # third_party/ still matches PINS.md
 npm run notices:check
-npm run licences:check
 ```
 
 **Node 22.12 or newer**, which is `vitest`'s own declaration and not a
@@ -169,10 +173,11 @@ deploy.
 
 ### `third_party/` is most of the work and none of it is ours
 
-Eight upstream git trees and fourteen unpacked releases — norns,
-SuperCollider, sc3-plugins, mi-UGens, softcut-lib, DaisySP, Eigen, cairo,
-pixman, FreeType, FFTW, libsndfile and its codecs (FLAC, Ogg, Vorbis, Opus,
-mpg123, LAME) and the toolchain — about 2.7 GB, **not in this repository**. The exact
+Eight upstream git trees and fifteen unpacked releases — norns,
+SuperCollider, sc3-plugins, mi-UGens, PortedPlugins, sc-plugins-extra,
+softcut-lib, DaisySP, Eigen, Lua, cairo, pixman, FreeType, FFTW, SoX,
+libsndfile and its codecs (FLAC, Ogg, Vorbis, Opus, mpg123, LAME) and the
+toolchain — about 2.7 GB, **not in this repository**. The exact
 commit of each is in **[`PINS.md`](PINS.md)**, generated
 rather than hand-kept so it cannot quietly go stale, and `npm run pins:check`
 fails when it does.
@@ -193,15 +198,10 @@ emsdk, which `setup-windows.ps1 -Role build` already cloned.
 It also **applies `patches/`**, which is not a convenience: without
 `patches/supercollider.patch` the build below completes, says BUILD OK and
 produces something subtly different, because CMake accepts an unknown `-D`
-in silence. `npm run pins:check` should answer **22 trees, 4 patched**; `0
-patched` means they are not on.
-
-Four of them are patched, and the patches are in
-[`patches/`](patches/) rather than applied in place, so what is ours and what
-is theirs stay separable. Without `patches/supercollider.patch` the build
-completes and produces something subtly different — CMake accepts an unknown
-`-D` in silence, which is how `SC_WASM_PRELOAD_CLASSLIB` once looked like a
-pass.
+in silence. `npm run pins:check` should answer **23 trees, 4 patched**; `0
+patched` means they are not on. The patches are in [`patches/`](patches/)
+rather than applied in place, so what is ours and what is theirs stay
+separable.
 
 ### The two build stages
 
@@ -286,22 +286,20 @@ __norns.exercise()
 |---|---|
 | [LICENCES.md](LICENCES.md) | what may be redistributed and what may not, and why no script ships inside this |
 | [PINS.md](PINS.md) | exactly what `third_party/` is — every upstream tree and the commit it is pinned at |
-| [NOTICES.txt](public/NOTICES.txt) | twenty components, every licence text in full, generated from what the build links |
+| [NOTICES.txt](public/NOTICES.txt) | every component, every licence text in full, generated from what the build links |
 | `src/` | the application: the `_norns` host, the screen, the engine, crone, the UI |
 | `tools/` | the generators and build scripts — `npm run assets`, the notices, the blockers table |
 | `tools/sclang`, `tools/screen`, `tools/pack` | the WebAssembly builds — `sclang`, `scsynth`, the screen, the class library. These are how every `.wasm` here was produced, and each is a `build.sh` you can run |
 | `patches/` | four upstream trees need changes; they are diffs, so what is ours stays separable |
-| `test/` | 1100 of them, and six that say so when they are skipped |
-| `desktop/`, `electron-builder.yml` | the Electron shell for the Windows app — four files; the page it wraps is the same `src/` |
+| `gear/` | circuit models of music gear (a Juno-106, the TR-808, TR-909 and TB-303, a compressor, a pedal), compiled into scsynth as UGens |
+| `test/` | the tests, `npm test` |
+| `desktop/`, `electron-builder.yml` | the Electron shell for a Windows app, not provided ready-made: `npm run desktop:dist` builds it. Four files; the page it wraps is the same `src/` |
 
 **This is the source, not the workshop.** The development tree also holds
-about seventy working papers — research notes, a backlog, measurement
-transcripts, the spikes that answered a question and were then left behind.
-They are not part of what is served to anybody, so they are not published,
-and **39 published files cite one by name** (`research/crone-port.md`,
-`docs/07-HARDWARE.md`, `spike/lua64/README.md` and so on). The reasoning is in the comment beside the
-code; the citation is to a longer paper you will not find here. Ask if you
-want one.
+working papers — research notes, a backlog, measurement transcripts, the
+spikes that answered a question and were then left behind. They are not part
+of what is served to anybody, so they are not published; the reasoning that
+matters to the code is in the comment beside it.
 
 
 ---
@@ -332,7 +330,7 @@ norns-js is © 2026 pinktentacle.
   [mi-UGens](https://github.com/v7b1/mi-UGens); the screen is cairo, pixman
   and FreeType; the Lua VM is [Lua](https://www.lua.org) itself (MIT), 5.3.6
   compiled from source. **[`NOTICES.txt`](public/NOTICES.txt)**
-  carries every one of the twenty with its licence in full, generated from
+  carries every one of them with its licence in full, generated from
   what the build actually links, and the running app serves it at
   `/NOTICES.txt`.
 

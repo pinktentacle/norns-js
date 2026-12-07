@@ -1,4 +1,4 @@
-// E9-277 — the info sheet's addresses (src/community/script-info.ts).
+// the info sheet's addresses (src/community/script-info.ts).
 
 import { describe, expect, it } from "vitest";
 import {

@@ -1,4 +1,4 @@
-// E9-152 — the gesture is asked for before the boot, not during it.
+// the gesture is asked for before the boot, not during it.
 //
 // From a Pixel 9 Pro, with `?profile=90` running:
 //

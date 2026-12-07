@@ -1,4 +1,4 @@
-// E6-09 — `system_action` and `usleep`, as honest stubs.
+// `system_action` and `usleep`, as honest stubs.
 //
 // Both are places where the browser cannot do what the C does, and both were
 // the kind of stub that is worse than nothing: `norns.lua:244` DISCARDS the
@@ -111,7 +111,7 @@ describe("usleep", () => {
   });
 });
 
-// E9-135 — WHAT A RESTART COMES BACK TO.
+// WHAT A RESTART COMES BACK TO.
 //
 // Reported from a Pixel (user, 2026-11-19): load a script, press RESTART,
 // and the script is still there afterwards. It should not be. `norns.lua`
@@ -192,7 +192,7 @@ describe("the page's reload flushes before it goes", () => {
   });
 });
 
-// E9-254 — THE STORE'S RESTART, FROM A SCRIPT THAT BROUGHT AN ENGINE.
+// THE STORE'S RESTART, FROM A SCRIPT THAT BROUGHT AN ENGINE.
 //
 // Pressed to play that script, so it comes back into it — through norns'
 // own resume, with the file put back after `_norns.restart` clears it.

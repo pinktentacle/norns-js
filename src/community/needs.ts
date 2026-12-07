@@ -1,4 +1,4 @@
-// E9-32 — what a freshly installed script still needs, and who has it.
+// what a freshly installed script still needs, and who has it.
 //
 // 28 of the catalogue's 354 entries are LIBRARIES for other entries. On
 // hardware the user installs both from maiden and nothing says they are
@@ -20,9 +20,9 @@
 // folder. Matching against the catalogue is the test that cannot produce a
 // false alarm.
 //
-// E9-71 — AND A LIBRARY THAT IS NOT IN THE CATALOGUE IS NOT NECESSARILY
+// AND A LIBRARY THAT IS NOT IN THE CATALOGUE IS NOT NECESSARILY
 // NOWHERE. This used to pass over one, "which is correct: there would be
-// nothing to offer". E9-70 went and looked, because the blockers table had
+// nothing to offer". Somebody went and looked, because the blockers table had
 // ten notes of that shape and every one of them was wrong: `shnth` is at
 // github.com/cfdrake/shnth and five more like it exist. `off-catalogue.ts`
 // is where they are, and a head the catalogue does not name is matched
@@ -35,7 +35,7 @@ import engineIndex from "./engines.json";
 import { studyEntry } from "./study-engines.js";
 
 /**
- * E9-74 — which catalogue script declares an engine class.
+ * which catalogue script declares an engine class.
  *
  * Read off every `.sc` in all 355 repositories by
  * `tools/build-blockers.mjs`, beside the blockers table and from the
@@ -57,7 +57,7 @@ export interface Need {
    *
    * Always set for a `script` need — that is how it was recognised.
    *
-   * E9-74 — AND USUALLY SET FOR AN ENGINE NEED NOW. This used to be null
+   * AND USUALLY SET FOR AN ENGINE NEED NOW. This used to be null
    * for every engine, on the argument that "a table of engine names built
    * at release time would go stale the first time somebody adds a script,
    * and a stale answer here is worse than an honest 'something is
@@ -91,7 +91,7 @@ const ASKS = /(?:include|require)\s*\(?\s*["']([^"']+)["']/g;
  * of the 43 non-plain lines in the catalogue and names an engine the
  * script is asking ABOUT, not one it needs.
  *
- * E9-74 — AND THE CONDITIONAL FORM, which used to be skipped as "built at
+ * AND THE CONDITIONAL FORM, which used to be skipped as "built at
  * runtime". It is, and the name in it is still the only name it can be:
  *
  *     engine.name = util.file_exists(ext.."/FormantTriPTR/FormantTriPTR.sc")
@@ -131,7 +131,7 @@ export function needsOf(
   entries: readonly CatalogEntry[],
   root = "/home/we/dust",
   /**
-   * E9-109 — THE ENGINE CLASSES THIS MACHINE ALREADY HAS.
+   * THE ENGINE CLASSES THIS MACHINE ALREADY HAS.
    *
    * `enginesHere` below is built by reading every `.sc` under
    * `~/dust/code`, which is where a SCRIPT's engine lives. It is not where
@@ -156,7 +156,7 @@ export function needsOf(
    */
   have: readonly string[] = [],
   /**
-   * E9-184 — PROJECTS TO ANSWER AS IF THEY WERE NOT THERE.
+   * PROJECTS TO ANSWER AS IF THEY WERE NOT THERE.
    *
    * This function answers "what is still MISSING", which is the question
    * an install has, and it skips anything already in `code/`. Removing
@@ -212,7 +212,7 @@ export function needsOf(
       const head = target.split("/")[0]!.toLowerCase();
       if (head === name.toLowerCase()) {
         // Itself, by its own name — and nearly always a file it has.
-        // E9-203: `metronome` asks for `metronome/lib/nb` and its
+        // `metronome` asks for `metronome/lib/nb` and its
         // repository has no `lib/` at all. A known library asked for that
         // way and not carried is installed beside the script; the Lua
         // searcher answers the `require` from there.
@@ -228,7 +228,7 @@ export function needsOf(
         continue;
       }
       if (present.has(head)) continue;
-      // E9-71 — the catalogue first, then the six that are real without
+      // the catalogue first, then the six that are real without
       // being in it. Catalogue first and not the other way round: if an
       // entry ever appears under one of these names, the catalogue is the
       // thing being maintained and this file is the stopgap.
@@ -264,7 +264,7 @@ export function needsOf(
         from !== undefined && !present.has(from.toLowerCase())
           ? (byName.get(from.toLowerCase()) ?? null)
           : null;
-      // E9-203 — an engine no script publishes because monome's study has
+      // an engine no script publishes because monome's study has
       // you write it. The study's page carries it whole; see
       // `study-engines.ts`. Passed over when the folder is already there:
       // somebody who did the study has their own, and it is theirs.
@@ -289,7 +289,7 @@ export function sayNeeds(name: string, needs: readonly Need[]): string {
   const scripts = needs
     .filter((n) => n.kind === "script")
     .map((n) => (n.offCatalogue ? `${n.want} (${n.entry?.url.replace(/^https?:\/\//, "") ?? ""})` : n.want));
-  // E9-74 — an engine WITH a script that has it reads like a script, because
+  // an engine WITH a script that has it reads like a script, because
   // that is what will be installed. "shnthsalslied also needs the LiedMotor
   // engine, which no installed script has" was true and useless;
   // "shnthsalslied also needs schicksalslied, for the LiedMotor engine" is

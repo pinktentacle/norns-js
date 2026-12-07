@@ -1,5 +1,5 @@
 /**
- * E9-199 — WHERE A PACKET FROM sclang GOES, WITHOUT DECODING IT.
+ * WHERE A PACKET FROM sclang GOES, WITHOUT DECODING IT.
  *
  * sclang-wasm removed the concept of an address and a port, so everything
  * sclang sends leaves through one callback: traffic for the server and
@@ -76,7 +76,7 @@ const BUNDLE = "#bundle\0";
  * Every `/d_recv` in a bundle gets its own `/done`, wherever it sits in
  * the bundle -- so this counts them all, not just the first message.
  *
- * E9-246 — READ FROM THE BYTES, because a `/d_recv` can be a NUMBER. JITLib
+ * READ FROM THE BYTES, because a `/d_recv` can be a NUMBER. JITLib
  * sends its defs as command 5 inside bundles (`Ndef`, `NodeProxy`), and
  * scsynth acknowledges those with the same `/done /d_recv`. Counted by
  * address only, they were invisible: their `/done` then paid off another
@@ -110,7 +110,7 @@ export function defsInPacket(bytes: Uint8Array): number {
 const CMD_SYNC = 52;
 
 /**
- * E9-246 — does this packet hold nothing but `/d_recv` and `/sync`?
+ * does this packet hold nothing but `/d_recv` and `/sync`?
  *
  * Those two are ASYNCHRONOUS on the server: they go into its own FIFO and
  * are done in order, so a second one sent while the first is unfinished
@@ -167,7 +167,7 @@ export function routeByDecoding(bytes: Uint8Array): LangRoute {
 
 /** For the server, nothing to wait for and nothing to count. */
 const SERVER: LangRoute = Object.freeze({ matron: null, hasSync: false, defs: 0 });
-/** A SynthDef sent by number (E9-246): one `/done` to wait for. */
+/** A SynthDef sent by number: one `/done` to wait for. */
 const ONE_DEF: LangRoute = Object.freeze({ matron: null, hasSync: false, defs: 1 });
 
 const SLASH = 0x2f;
@@ -182,7 +182,7 @@ const SLASH = 0x2f;
  *    gives the address as the empty string, or throws; either way the
  *    old logic arrives at `SERVER`, because the empty string and
  *    `undefined` fail the same three tests — except command 5, `/d_recv`
- *    by number, which both count (E9-246).
+ *    by number, which both count.
  *
  *  - FIRST BYTE A SLASH, and an address that is none of the ones
  *    anything asks about. Not a bundle, so there is one address and it

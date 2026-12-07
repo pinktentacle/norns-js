@@ -1,10 +1,10 @@
-// E9-49 — `find`, in the shapes the catalogue actually writes.
+// `find`, in the shapes the catalogue actually writes.
 //
 // Four scripts cannot see what this build HAS because they ask with `find`:
 // `graintopia` and `rachim` enumerate Extensions with `-printf '%p!'`,
 // `twins` with a `\( -iname … -o … \)` group, `amenbreak` with
 // `-name X -prune -o -name Y -print`. `Fverb` and `AnalogTape` are compiled
-// into this scsynth and E9-40 writes the files beside them; the listing came
+// into this scsynth and the boot writes the files beside them; the listing came
 // back empty all the same, and the scripts offered to download an ARM
 // binary instead.
 //

@@ -1,5 +1,5 @@
 /**
- * E9-202 — LATENCY AN UNDERRUN LEFT BEHIND, GIVEN BACK WHEN NOBODY IS LISTENING.
+ * LATENCY AN UNDERRUN LEFT BEHIND, GIVEN BACK WHEN NOBODY IS LISTENING.
  *
  * A Pixel announced 29 ms from the graph to the speaker and measured 52.
  * Both were right. With an AudioWorklet, Chromium's device thread pulls

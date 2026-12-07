@@ -1,4 +1,4 @@
-// E9-209 — what the catalogue does not say: how many stars a script has,
+// what the catalogue does not say: how many stars a script has,
 // when it was first published and when it was last touched.
 //
 // The catalogue is a name, an author, a sentence and some tags. "Popular"

@@ -1,4 +1,4 @@
-// E3-09 — MIDI clock as a source.
+// MIDI clock as a source.
 //
 // A MIDI clock transmits no tempo, only 24 pulses per quarter note, so the
 // tempo is a measurement and the tests are about how that measurement

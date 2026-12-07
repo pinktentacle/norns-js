@@ -1,4 +1,4 @@
-// E9-208 — the script store: what it shows, and the pictures it keeps.
+// the script store: what it shows, and the pictures it keeps.
 //
 // The page itself is looked at in a browser. What is tested here is what
 // decides its contents — the search, the tags and where each leads, the
@@ -172,7 +172,7 @@ describe("the front page", () => {
       const day = `2026-11-${String(d).padStart(2, "0")}`;
       expect(avoid(frontPage(big, day, avoid).pick!.name)).toBe(false);
     }
-    // E9-209 — the shelves are another matter: it used to be left off
+    // the shelves are another matter: it used to be left off
     // them, and somebody browsing never learned it was there at all.
     const page = frontPage(big, "2026-11-23", avoid);
     expect(page.shelves.map((s) => [s.tag, s.total, s.entries.length])).toEqual([
@@ -193,7 +193,7 @@ describe("the front page", () => {
   });
 });
 
-// E9-209 — popular, new, recently updated.
+// popular, new, recently updated.
 describe("the charts", () => {
   const META: Record<string, ScriptMeta> = {
     awake: { stars: 29, created: "2019-02-17", pushed: "2026-04-30" },
@@ -360,7 +360,7 @@ describe("a script's picture", () => {
     await t.flush();
     expect(await u).toBeNull();
     expect(t.s.peek("nothing")).toBeNull();
-    // E9-209 — kept as an absence, not as a picture: the next opening does
+    // kept as an absence, not as a picture: the next opening does
     // not ask again, and so does not put another 404 in the console.
     const marker = t.kept.get("https://pics.example/covers/nothing.png")!;
     expect(marker.headers.get(ABSENT_HEADER)).toBe(String(t.now()));
@@ -410,7 +410,7 @@ describe("a script's picture", () => {
     expect(t.opened).toEqual([]);
   });
 
-  // E9-209 — fetched ahead of being looked at.
+  // fetched ahead of being looked at.
   const tail = (t: { fetched: string[] }): string[] => t.fetched.map((u) => u.split("/").pop()!.replace(".png", ""));
   const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 

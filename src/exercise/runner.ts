@@ -1,4 +1,4 @@
-// E5-23 — prove a script WORKS, not that it loaded.
+// prove a script WORKS, not that it loaded.
 //
 // The Node sweep (`test/community.test.ts`) answers one question: does the
 // Lua run? It is fast, it names a file and a line, and it is the right first
@@ -235,7 +235,7 @@ export async function exercise(
     // gstate per script and never pops it. Measured: after about twenty
     // loads, the deeper stack leaves cairo's tessellator too little wasm
     // stack, a `fill` over a self-intersecting arc overflows it, and the
-    // module traps (E5-27). Going through the menu keeps the stack balanced,
+    // module traps. Going through the menu keeps the stack balanced,
     // which is why the hardware never sees this.
     ctx.host.run('if _menu and _menu.set_mode then pcall(_menu.set_mode, true) end');
 
@@ -428,7 +428,7 @@ export async function exercise(
     // held long enough for an attack and released long enough for a tail.
     // Without this the sweep reports "silent" about every synth in the set,
     // which is most of them: they are correct and they were never asked.
-    // E9-228 — and a kick and a snare first: a drum machine plays the
+    // and a kick and a snare first: a drum machine plays the
     // General MIDI drum map (drum_room's 808 kit starts at note 35), and
     // three melodic notes ask it nothing.
     let notePeak: number | null = null;

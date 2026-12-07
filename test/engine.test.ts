@@ -1,4 +1,4 @@
-// E4 — the two places the engine layer fails silently.
+// the two places the engine layer fails silently.
 //
 // The wasm half is not tested here: it was verified in a browser end to end
 // (sclang compiled, scsynth at 48 kHz, Crone booted, `/crone/ready` fired the
@@ -59,7 +59,7 @@ describe("send_command coerces by the STORED format", () => {
   }
 
   it("sends ints as ints and floats as floats", () => {
-    // p1-api-plan §4.8: forwarding arguments without consulting the format
+    // forwarding arguments without consulting the format
     // sends a float where the engine expects an int, and the failure appears
     // inside SuperCollider rather than here.
     const h = harness();

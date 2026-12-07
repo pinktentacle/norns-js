@@ -1,4 +1,4 @@
-// E9-204 — the serial protocol of a grid or an arc, against libmonome.
+// the serial protocol of a grid or an arc, against libmonome.
 //
 // Transcribed from `libmonome/src/proto/mext.c`, `mext.h` and `rotation.c`.
 // Nobody here has the hardware, so the checks are of two kinds: frames

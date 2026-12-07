@@ -4,7 +4,7 @@
 // getting it wrong is silent until it is fatal. Emscripten resolves
 // `screen.wasm` and `screen.data` against the PAGE, not against the script —
 // so under vitest it looked for `screen.data` in the repository root and threw
-// ENOENT from inside a promise. E0-19 hit the identical thing with
+// ENOENT from inside a promise. The sclang build hit the identical thing with
 // `sclang.data`; writing it down once beats rediscovering it per module.
 
 import path from "node:path";

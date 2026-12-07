@@ -1,4 +1,4 @@
-// E4-07/08/09 — the Lua boundary of crone.
+// the Lua boundary of crone.
 //
 // The question a test can answer here is coverage, and it is worth answering
 // because the alternative is counting by hand: `src/crone/lua-surface.json`
@@ -90,7 +90,7 @@ const KNOWN_PARAMS = new Set(["rate", "buffer", "voice_sync", "hf_damp", "ratio"
 const NAMES = (surface.functions as Array<{ name: string }>).map((f) => f.name);
 
 describe("coverage against the derived surface", () => {
-  it("the manifest is the 62 of p1-api-plan §0.3", () => {
+  it("the manifest is the 62 an independent count found", () => {
     // Two independent counts agreeing is the only reason to trust either.
     expect(NAMES).toHaveLength(62);
   });
@@ -156,7 +156,7 @@ describe("the three places the names deliberately disagree", () => {
 });
 
 describe("arity and argument order", () => {
-  it("level_input_cut passes three, in order, channel and voice from 0 (E9-233)", () => {
+  it("level_input_cut passes three, in order, channel and voice from 0", () => {
     const h = harness();
     h.call("level_input_cut", 1, 2, 0.5);
     expect(h.commands.at(-1)).toEqual({ name: "SET_LEVEL_IN_CUT", args: [0, 1, 0.5] });
@@ -304,7 +304,7 @@ describe("the events going the other way", () => {
   });
 });
 
-// E9-173 — a looper with nothing to loop says nothing on its own.
+// a looper with nothing to loop says nothing on its own.
 //
 // `mlr` and `oooooo` have no engine worth the name and play only what
 // they first record from the audio input. On a norns there is always an

@@ -183,6 +183,8 @@ void TR909_next(TR909* unit, int inNumSamples)
     if (audioTrig)
       for (int k = i + 1; k < i + len; k++)
         if (trig[k] > 0.f && trig[k - 1] <= 0.f) { len = k - i; break; }
+    // read before rendering: scsynth may give trig and an output the same wire
+    if (audioTrig && len > 1) unit->lastTrig = trig[i + len - 1];
     if (withJacks)
       for (int v = 0; v < kVoices; v++) jacks[v] = OUT(2 + v) + i;
     b->render(OUT(0) + i, OUT(1) + i, len, withJacks ? jacks : nullptr);
@@ -190,7 +192,6 @@ void TR909_next(TR909* unit, int inNumSamples)
       unit->trigLeft -= std::min(len, unit->trigLeft);
       if (unit->trigLeft == 0) release(unit);
     }
-    if (audioTrig && len > 1) unit->lastTrig = trig[i + len - 1];
     i += len;
   }
 }

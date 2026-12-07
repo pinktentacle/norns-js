@@ -1,9 +1,9 @@
-// E1-03 — derive the `_norns` surface from matron's own source.
+// derive the `_norns` surface from matron's own source.
 //
-// Why a tool and not a checked-in list: `research/api-surface.md` was built
+// Why a tool and not a checked-in list: the first list was built
 // with `grep -oE 'lua_register_norns\("[a-z_0-9]+"'` and **missed four
 // functions**, because they are registered through a `luaL_Reg` table literal
-// rather than a direct call (p1-api-plan.md §0.1). A hand-maintained list is a
+// rather than a direct call. A hand-maintained list is a
 // list that drifts from the C the first time upstream adds a function. This
 // reads `weaver.cc` and fails loudly if anything stops matching.
 //
@@ -13,7 +13,7 @@
 //   2. the C symbol each name is bound to, so `arc_all_led`'s
 //      `return _grid_all_led(l);` is visible as the alias it is;
 //   3. **how many values each function returns**, from the `return N;`
-//      statements in its body. That is the §4 contract table, measured. A
+//      statements in its body. That is the return contract, measured. A
 //      function with returns {0} pushes nothing; {1} pushes one value; {1,2}
 //      has conditional arity and is a trap (`system_glob`).
 //

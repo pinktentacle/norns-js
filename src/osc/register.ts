@@ -1,4 +1,4 @@
-// E5-24 — `_norns.osc_send`.
+// `_norns.osc_send`.
 //
 // `core/osc.lua:33` calls it as `osc_send(to, path, args)` where `to` is the
 // table `{host, port}` and `args` is a sequence. weaver.cc:1558-1588 checks
@@ -10,16 +10,16 @@ import type { NornsRegistry } from "../norns/registry.js";
 import type { OscRemote } from "./remote.js";
 import { OscFloat } from "../engine/osc.js";
 
-/** One argument as matron's `_osc_send` writes it (E9-274). */
+/** One argument as matron's `_osc_send` writes it. */
 export type OscOut = string | boolean | null | OscFloat;
 
 export interface OscRegisterOptions {
   /** Null when no relay was configured: see `remote.ts` for why that is a state. */
   readonly remote: OscRemote | null;
   /**
-   * E9-239 — a message for a program on THIS norns: sclang (57120),
+   * a message for a program on THIS norns: sclang (57120),
    * scsynth (57110) or matron itself (10111). True when it was delivered.
-   * E9-274 — with the arguments as matron types them: every number a float
+   * with the arguments as matron types them: every number a float
    * (`OscFloat`), a boolean T or F, nil N.
    */
   readonly local?: (port: number, path: string, args: OscOut[]) => boolean;
@@ -53,7 +53,7 @@ export function registerOsc(registry: NornsRegistry, opts: OscRegisterOptions): 
     const where = `${host}:${p}`;
     const raw: unknown[] = Array.isArray(args) ? args : [];
     const values = raw.filter((a): a is number | string => typeof a === "number" || typeof a === "string");
-    // E9-274 — AS weaver.cc's `_osc_send` TYPES THEM: a number is
+    // AS weaver.cc's `_osc_send` TYPES THEM: a number is
     // `lo_message_add_float` whatever its value, a boolean `add_true` /
     // `add_false`, nil `add_nil`, a string a string. Only numbers and
     // strings went through, so a boolean simply vanished: hs010's voice
@@ -66,7 +66,7 @@ export function registerOsc(registry: NornsRegistry, opts: OscRegisterOptions): 
       else if (typeof a === "string" || typeof a === "boolean") typed.push(a);
       else if (a === null || a === undefined) typed.push(null);
     }
-    // E9-239 — LOCALHOST IS NOT THE NETWORK. On a norns, `osc.send` to
+    // LOCALHOST IS NOT THE NETWORK. On a norns, `osc.send` to
     // localhost:57120 is how a mod or an nb voice talks to its own
     // SuperCollider half: nb_smpKit loads and triggers its samples that way.
     // Here every send needed a relay, so those went nowhere and the voice
@@ -77,8 +77,8 @@ export function registerOsc(registry: NornsRegistry, opts: OscRegisterOptions): 
         warned = true;
         log(
           `osc_send: no relay, so ${String(path)} to ${where} went nowhere. ` +
-            "A browser cannot open a UDP socket; run `node spike/osc/relay.mjs` " +
-            "and reload with ?osc-relay=ws://localhost:7777",
+            "A browser cannot open a UDP socket; run `node tools/osc-relay.mjs` " +
+            "and reload with ?osc-relay=ws://localhost:7778",
         );
       }
       return;

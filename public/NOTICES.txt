@@ -203,13 +203,13 @@ sc-plugins-extra (ByteBeat, PulsePTR, TrianglePTR, FormantTriPTR)
   version   unpacked release
   in here   four UGens compiled into scsynth.wasm
 
-sc-gear (the KR106, TR808, TR909, TR909R and A3630 UGen wrappers, the MT2 class)
+sc-gear (the KR106, TR808, TR909, TR909R, TB303 and A3630 UGen wrappers, the MT2 class)
 ----------------------------------------------------------------------------
   by        the sc-gear contributors
   licence   MIT (its own code; each wrapped engine keeps its licence, below)   [text 1621d63e689d]
   upstream  gear/README.md in this repository
   version   gear/README.md
-  in here   five UGens compiled into scsynth.wasm
+  in here   six UGens compiled into scsynth.wasm
 
 Ultramaster KR-106 (its Juno-106 DSP engine)
 ----------------------------------------------------------------------------
@@ -219,13 +219,13 @@ Ultramaster KR-106 (its Juno-106 DSP engine)
   version   bc15caee5843
   in here   the KR106 UGen in scsynth.wasm
 
-Lemus (the TR-808 and TR-909 voicing boards: circuit solver and netlists)
+Lemus (the TR-808 and TR-909 voicing boards: circuit solver and netlists; the TB-303 voice)
 ----------------------------------------------------------------------------
   by        the Lemus contributors
   licence   AGPL-3.0   [text 4df3c306ddda]
   upstream  https://github.com/lemus-dev/lemus
   version   65f2da7dcf6a
-  in here   the TR808, TR909 and TR909R UGens in scsynth.wasm
+  in here   the TR808, TR909, TR909R and TB303 UGens in scsynth.wasm
 
 dirty630 (the Alesis 3630's VCA and op-amps)
 ----------------------------------------------------------------------------
@@ -297,7 +297,7 @@ marked
   licence   MIT   [text dd923de97698]
   upstream  https://github.com/markedjs/marked
   version   marked, the version in package-lock.json
-  in here   the README in the info sheet (E9-277)
+  in here   the README in the info sheet
 
 
 Two obligations stated rather than assumed
@@ -7350,7 +7350,7 @@ library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
 
 
-[1621d63e689d]  sc-gear (the KR106, TR808, TR909, TR909R and A3630 UGen wrappers, the MT2 class)
+[1621d63e689d]  sc-gear (the KR106, TR808, TR909, TR909R, TB303 and A3630 UGen wrappers, the MT2 class)
 ============================================================================
 
 MIT License
@@ -7376,7 +7376,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-[4df3c306ddda]  Lemus (the TR-808 and TR-909 voicing boards: circuit solver and netlists)
+[4df3c306ddda]  Lemus (the TR-808 and TR-909 voicing boards: circuit solver and netlists; the TB-303 voice)
 ============================================================================
 
                     GNU AFFERO GENERAL PUBLIC LICENSE

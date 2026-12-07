@@ -1,5 +1,5 @@
 /**
- * E9-183 — THE AUDIO THREAD'S OWN COST, FOLDED OVER A PHASE.
+ * THE AUDIO THREAD'S OWN COST, FOLDED OVER A PHASE.
  *
  * The first `_bench` baseline reported `metro 1 ms over 80` for a phase
  * running six softcut voices — the phase timer and nothing else. Six
@@ -8,10 +8,10 @@
  * is sound that was the largest hole in the coverage: the instruments
  * measured everything except the thing being optimised for.
  *
- * NOTHING NEW IS MEASURED HERE. crone has timed its own `process()` since
- * E4-14 and reports `blocks / meanMs / maxMs / over / budgetMs` about
- * once a second; scsynth has answered `/status` with its own averaged
- * and peak load since E9-112. Both went into one snapshot variable that
+ * NOTHING NEW IS MEASURED HERE. crone has long timed its own `process()`
+ * and reports `blocks / meanMs / maxMs / over / budgetMs` about
+ * once a second; scsynth has long answered `/status` with its own averaged
+ * and peak load. Both went into one snapshot variable that
  * `?diagnose` printed and the phase marks never saw. This folds them
  * over a span instead, the same way `output-watch.ts` folds the VU, so
  * a phase can say what it cost the audio thread rather than what it
@@ -45,7 +45,7 @@ export interface AudioLoadWindow {
   /** How many `/status` replies went in. */
   scReads: number;
   /**
-   * The most synths and unit generators scsynth held at once (E9-200).
+   * The most synths and unit generators scsynth held at once.
    * A load with no count beside it cannot be divided: 30% for two voices
    * and 30% for thirty are different problems.
    */
@@ -53,14 +53,14 @@ export interface AudioLoadWindow {
   scUgensMax: number;
   /**
    * Blocks that measured 0, 1, 2, 3 and 4+ whole milliseconds, summed.
-   * E9-197 — the shape the mean hides, and the only thing a 1 ms clock
+   * the shape the mean hides, and the only thing a 1 ms clock
    * can report without a verdict attached.
    */
   hist: number[];
   /**
    * crone timed itself with `Date` rather than `performance.now()`,
    * because Chrome's AudioWorkletGlobalScope has no high-resolution
-   * clock (E9-183). The mean survives; the worst block does not.
+   * clock. The mean survives; the worst block does not.
    */
   coarse: boolean;
 }
@@ -148,8 +148,8 @@ export function meanBlockMs(w: AudioLoadWindow): number {
  *
  * SILENCE IS NAMED. A window with no reports in it is not "0 ms": it is
  * an instrument that did not report, and the two look identical in every
- * reading that rounds them both to a number. The whole of E9-180 was one
- * of those being mistaken for the other.
+ * reading that rounds them both to a number. A whole earlier bug, a phase
+ * that read the wrong window, was one of those being mistaken for the other.
  */
 export function describeAudioLoad(w: AudioLoadWindow): string {
   const parts: string[] = [];
@@ -169,7 +169,7 @@ export function describeAudioLoad(w: AudioLoadWindow): string {
     const over = w.coarse
       ? `${w.over} over budget by a 1 ms clock, which misses some and invents others`
       : `${w.over} over budget`;
-    // E9-197 — and the shape, which is the honest half of all this. The
+    // and the shape, which is the honest half of all this. The
     // zero bucket is left out of the printed list when it holds nearly
     // everything, because "2998 blocks under a millisecond" is the
     // uninteresting part of every healthy reading; what wants reading is

@@ -1,4 +1,4 @@
-// E9-205 — the list of serial ports the desktop application shows.
+// the list of serial ports the desktop application shows.
 //
 // Electron has no port picker: it raises `select-serial-port` and waits to
 // be told which. The main process hands the list to the page and the page

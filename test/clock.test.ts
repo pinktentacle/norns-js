@@ -1,9 +1,9 @@
-// E3 — metros that do not drift, and a clock scheduler that does not drop.
+// Metros that do not drift, and a clock scheduler that does not drop.
 //
 // The manual clock drives the SAME scheduler, metro table and core the
 // worklet does, so these are tests about behaviour rather than about a mock.
 // What they cannot test is whether the audio thread is pulled and whether it
-// keeps running in a hidden tab — measured in E0-39a, 8/8, and not repeated
+// keeps running in a hidden tab — measured, 8/8, and not repeated
 // here.
 
 import { describe, expect, it } from "vitest";
@@ -59,7 +59,7 @@ describe("metro", () => {
     // The whole reason for absolute scheduling. A relative implementation —
     // "next = now + period" on each wake — accumulates the rounding of every
     // quantum, which is how an uncorrected setTimeout loop drifted 1.5 s in
-    // six seconds in E0-39.
+    // six seconds in an early measurement.
     const { c, metros } = clock();
     c.metroStart(0, 0.01, 100, 0);
     c.advanceSeconds(1.5);
@@ -174,7 +174,7 @@ describe("the beat clock", () => {
 
 describe("clock.sync, the part a naive port loses", () => {
   it("a repeat counts from the STORED beat, so a late resume is a flam", () => {
-    // E0-39b: recomputing from "now" drops 10 of 64 grid points at 0-150 ms
+    // recomputing from "now" drops 10 of 64 grid points at 0-150 ms
     // of lateness. Here, two syncs with a long gap between them must still
     // land on consecutive grid points.
     const { c, clocks } = clock();
@@ -224,8 +224,8 @@ describe("clock.sync, the part a naive port loses", () => {
   });
 });
 
-describe("E3-06 acceptance: the grid, with lateness", () => {
-  // E0-39b measured the naive port dropping 10 of 64 grid points at 0-150 ms
+describe("acceptance: the grid, with lateness", () => {
+  // The naive port was measured dropping 10 of 64 grid points at 0-150 ms
   // of lateness and 111 at 0-550 ms. This runs the PRODUCT scheduler over the
   // same shape and requires zero. The lateness is deterministic so a failure
   // is reproducible.
@@ -238,7 +238,7 @@ describe("E3-06 acceptance: the grid, with lateness", () => {
     const out: number[] = [];
 
     sched.scheduleSync(1, beat, quantum, 0);
-    // A poor but reproducible generator, as E0-39's grid used.
+    // A poor but reproducible generator, as the naive port's measurement used.
     let seed = 12345;
     const rand = (): number => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
@@ -301,7 +301,7 @@ describe("the arithmetic", () => {
   });
 
   it("the FLT_EPSILON chain stalls at 2^30 beats, not ~1e12", () => {
-    // E0-39b corrected this project's own documentation: it is a livelock at
+    // Measuring it corrected this project's own documentation: it is a livelock at
     // about 17 years of uptime at 120 BPM, not sixteen thousand years.
     expect(nextClockBeat(2 ** 30 - 1, 1)).toBe(2 ** 30);
     expect(nextClockBeat(2 ** 30, 1)).toBe(2 ** 30); // stalls: never advances
@@ -310,7 +310,7 @@ describe("the arithmetic", () => {
 
 describe("the wall-clock witness", () => {
   it("notices wall time that passed with no audio behind it", () => {
-    // E0-39a stage 8: a 3 s ctx.suspend() showed 0.54 s of audio across
+    // Measured: a 3 s ctx.suspend() showed 0.54 s of audio across
     // 3.52 s of wall time, and `currentFrame` came back CONTIGUOUS. A clock
     // anchored on frames alone cannot see that at all.
     const core = new ClockCore(48000);

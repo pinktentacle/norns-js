@@ -1,4 +1,4 @@
-// E5-04 — the sixteen brightnesses, as one table.
+// the sixteen brightnesses, as one table.
 //
 // **ASSUMPTION, unverified against hardware.** monome firmware is taken to
 // drive its LEDs with a PWM duty roughly linear in level, so the light a pad

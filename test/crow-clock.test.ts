@@ -1,4 +1,4 @@
-// E9-206 — crow as the clock source, against `clock/clock_crow.c`.
+// crow as the clock source, against `clock/clock_crow.c`.
 //
 // norns has crow say `^^change(1,1)` on every rising edge at its first
 // input, and matron turns the gaps into a tempo. Four pulses to a beat until

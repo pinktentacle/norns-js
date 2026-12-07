@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E9-268 — libsndfile, for wasm, so scsynth can WRITE sound files.
+# libsndfile, for wasm, so scsynth can WRITE sound files.
 #
 # scsynth was built `-DNO_LIBSNDFILE`. Reading never needed it here — the
 # page decodes every format with `decodeAudioData` and pushes the samples in
@@ -11,11 +11,11 @@
 #   DiskOut        o-o-o records through it, and Recorder streams with it
 #
 # Worse than nowhere at first: `/b_write` in a NO_LIBSNDFILE scsynth freed a
-# pointer it never set and took the server down (E9-218), so it was refused
+# pointer it never set and took the server down, so it was refused
 # in sclang instead. With libsndfile linked, the server's own code does all
 # three, and its DiskIO_UGens (DiskOut, DiskIn, VDiskIn) are compiled in.
 #
-# E9-269 — AND ITS CODECS. libsndfile writes WAV/AIFF/CAF by itself; FLAC,
+# AND ITS CODECS. libsndfile writes WAV/AIFF/CAF by itself; FLAC,
 # Ogg/Vorbis, Opus and mp3 are external libraries, and o-o-o records every
 # voice as .flac. So this builds them first, each into one install prefix
 # (third_party/libsndfile/deps-wasm), then libsndfile against them:

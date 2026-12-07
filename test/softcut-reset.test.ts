@@ -1,4 +1,4 @@
-// E9-257 — softcut.reset() puts the input filter's cutoff back to 16000.
+// softcut.reset() puts the input filter's cutoff back to 16000.
 //
 // softcut-lib's Voice::reset keeps the LAST cutoff a script set, so a script
 // that turned it down silenced the next one's recording. The patch is on

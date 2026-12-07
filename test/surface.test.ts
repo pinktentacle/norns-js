@@ -1,4 +1,4 @@
-// E1-03 / E1-04 — the surface and its return contracts.
+// the surface and its return contracts.
 //
 // These assert against `src/api/surface.json`, which is DERIVED from
 // `weaver.cc` by `tools/extract-api.mjs`. So a failure here means either our
@@ -36,7 +36,7 @@ describe("the _norns surface", () => {
   it("records arc_all_led as the alias it is", () => {
     const arc = SURFACE.find((f) => f.name === "arc_all_led");
     // `return _grid_all_led(l);` verbatim in weaver.cc. Implementing it twice
-    // would be a bug; E5-12 says so too.
+    // would be a bug.
     expect(arc?.aliasOf).toBe("_grid_all_led");
   });
 });
@@ -48,7 +48,7 @@ describe("stub return contracts", () => {
 
   it("the default is to push NOTHING, not 0", () => {
     // The rule the whole file exists for. `0` is truthy in Lua, so a generic
-    // `return 0` made the P0 spike's norns believe it was factory hardware.
+    // `return 0` made the early spike's norns believe it was factory hardware.
     const silent = SURFACE.filter((f) => f.returns.length === 1 && f.returns[0] === 0);
     expect(silent.length).toBeGreaterThan(140);
     for (const f of silent) {
@@ -94,7 +94,7 @@ describe("stub return contracts", () => {
   });
 });
 
-// E9-176 — the one function this port has that a norns does not.
+// the one function this port has that a norns does not.
 //
 // `surface.json` stays DERIVED from norns' C, which is what makes "178
 // functions" a count rather than an opinion. Anything this port adds is

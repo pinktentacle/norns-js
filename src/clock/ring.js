@@ -1,4 +1,4 @@
-// E3-03 — a lock-free ring from the audio thread to the main thread.
+// a lock-free ring from the audio thread to the main thread.
 //
 // Plain JavaScript and no imports, for the same reason as scheduler.js: this
 // file is concatenated into a classic AudioWorklet script and imported by the

@@ -1,5 +1,5 @@
 {
- "what": "Engine class name -> the catalogue script that declares it, read off every .sc in all 355 repositories by tools/build-blockers.mjs. An engine two scripts declare is left out: the point is to install the thing that has it, and a choice is not an answer. Fails open, like the blockers table: an engine not named here produces the same null entry needs.ts always produced.",
+ "what": "Engine class name -> the catalogue script that declares it, read off every .sc in all 357 repositories by tools/build-blockers.mjs. An engine two scripts declare is left out: the point is to install the thing that has it, and a choice is not an answer. Fails open, like the blockers table: an engine not named here produces the same null entry needs.ts always produced.",
  "engines": {
   "32Harmony": "32-harmony",
   "AcidTest": "acid-test",
@@ -20,6 +20,7 @@
   "ByteBeat": "bitebeet",
   "Caliper": "caliper",
   "CartersDelay": "carter's delay",
+  "Coverts": "coverts",
   "D": "d",
   "Decimatec": "compass",
   "Decimator": "otis",
@@ -81,6 +82,7 @@
   "Nameless_Nightmare": "nameless-nightmare",
   "Noize": "noize",
   "NoizeOp": "noizeop",
+  "NOMpler": "nompler",
   "NotYourDreamLooper": "nydl",
   "Ocean": "raft",
   "Odashodasho": "o-o-o",

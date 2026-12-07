@@ -1,4 +1,4 @@
-// E9-181 — the worklet clock's main-thread half, with NO animation frames.
+// the worklet clock's main-thread half, with NO animation frames.
 //
 // `test/clock.test.ts` drives the manual clock, which shares the core, the
 // metro table and the scheduler — everything except the part that was
@@ -218,7 +218,7 @@ describe("delivery, with no animation frames", () => {
   });
 
   it("a backlog is skipped forward, not fired in a burst", async () => {
-    // E9-182 — reported as a pile of sound being unstacked at speed on
+    // reported as a pile of sound being unstacked at speed on
     // the way back from a tab that had been left in the background. The
     // audio thread never stopped counting; the main thread stopped
     // listening, and everything it had missed arrived at once.
@@ -299,7 +299,7 @@ describe("delivery, with no animation frames", () => {
   });
 });
 
-// E9-200 — how long an event took to get here. The worklet stamps each
+// how long an event took to get here. The worklet stamps each
 // one with the audio time of the block it fired in.
 describe("how late an event reaches the page", () => {
   const withLate = (seen: Array<[number, number]>, order: string[] = []) =>

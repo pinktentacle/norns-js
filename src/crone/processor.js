@@ -30,12 +30,12 @@ class CroneProcessor extends AudioWorkletProcessor {
     this.failed = null;
     this.pending = []; // commands that arrived before the module was ready
     this.tapeQueue = []; // {pcm, at} chunks waiting for room in the play ring
-    // E9-272: non-finite engine samples zeroed since the last report, and
+    // non-finite engine samples zeroed since the last report, and
     // blocks since it (reported at most once a second).
     this.nonFinite = 0;
     this.nonFiniteBlocks = 0;
 
-    // --- E4-14: what this costs -------------------------------------
+    // --- what this costs -------------------------------------------
     //
     // The only honest place to measure the audio thread is ON it. A
     // `process()` call has a deadline — one quantum of real time, 128
@@ -46,10 +46,10 @@ class CroneProcessor extends AudioWorkletProcessor {
     // so whether it is there is reported rather than assumed: a measurement
     // that did not happen must not look like a zero.
     //
-    // E9-183 — AND IT IS NOT THERE, IN CHROME, WHICH MEANT NO MEASUREMENT
+    // AND IT IS NOT THERE, IN CHROME, WHICH MEANT NO MEASUREMENT
     // AT ALL. Chrome's AudioWorkletGlobalScope exposes `currentFrame`,
     // `currentTime` and `sampleRate` and no clock finer than a quantum,
-    // so this has been null since E4-14 and crone has never once reported
+    // so this has been null since it was written and crone has never once reported
     // what it costs. The page said so at boot and nothing else ever
     // mentioned it again, which is how "crone dsp: nothing reported yet"
     // came to read like "not yet" for five releases.
@@ -103,7 +103,7 @@ class CroneProcessor extends AudioWorkletProcessor {
     this.failed = message;
     // An audio graph that is silent for a reason should say the reason once.
     // Throwing here would reach the node's `onprocessorerror` as
-    // "undefined:undefined: undefined", which E0-37 established tells you
+    // "undefined:undefined: undefined", which was shown early on to tell you
     // nothing at all.
     this.port.postMessage({ type: "error", message });
   }
@@ -113,7 +113,7 @@ class CroneProcessor extends AudioWorkletProcessor {
 
     const f32 = (ptr, n) => M.HEAPF32.subarray(ptr >> 2, (ptr >> 2) + n);
     // 128 is the quantum. These views are taken ONCE and kept, which is only
-    // safe because the build has ALLOW_MEMORY_GROWTH off (ADR-04e): a growth
+    // safe because the build has ALLOW_MEMORY_GROWTH off: a growth
     // would allocate a new ArrayBuffer and detach every one of them, and a
     // detached view reads as zeros rather than throwing.
     const N = 128;
@@ -124,7 +124,7 @@ class CroneProcessor extends AudioWorkletProcessor {
       extR: f32(M._crone_ext_right(), N),
       dacL: f32(M._crone_dac_left(), N),
       dacR: f32(M._crone_dac_right(), N),
-      // E9-222 — the ADC on its way to the engine; see worklet.cpp.
+      // the ADC on its way to the engine; see worklet.cpp.
       auxL: f32(M._crone_aux_left(), N),
       auxR: f32(M._crone_aux_right(), N),
     };
@@ -149,7 +149,7 @@ class CroneProcessor extends AudioWorkletProcessor {
       timed: this.clock !== null,
       coarse: this.coarse,
       // The wasm heap, exactly, rather than the INITIAL_MEMORY the build
-      // asked for. E4-14 wants what the page is actually holding.
+      // asked for. The cost report wants what the page is actually holding.
       heapBytes: M.HEAPU8.byteLength,
     });
   }
@@ -183,7 +183,7 @@ class CroneProcessor extends AudioWorkletProcessor {
         // Names are checked against the generated table BEFORE they get here.
         // crone looks them up with `std::map::at` inside a `try`, and this
         // build has exceptions off, so a wrong name aborts the module rather
-        // than printing a line. See research/crone-port.md §3.
+        // than printing a line.
         M.ccall(msg.entry, null, msg.types, msg.args);
         return;
       }
@@ -344,7 +344,7 @@ class CroneProcessor extends AudioWorkletProcessor {
     // the previous block's samples in place would make a disconnected engine
     // buzz on 128 frames for ever, which sounds like a stuck note rather
     // than like nothing being connected.
-    // E9-272 — THE ENGINE'S NaN AND INFINITIES STOP HERE. A SuperCollider
+    // THE ENGINE'S NaN AND INFINITIES STOP HERE. A SuperCollider
     // engine can output them (noizeop divides by a difference that is 0 at
     // its default settings), and crone has no guard: one NaN reaches the
     // reverb's and the compressor's state and stays there, and the whole
@@ -367,7 +367,7 @@ class CroneProcessor extends AudioWorkletProcessor {
       out[0].set(b.dacL.subarray(0, n));
       if (out[1]) out[1].set(b.dacR.subarray(0, n));
     }
-    // OUTPUT 1 IS SUPERCOLLIDER'S INPUT (E9-222): the ADC, after
+    // OUTPUT 1 IS SUPERCOLLIDER'S INPUT: the ADC, after
     // `level_adc`, as upstream sends it over JACK. `main.ts` connects it to
     // scsynth through one quantum of delay, which a cycle needs.
     const toEngine = outputs[1];
@@ -389,7 +389,7 @@ class CroneProcessor extends AudioWorkletProcessor {
       // Counted, not averaged away: one block over budget is one dropout,
       // and a mean of 12% hides a max of 140%.
       if (ms > budget) L.over++;
-      // E9-197 — THE SHAPE, WHICH IS WHAT A 1 ms CLOCK CAN HONESTLY GIVE.
+      // THE SHAPE, WHICH IS WHAT A 1 ms CLOCK CAN HONESTLY GIVE.
       //
       // A mean hides its tail and `over` is a verdict this clock cannot
       // reach: a block that truly took 2.1 ms measures 3 about a tenth of

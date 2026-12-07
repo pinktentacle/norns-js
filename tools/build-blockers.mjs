@@ -1,4 +1,4 @@
-// E9-39 — what each catalogue script is missing here, as a table the page
+// what each catalogue script is missing here, as a table the page
 // can show on a row.
 //
 //   node tools/fetch-catalogue.mjs <cache-dir>     once, ~3600 files
@@ -25,7 +25,7 @@
 //   - a library is not missing if our dust bundle has it, if the include
 //     is wrapped in a `pcall`, or if the script fetches it itself — which
 //     the shell now starts for it.
-//   - E9-70: and it is not missing if NORNS has it, or if the SCRIPT
+//   - and it is not missing if NORNS has it, or if the SCRIPT
 //     decides whether to ask for it. That pass cost ten wrong answers:
 //     every single "not in the catalogue" note this rule had ever
 //     produced. `tools/lib-ask.mjs` holds both questions and
@@ -44,7 +44,7 @@ const listings = JSON.parse(readFileSync(join(HERE, "listings.json"), "utf8"));
 // What our dust bundle already ships: 35 folders, several of them the
 // libraries other scripts include. Without this, `nb` and `midigrid`
 // looked missing.
-// E9-71 — relative to this module, not to whichever machine wrote it.
+// relative to this module, not to whichever machine wrote it.
 const ROOT = new URL("../", import.meta.url);
 const dust = JSON.parse(readFileSync(new URL("public/dust.json", ROOT), "utf8"));
 const bundled = new Set(
@@ -53,7 +53,7 @@ const bundled = new Set(
     .map((p) => p.split("/")[5].toLowerCase()),
 );
 
-// E9-70 — norns' OWN Lua, which the library rule never knew about.
+// norns' OWN Lua, which the library rule never knew about.
 //
 // `sky` and `container` are not libraries anybody installs. They are in
 // the norns image — `lua/extn/sky/` and `lua/lib/container/deque.lua` —
@@ -69,7 +69,7 @@ const nornsFiles = new Set(
 );
 const nornsHas = (name) => nornsFiles.has(name);
 
-// Measured E9-70: an ask the script guards with something this rule cannot
+// Measured: an ask the script guards with something this rule cannot
 // read. `lib-ask.mjs` covers the three guards that NAME the library; these
 // two name nothing, so they are measured by hand and the guard is quoted.
 //
@@ -83,16 +83,23 @@ const GUARDED = {
   "gridstep:gridcapture": "_GRID_CAPTURE = false ... if _GRID_CAPTURE then",
 };
 
-// E9-71 — a library that is not in the catalogue, and where it actually is.
+// a library that is not in the catalogue, and where it actually is.
 //
 // "the shnth library is not in the catalogue" told a reader that the thing
 // they want is nowhere, which was never what it meant. Six of these were
-// found and checked in E9-70 and they live in `src/community/off-catalogue.json`,
+// found and checked, and they live in `src/community/off-catalogue.json`,
 // the same file the project panel installs them from — one source, so a
 // note and an install cannot disagree.
 const offCatalogue = JSON.parse(
   readFileSync(new URL("src/community/off-catalogue.json", ROOT), "utf8"),
 ).libraries;
+// the programs the page's shell runs itself, read off its dispatch, so the
+// day one is dropped the notes that name it come back by themselves.
+const PROGRAMS_HERE = new Set(
+  [...readFileSync(new URL("src/fs/programs.ts", ROOT), "utf8").matchAll(/case "([\w.]+)":/g)].map((m) =>
+    m[1].toLowerCase(),
+  ),
+);
 const MAX_FILES = JSON.parse(
   readFileSync(new URL("src/community/limits.json", ROOT), "utf8"),
 ).installMaxFiles;
@@ -104,7 +111,7 @@ const libraryNote = (shown) => {
 };
 
 const catalogueNames = new Set();
-// E9-71 — AND A CATALOGUE ENTRY WHOSE REPOSITORY WILL NOT LIST IS NOT ONE.
+// AND A CATALOGUE ENTRY WHOSE REPOSITORY WILL NOT LIST IS NOT ONE.
 //
 // "installable, and offered" was the reason the library rule passed over a
 // head it found in the catalogue, and for four entries that is no longer
@@ -119,7 +126,7 @@ for (const [key, v] of Object.entries(listings)) {
 }
 
 // The stock sample tree, which is not a script and so comes from neither
-// the catalogue nor dust.json's code tree. E9-41 synthesises an 808 kit
+// the catalogue nor dust.json's code tree. An 808 kit is synthesised
 // into it; read here rather than assumed, so the day it is dropped the
 // note comes back by itself.
 const stockAudio = new Set(
@@ -136,7 +143,7 @@ const ugens = new Set(
   JSON.parse(readFileSync(new URL("public/norns-sc/ugens.json", ROOT), "utf8")),
 );
 
-// E9-203 — a service a script reads with curl and that will not answer a
+// a service a script reads with curl and that will not answer a
 // page. MEASURED, with an Origin header, on the date beside it; a service
 // not listed here is assumed to answer, which is the table failing open.
 // Three that do, for the record: api.open-meteo.com (avonlea),
@@ -155,7 +162,7 @@ const add = (script, why) => {
 };
 
 /**
- * E9-55 — the ones that were RUN, rather than read.
+ * the ones that were RUN, rather than read.
  *
  * Everything else in this file is inferred from a repository's text, which
  * is why it is careful to fail open. These five were loaded in the browser
@@ -166,34 +173,35 @@ const add = (script, why) => {
  *
  * FOUR OF THEM ARE GONE, and that matters more than their being here did.
  * `splnkr`, `tapedeck`, `pirate-radio` and `folio` were in this list and
- * are not any more, because they now run: E9-66 and E9-67 closed the three
- * class files that crashed sclang and moved the subprocess override onto
- * `Pipe` where the missing `fork` is, E9-68 corrected splnkr's one rate
- * error, and E9-69 writes the two catalogs maiden leaves in the dust tree,
- * which is all folio was ever asking for. A note on a script that works is
- * the worst entry this table can hold — it is the one that stops somebody
- * trying it — so they come out the moment the measurement changes.
+ * are not any more, because they now run: the three class files that
+ * crashed sclang were closed and the subprocess override moved onto
+ * `Pipe` where the missing `fork` is, splnkr's one rate error was
+ * corrected, and the two catalogs maiden leaves in the dust tree are
+ * written now, which is all folio was ever asking for. A note on a script
+ * that works is the worst entry this table can hold — it is the one that
+ * stops somebody trying it — so they come out the moment the measurement
+ * changes.
  */
 const MEASURED = {
-  // E9-203 — reworded, because there is a curl of sorts now and the reason
+  // reworded, because there is a curl of sorts now and the reason
   // was never its absence: the file is NYSE's and NYSE sends no
   // `Access-Control-Allow-Origin`. Checked again on 2026-11-23.
   tulpamancer: "reads a file from nyse.com, which does not let a page read it",
-  // METRONOME CAME OUT HERE in E9-203. Its note said it "requires
+  // METRONOME CAME OUT HERE. Its note said it "requires
   // metronome/lib/nb, which is not in its repository", and that is still
   // true of the repository. But the library is sixolet/nb; the panel now
   // installs it beside the script and the `require` is answered from
   // there, without writing anything into the script's folder. Measured in
   // the page: `# script init`, no error.
-  // TERRARIUM CAME OUT HERE in E9-73, and the note it used to carry said
+  // TERRARIUM CAME OUT HERE, and the note it used to carry said
   // "It LOADS and inits in about a second; what it will not do is play".
   // It plays. Installed fresh and run: engine Terrarium, 919 pixels,
   // peak 0.18, every key, encoder and the grid answered, and the screen
   // draws its night sky rather than norns-deps' install screen. The
-  // earlier measurement was taken against a jsDelivr listing that E9-56
-  // had already caught being three days stale; `listFiles` asks GitHub
+  // earlier measurement was taken against a jsDelivr listing that had
+  // already been caught being three days stale; `listFiles` asks GitHub
   // first now, so what gets installed is the tree the repository has.
-  // Measured E9-70, and NOT the namesizer note this used to carry.
+  // Measured, and NOT the namesizer note this used to carry.
   // `ping_midi_devices` (line 2084) walks `midi.devices` to find the
   // highest id and then `for i = 1, midi_dev_max` — with nothing plugged
   // in the table is empty, `midi_dev_max` stays nil, and `init` dies on
@@ -202,25 +210,32 @@ const MEASURED = {
   // what to do rather than what is absent.
   cheat_codes_2:
     "needs a MIDI device before it starts — attach the keyboard in the rail, or plug one in",
-  // SHNTHSALSLIED CAME OUT HERE in E9-74. Its note said the LiedMotor
+  // SHNTHSALSLIED CAME OUT HERE. Its note said the LiedMotor
   // class "is not in the repository", which is true of ITS repository and
   // was never the whole sentence: its own README says it "requires
   // schicksalslied as well as the shnth library", and schicksalslied is a
   // catalogue entry carrying `lib/Engine_LiedMotor.sc`. The panel installs
   // it with the script now — `shnthsalslied also needs schicksalslied, for
   // the LiedMotor engine` — and both run.
-  // Measured E9-70, and the ONE case in the ten where a missing library
-  // was visible at all. `lib/Fx_FixedFilterBankingCrisis.sc` declares
-  // `FxFixedFilterBankingCrisis : FxBase`, and `FxBase` is in sixolet/fx.
-  // The .sc is staged whether or not the mod is enabled, so installing
-  // this script alone puts "Error: Undefined classes — This superclass
-  // does not exist" into the class library. sclang drops the class and
-  // carries on — Compile done, 3624 classes — and the script runs with
-  // its own engine, but the insert FX cannot exist. Installing fx clears
-  // the error, measured.
-  "fixed-filter-banking-crisis":
-    "its Fx class needs github.com/sixolet/fx; without it one SuperCollider class does not compile",
-  // E9-211 — reported from the phone: no sound, and `moonraker.lua:445:
+  // FIXED-FILTER-BANKING-CRISIS CAME OUT HERE. Its note said its Fx class
+  // needs sixolet/fx, and the install brings fx with it (off-catalogue.json).
+  // Installed fresh, 2026-12-07: fx came too, Compile done with no
+  // undefined class, `Installing a FxFixedFilterBankingCrisis`, and the
+  // script ran, 299 pixels, every key and the grid answering.
+  //
+  // MAKEBREAKBEAT AND SAMPSWAP stay, for another reason than the release
+  // rule gave. sox, sendosc and lua are the shell's own now, and their
+  // notes went with them; what is still missing is measured, 2026-12-07.
+  // makebreakbeat's K2 hands the beat to dnb.lua, which runs, and stops
+  // at "need to install aubioonset first".
+  makebreakbeat:
+    "aubioonset, which finds the beats it cuts, is a program built for the Raspberry Pi: making a beat stops at \"need to install aubioonset first\"",
+  // sampswap renders its swaps on a second SuperCollider server, in non-
+  // real time (`Score.recordNRT`), and the log says "Server 'sampswap_nrt'
+  // was unresponsive". Silent, peak 0.
+  sampswap:
+    "renders its swaps on a second SuperCollider server, in non-real time, which a page does not start",
+  // reported from the phone: no sound, and `moonraker.lua:445:
   // bad argument #1 to 'random' (interval is empty)` at every turn of E1.
   // Its eight banks are scanned out of `~/dust/audio/moonraker/1..8/`, and
   // that folder is a 95 MB GitHub release its README has you fetch by hand
@@ -241,7 +256,7 @@ for (const [key, v] of Object.entries(listings)) {
     add(name, "its repository will not list — renamed, private or gone");
     continue;
   }
-  // E9-72 — the number comes from `limits.json`, which is also what the
+  // the number comes from `limits.json`, which is also what the
   // installer defaults to and what SETTINGS > FILES shows. It was 400 here
   // and 400 there, and two copies of a number is how a note comes to
   // describe a limit that is no longer the one being enforced.
@@ -277,19 +292,19 @@ for (const [key, v] of Object.entries(listings)) {
       if (head === name.toLowerCase() || head === key.split("/")[1].toLowerCase()) continue;
       if (!catalogueDead.has(head) && catalogueNames.has(head)) continue; // installable, and offered
       if (bundled.has(head)) continue; // already in the dust tree
-      // E9-70 — norns itself has it (`extn/` for include, package.path for
+      // norns itself has it (`extn/` for include, package.path for
       // require), so there was never anything to install.
       if (nornsAnswers(keyword, target, nornsHas)) continue;
-      // E9-70 — the script decides whether to ask: a mod that must be
+      // the script decides whether to ask: a mod that must be
       // enabled, a folder it tests for, a device, a constant shipped false.
       if (isGuarded(rel, live, head)) continue;
       if (GUARDED[`${name.toLowerCase()}:${head}`] !== undefined) continue;
       // An include the script WRAPS, because it has a path without it.
       // `seeker_ii` does exactly this and runs.
       if (live.includes("pcall") && live.includes(target)) continue;
-      // Fetched by the script itself, which the shell now starts (E9-37).
+      // Fetched by the script itself, which the shell now starts.
       if (new RegExp("(?:git clone|wget|curl)[^\n]*" + head, "i").test(live)) continue;
-      // E9-71 — a catalogue entry whose repository will not list is not
+      // a catalogue entry whose repository will not list is not
       // installable, and the reason to say so is different: it is not that
       // nobody published this, it is that what was published has gone.
       // ASKED LAST, after the guards: `oooooo` names kolor too, and asks
@@ -317,7 +332,7 @@ for (const [key, v] of Object.entries(listings)) {
 
     // A url fetched for its OUTPUT.
     //
-    // E9-203 — THIS USED TO SAY "reads a network reply at once, which cannot
+    // THIS USED TO SAY "reads a network reply at once, which cannot
     // arrive in time" of every script that does it, and it is no longer
     // true: a `curl` whose output is read is answered now (the coroutine
     // that asked sleeps until the reply is in). What is left to say is
@@ -336,7 +351,7 @@ for (const [key, v] of Object.entries(listings)) {
 
   // A UGen class that exists nowhere. Measured by asking sclang: of the
   // 225 names the whole catalogue uses, exactly one was missing --
-  // ByteBeat, and E9-40 built it in, so this now adds nothing. The rule
+  // ByteBeat, and it has been built in since, so this now adds nothing. The rule
   // is kept and READ OFF THE BUILD rather than deleted: the question is
   // not whether ByteBeat was ported once, it is whether the binary this
   // table ships beside has it.
@@ -353,8 +368,8 @@ for (const [key, v] of Object.entries(listings)) {
   }
 }
 
-// E9-46 — a file it downloads from a GITHUB RELEASE, which no browser may
-// fetch. Measured three ways in docs/11-MISSING.md: the download URL sends
+// a file it downloads from a GITHUB RELEASE, which no browser may
+// fetch. Measured three ways: the download URL sends
 // no Access-Control-Allow-Origin, the API asset endpoint redirects to the
 // same host, and jsDelivr serves repository files only. It is not our CSP:
 // the page sends none.
@@ -366,7 +381,7 @@ for (const [key, v] of Object.entries(listings)) {
 //
 // AND IT IS READ AGAINST WHAT THE BUILD HAS, which the first draft was
 // not: it flagged `twins`, `rachim`, `tapedeck` and `graintopia` for
-// downloading PortedPlugins — the pack E9-35 COMPILED IN. A note on a
+// downloading PortedPlugins — a pack the build COMPILES IN. A note on a
 // script that works is the one mistake this table cannot afford, because
 // it is the one that stops somebody trying it. An archive whose UGens the
 // server already reports is not a missing file.
@@ -402,14 +417,26 @@ for (const [key, v] of Object.entries(listings)) {
       names.add(file);
     }
   }
-  // E9-236 — A RELEASE IS FETCHED NOW (E9-227's relay) and an archive of
-  // samples unpacked (E9-226 unzip, E9-228 tar), so a pack of sounds or data
-  // is not missing any more: amenbreak and lorenzos-drums play. What still
-  // cannot be had is a PROGRAM — sox, sendosc, audiowaveform, a plugin
-  // build — and an archive named after one is one.
+  // A RELEASE IS FETCHED NOW (relayed by the page's own server) and an
+  // archive of samples unpacked (the shell's unzip and tar), so a pack of
+  // sounds or data is not missing any more: amenbreak and lorenzos-drums play. What still
+  // cannot be had is a PROGRAM — a plugin build, dust2dust — and an archive
+  // named after one is one. zxcvbn's `release.tar.gz` is aubiogo,
+  // oscconnect, oscnotify and acrostic, and `aubio.tar.gz` libaubio and
+  // aubioonset (its lib/install.sh).
+  //
+  // UNLESS THE PAGE HAS IT. sox, sendosc, oscnotify and audiowaveform are
+  // programs of the shell here (src/fs/programs.ts), and a note naming one
+  // of them said the opposite of what happens: makebreakbeat's sox, which
+  // it downloads and runs by path, is the shell's sox.
   const DATA = /\.(zip|tar|tgz|tar\.gz|wav|flac|aiff?|json|txt|png)$/i;
-  const PROGRAM = /sox|sendosc|audiowaveform|seamless|plugin|ignore\.zip|extra\.zip|dust2dust|norns\.online/i;
-  for (const f of [...names]) if (DATA.test(f) && !PROGRAM.test(f)) names.delete(f);
+  const PROGRAM =
+    /sox|sendosc|audiowaveform|aubio|^release\.tar\.gz$|seamless|plugin|ignore\.zip|extra\.zip|dust2dust|norns\.online/i;
+  const stem = (f) => f.replace(/\.(zip|tgz|tar\.gz|tar)$/i, "").toLowerCase();
+  for (const f of [...names]) {
+    if (PROGRAMS_HERE.has(stem(f))) names.delete(f);
+    else if (DATA.test(f) && !PROGRAM.test(f)) names.delete(f);
+  }
   // ONE note per script. Three sentences saying the same thing about three
   // files is a row nobody finishes reading.
   if (names.size > 0) {
@@ -422,7 +449,7 @@ for (const [key, v] of Object.entries(listings)) {
 
 // An engine no catalogue script defines.
 //
-// E9-71 — READ OFF THE CACHE, not out of `tools/engine-classes.json`.
+// READ OFF THE CACHE, not out of `tools/engine-classes.json`.
 // That file was the last thing standing between this generator and anyone
 // being able to run it: nothing in the repository wrote it, so it could
 // not be rebuilt, so the table could not be regenerated, so three notes
@@ -431,7 +458,7 @@ for (const [key, v] of Object.entries(listings)) {
 // is a declaration in one of them — which is the same thing the file
 // used to say, derived instead of remembered.
 const haveEngine = new Set();
-// E9-74 — and WHICH SCRIPT has it, which is the other half of the same scan.
+// and WHICH SCRIPT has it, which is the other half of the same scan.
 //
 // `needs.ts` could say "shnthsalslied needs the LiedMotor engine" and
 // nothing more, because an engine class can be in any of the 355 and it
@@ -457,7 +484,7 @@ for (const [key, v] of Object.entries(listings)) {
 // Engines the server itself reports with nothing installed: norns' own and
 // the ones our dust bundle brings. Read off a running page. Without these
 // every script using `PolyPerc` looked blocked, which is 30 of them.
-// E9-203 — and the engines of monome's studies, which no script publishes
+// and the engines of monome's studies, which no script publishes
 // and the panel now fetches from the study itself (study-engines.ts).
 for (const n of Object.keys(
   JSON.parse(readFileSync(new URL("src/community/study-engines.json", ROOT), "utf8")).engines,
@@ -496,7 +523,7 @@ for (const [s, why] of rows) out[s] = why;
 // disclaimer: a table that fails open has to say so where it is read,
 // not only where it is made.
 const stamp = new Date().toISOString().slice(0, 10);
-// E9-74 — the engine index, written beside the table and from the same scan.
+// the engine index, written beside the table and from the same scan.
 //
 // ONE NAME TO ONE SCRIPT, and an engine two scripts declare is left out
 // rather than guessed at: the point is to install the thing that has it,

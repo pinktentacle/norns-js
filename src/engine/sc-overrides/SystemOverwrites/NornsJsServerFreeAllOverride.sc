@@ -1,4 +1,4 @@
-// norns-js (E9-256): an engine that frees EVERY node takes crone's audio
+// norns-js: an engine that frees EVERY node takes crone's audio
 // context with it, and every engine after it plays into nothing.
 //
 // lemniscate's `Engine_Lemnisc8.free` is `context.server.freeAll`. That is
@@ -57,7 +57,7 @@
 		});
 	}
 
-	// E9-258 — AND WHEN ONLY PART OF IT WENT. Measured in the looper+fx
+	// AND WHEN ONLY PART OF IT WENT. Measured in the looper+fx
 	// sweep (batch 4): groups 1000-1002 still there, the adc, amp_env and
 	// pitch synths gone, after sway's NodeProxies hit "duplicate node ID".
 	// The trigger was not reproduced; the result is the same as above for

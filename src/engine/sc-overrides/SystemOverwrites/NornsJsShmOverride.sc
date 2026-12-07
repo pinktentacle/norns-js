@@ -13,7 +13,7 @@
 //
 // There is nothing to repair: sclang and scsynth are separate wasm modules
 // with separate heaps, so there is no shared region to map at all. nil is the
-// honest state. Upstream bug, backlog E0-33.
+// honest state. Upstream bug, still to be reported.
 //
 // This is INDEPENDENT of the poll transport - after NornsJsPollOverride.sc the
 // polls call none of this. It is here so that other code branching on

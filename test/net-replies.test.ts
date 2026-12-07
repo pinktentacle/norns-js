@@ -1,4 +1,4 @@
-// E9-203 — a `curl` whose output a script reads.
+// a `curl` whose output a script reads.
 //
 // Three catalogue scripts ask a public service something and play the
 // answer: avonlea (open-meteo), ppm_norns (global-warming.org) and ufo

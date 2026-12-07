@@ -1,4 +1,4 @@
-// E9-70 — the two questions the library rule never asked.
+// the two questions the library rule never asked.
 //
 // `tools/build-blockers.mjs` reported ten scripts as blocked on a library
 // that is "not in the catalogue". All ten were measured in the page, with

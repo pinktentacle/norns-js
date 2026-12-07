@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E4-07 / E4-08 — build crone for wasm, as an AudioWorklet.
+# build crone for wasm, as an AudioWorklet.
 #
 # Everything that makes a sound is upstream's, compiled unchanged:
 # MixerClient with its Zita reverb and stereo compressor, SoftcutClient with
@@ -26,7 +26,7 @@ CRONE="$ROOT/third_party/norns/crone"
 SOFTCUT="$ROOT/third_party/softcut-lib/softcut-lib"
 THIRD="$ROOT/third_party/norns/third-party"
 SHIM="$ROOT/src/crone/shim"
-# E9-189 — OVERRIDABLE, so a build can be compared against another one.
+# OVERRIDABLE, so a build can be compared against another one.
 #
 # The Pixel reads crone at 41% of its deadline with six softcut voices and
 # 18% with none, against 1% on a desktop, and the only honest way to choose
@@ -38,10 +38,10 @@ SHIM="$ROOT/src/crone/shim"
 OUT="${CRONE_OUT:-$ROOT/src/crone/build}"
 EXTRA="${CRONE_FLAGS:-}"
 
-# E9-189 — WASM SIMD, MEASURED AND NOT ASSUMED.
+# WASM SIMD, MEASURED AND NOT ASSUMED.
 #
-# Measured on this desktop with spike/crone-bench.mjs, which runs the same
-# wasm under node where a block is resolvable to nanoseconds:
+# Measured on a desktop with a small node bench that runs the same wasm,
+# where a block is resolvable to nanoseconds:
 #
 #     mixer alone, reverb on   0.0086 ms -> 0.0078 ms a block   -10%
 #     each softcut voice       0.0042 ms -> 0.0043 ms            none
@@ -51,9 +51,9 @@ EXTRA="${CRONE_FLAGS:-}"
 # whose buffer index depends on the sample before it. Nothing there is four
 # independent lanes.
 #
-# spike/crone-same.mjs renders four hundred blocks through both builds in
-# each of softcut's four play/record states and compares every sample: they
-# are BIT-IDENTICAL. Without -ffast-math, which is deliberately absent,
+# A comparison that renders four hundred blocks through both builds in
+# each of softcut's four play/record states and compares every sample finds
+# them BIT-IDENTICAL. Without -ffast-math, which is deliberately absent,
 # SIMD float add and multiply are the same IEEE operations in a different
 # order of issue, not a different arithmetic.
 #
@@ -149,7 +149,7 @@ INC="$INC -I $THIRD/concurrentqueue -I $THIRD/readerwriterqueue"
 # NOT compiled, and each for a reason:
 #   main.cpp         starts a JACK client and an OSC server
 #   OscInterface.cpp 1015 lines of liblo; the command queue replaces it
-# BufDiskWorker.cpp IS compiled now (E4-11). Its thread is replaced by a pump
+# BufDiskWorker.cpp IS compiled now. Its thread is replaced by a pump
 # in the render callback and libsndfile by shim/sndfile.{hh,cpp}; everything
 # it actually does — the fades, the mixes, the raised-cosine curves — is
 # upstream's, unchanged.
@@ -220,7 +220,7 @@ ls -la "$OUT"/crone-classic.js | awk '{printf "  crone-classic.js %5.0f KB\n", $
 
 # --- what this build was made from ---------------------------------------
 #
-# E9-189 — A CARRIED crone IS NOT NECESSARILY THIS crone.
+# A CARRIED crone IS NOT NECESSARILY THIS crone.
 #
 # `release-kit/2-build.ps1` carries `src/crone/build` from machine to
 # machine rather than rebuilding it, and it only fills in what is MISSING:

@@ -1,4 +1,4 @@
-// E9-251 — a sound file's samples, decoded by the page for sclang's
+// a sound file's samples, decoded by the page for sclang's
 // `SoundFile.readData` (grains, twins, timber's waveform).
 
 import { describe, expect, it } from "vitest";

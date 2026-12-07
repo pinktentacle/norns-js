@@ -1,11 +1,11 @@
 // Two sclang overrides whose claims can be checked without a server.
 //
-// E9-215 — `DiodeRingMod` rebuilt from core UGens. The .sc file uses a
+// `DiodeRingMod` rebuilt from core UGens. The .sc file uses a
 // branch-free form of the C++ diode curve; the identity is checked here,
 // over the whole range a signal can take, against the curve as
 // `DiodeRingMod.cpp` writes it.
 //
-// E9-218 — `/b_write` kills this scsynth, so `writeMsg` must never build
+// `/b_write` kills this scsynth, so `writeMsg` must never build
 // one.
 
 import { describe, expect, it } from "vitest";
@@ -54,7 +54,7 @@ describe("DiodeRingMod, as core UGens", () => {
 });
 
 describe("a buffer write", () => {
-  // E9-268 — the server writes when it was built with libsndfile, and still
+  // the server writes when it was built with libsndfile, and still
   // dies on the command when it was not. DiskOut is the sign of which.
   it("builds a /b_write only for a server that has DiskOut", () => {
     const sc = code("NornsJsBufferWriteOverride.sc");
@@ -70,7 +70,7 @@ describe("a buffer write", () => {
   });
 });
 
-describe("a folder listed from sclang (E9-232)", () => {
+describe("a folder listed from sclang", () => {
   const sc = code("NornsJsPathMatchOverride.sc");
   it("asks the real filesystem first, and only fills an empty answer", () => {
     expect(sc).toMatch(/pathMatch \{\s*var real = this\.nornsJsPathMatchReal;\s*if \(real\.notEmpty\) \{ \^real \};/);
@@ -82,7 +82,7 @@ describe("a folder listed from sclang (E9-232)", () => {
   });
 });
 
-describe("the sound-file table during a session (E9-234)", () => {
+describe("the sound-file table during a session", () => {
   const sc = code("NornsJsSoundFileOverride.sc");
   it("is read again when the host's generation moves", () => {
     expect(sc).toMatch(/var genPath = "\/sc\/soundfiles\.gen";/);
@@ -97,7 +97,7 @@ describe("the sound-file table during a session (E9-234)", () => {
   });
 });
 
-describe("a buffer loaded by its own method (E9-237)", () => {
+describe("a buffer loaded by its own method", () => {
   const sc = code("NornsJsBufferOverride.sc");
   it("takes allocRead, allocReadChannel, read and readChannel through the page, as *read", () => {
     for (const m of ["allocRead", "allocReadChannel", "read", "readChannel"]) {

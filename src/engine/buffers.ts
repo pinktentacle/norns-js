@@ -1,4 +1,4 @@
-// E4-16 — sound files into scsynth's buffers, decoded by the browser.
+// sound files into scsynth's buffers, decoded by the browser.
 //
 // scsynth is built `-DNO_LIBSNDFILE`, so `/b_allocRead` answers "scsynth
 // compiled without libsndfile" and every `PlayBuf` on the result reports
@@ -27,13 +27,13 @@ export interface BufferLoaderOptions {
   readonly context: BaseAudioContext;
   readonly sendToServer: (address: string, args: readonly (number | string)[]) => void;
   /**
-   * Wait for the server to have processed what was just sent. E9-171.
+   * Wait for the server to have processed what was just sent.
    *
    * Optional so a test can leave it out; absent means the old behaviour,
    * which is to assume.
    */
   readonly syncServer?: (timeoutMs?: number) => Promise<boolean>;
-  /** Read samples back out of a server buffer, to check they arrived. E9-171. */
+  /** Read samples back out of a server buffer, to check they arrived. */
   readonly peekBuffer?: (
     bufnum: number,
     index: number,
@@ -58,9 +58,9 @@ const CHUNK = 8192;
 
 export function createBufferLoader(opts: BufferLoaderOptions) {
   const log = opts.log ?? (() => {});
-  /** When a buffer was last read back, so a burst is checked once. E9-175. */
+  /** When a buffer was last read back, so a burst is checked once. */
   let lastReadAt = -Infinity;
-  /** The last file decoded, for reads of one file in pieces. E9-260. */
+  /** The last file decoded, for reads of one file in pieces. */
   let lastDecode: { path: string; size: number; decoded: AudioBuffer; at: number } | null = null;
 
   /**
@@ -86,14 +86,14 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
      */
     pick?: readonly number[],
     /**
-     * E9-260 — a `/b_read*` sent to the server by hand (raw-buffer-read.ts).
+     * a `/b_read*` sent to the server by hand (raw-buffer-read.ts).
      * `alloc` false writes into the buffer as it is, from frame `bufStart`,
      * as scsynth's `/b_read` does; neither form answers with
      * `/norns-js/buffer/done`, which only the sclang override waits for.
      */
     raw?: { readonly bufStart: number; readonly alloc: boolean },
   ): Promise<boolean> {
-    // E9-220 — a sample beside a script's class, asked for by the path of
+    // a sample beside a script's class, asked for by the path of
     // the staged copy the class was compiled from. See `dust-path.ts`.
     const path = stagedToDust(asked);
     const fail = (why: string): boolean => {
@@ -113,7 +113,7 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
     }
 
     let decoded: AudioBuffer;
-    // E9-260 — twins reads one file a megaframe and a channel at a time:
+    // twins reads one file a megaframe and a channel at a time:
     // the same decode, again and again, unless the last one is kept.
     if (lastDecode !== null && lastDecode.path === path && lastDecode.size === bytes.length && Date.now() - lastDecode.at < 30000) {
       decoded = lastDecode.decoded;
@@ -169,13 +169,13 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
       for (let i = 0; i < frames; i++) interleaved[i * out + c] = data[first + i]!;
     }
 
-    // E9-260 — `/b_read*` writes where it is told, into the buffer as it is.
+    // `/b_read*` writes where it is told, into the buffer as it is.
     const allocate = raw === undefined || raw.alloc;
     const base = allocate ? 0 : Math.max(0, Math.floor(raw.bufStart)) * out;
     if (allocate) opts.sendToServer("/b_alloc", [bufnum, frames, out]);
 
     /**
-     * E9-171 — AND WAIT FOR THE ALLOCATION BEFORE WRITING INTO IT.
+     * AND WAIT FOR THE ALLOCATION BEFORE WRITING INTO IT.
      *
      * This is the same race `host.ts` documents for `/d_recv`, in the
      * same server, and it was here the whole time. `/b_alloc` is handled
@@ -232,7 +232,7 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
     }
 
     /**
-     * E9-171 — AND WAIT UNTIL THE SERVER HAS THEM.
+     * AND WAIT UNTIL THE SERVER HAS THEM.
      *
      * Everything above is QUEUED, not done. `sendToServer` hands a
      * packet to scsynth and returns; the fifty-two `/b_setn` messages
@@ -260,7 +260,7 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
      * better than a script that never starts.
      */
     /**
-     * E9-171 — AND NOW ASK THE SERVER WHAT IT ACTUALLY HAS.
+     * AND NOW ASK THE SERVER WHAT IT ACTUALLY HAS.
      *
      * Every other line this file logs reports what was SENT. A buffer
      * that was allocated and never filled plays as silence, with one
@@ -277,7 +277,7 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
      * buffer load, against the fifty-two that carried the samples.
      */
     /**
-     * ONCE PER BURST, not once per buffer. E9-175 — the read-back is a
+     * ONCE PER BURST, not once per buffer. The read-back is a
      * round trip too, at the same 10-20 ms, and `kolor` loads
      * twenty-four buffers in one `init`. What it is looking for is
      * SYSTEMIC: if the allocation race bites it bites every load, so
@@ -329,7 +329,7 @@ export function createBufferLoader(opts: BufferLoaderOptions) {
     return true;
   }
 
-  /** E9-260 — a `/b_read*` the server was sent by hand; see raw-buffer-read.ts. */
+  /** a `/b_read*` the server was sent by hand; see raw-buffer-read.ts. */
   const readRaw = (r: RawBufferRead): Promise<boolean> =>
     read(r.bufnum, r.path, r.fileStart, r.numFrames, r.channels, { bufStart: r.bufStart, alloc: r.alloc });
 

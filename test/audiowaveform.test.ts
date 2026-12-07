@@ -1,4 +1,4 @@
-// E9-267 — audiowaveform, against numbers worked out by hand from its source.
+// audiowaveform, against numbers worked out by hand from its source.
 
 import { describe, expect, it } from "vitest";
 import {

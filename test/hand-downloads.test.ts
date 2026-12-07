@@ -1,4 +1,4 @@
-// E9-226 — a download a page cannot make, finished by hand; and `unzip`.
+// a download a page cannot make, finished by hand; and `unzip`.
 
 import { describe, expect, it } from "vitest";
 import { createHandDownloads, type HandDownload } from "../src/fs/hand-downloads.js";
@@ -29,7 +29,7 @@ describe("the shell's unzip", () => {
     expect(r.fetch).toEqual({ kind: "unzip", url: "/home/we/dust/audio/moonraker.zip", dest: "/home/we/dust/audio" });
   });
 
-  it("E9-227: reads moonraker's README line as one download, unzipped where it lands", () => {
+  it("reads moonraker's README line as one download, unzipped where it lands", () => {
     const line =
       "cd ~/dust/audio && echo 'downloading...' && wget -q https://github.com/schollz/moonraker/releases/download/samplepack1/moonraker.zip && unzip moonraker.zip && rm moonraker.zip; echo 'ready (make sure to restart)'";
     const r = runShell(new Vfs(), line);
@@ -42,7 +42,7 @@ describe("the shell's unzip", () => {
     });
   });
 
-  it("E9-227: a chain with anything else in it is not that shape", () => {
+  it("a chain with anything else in it is not that shape", () => {
     const url = "https://example.org/p.zip";
     // unzipping some other archive, removing something else, a pipe, a command it does not read
     for (const line of [
@@ -116,7 +116,7 @@ describe("a download finished by hand", () => {
     expect(h.pending()).toEqual([]);
   });
 
-  it("E9-227: unzips where a one-line `wget && unzip` said, and mends moonraker's doubled slash", async () => {
+  it("unzips where a one-line `wget && unzip` said, and mends moonraker's doubled slash", async () => {
     const { vfs, h } = setup();
     h.started("https://github.com/schollz/moonraker/releases/download/samplepack1/moonraker.zip", "/home/we/dust/audio/moonraker.zip", "/home/we/dust/audio");
     await h.fetched("/home/we/dust/audio/moonraker.zip", enc(JSON.stringify({ "moonraker//1/kick.wav": "k" })));
@@ -143,7 +143,7 @@ describe("the page", () => {
   });
 
   it("hands every unzip to the registry, never to the fetcher", () => {
-    // E9-255 — with the line at the top of the page started first.
+    // with the line at the top of the page started first.
     expect(main).toMatch(/if \(f\.kind === "unzip"\) \{[\s\S]{0,200}?await handDownloads\.unzip\(f\.url, f\.dest\)/);
   });
 });

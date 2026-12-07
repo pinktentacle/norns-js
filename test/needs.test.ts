@@ -1,4 +1,4 @@
-// E9-32 — naming what a script still needs.
+// naming what a script still needs.
 //
 // Every case here is a real one. `amen` includes `midigrid/lib/mg_128`;
 // `esper` sets `engine.name = "MxSynths"`, which `mx.synths` defines;
@@ -49,7 +49,7 @@ describe("a script that needs another script's Lua", () => {
     expect(needsOf(vfs, "amen", CATALOGUE)).toEqual([]);
   });
 
-  // E9-184 — the same question asked about a deletion that has not
+  // the same question asked about a deletion that has not
   // happened. maiden can remove several projects at once now, and 28 of
   // the catalogue's entries are libraries for other entries: a tick on
   // one of those is a mistake you can make without ever reading the name.
@@ -125,11 +125,11 @@ describe("a script that needs another script's Lua", () => {
 
   it("passes over a library nobody has, and no longer over one somebody does", () => {
     // THIS TEST USED TO ASSERT THE OPPOSITE for `shnth`: "naming them
-    // would be naming something there is no way to install". E9-70 went
+    // would be naming something there is no way to install". Somebody went
     // and looked — shnth is at github.com/cfdrake/shnth and six more like
     // it exist — so the ones that are real are named and installed now
-    // (see the E9-71 block below), and only the ones that are nowhere are
-    // still passed over.
+    // (see the block below on libraries that are real without being in the
+    // catalogue), and only the ones that are nowhere are still passed over.
     const vfs = new Vfs();
     write(vfs, "/home/we/dust/code/amen/amen.lua", 'include("toga/lib/toga")\n');
     expect(needsOf(vfs, "amen", CATALOGUE)).toEqual([]);
@@ -165,7 +165,7 @@ describe("a script that needs another script's ENGINE", () => {
     );
     const needs = needsOf(vfs, "awake-ashsynth", CATALOGUE);
     expect(needs.map((n) => [n.kind, n.want])).toEqual([["engine", "Ash"]]);
-    // E9-74 — THIS USED TO ASSERT THE OPPOSITE: "no index of engines is
+    // THIS USED TO ASSERT THE OPPOSITE: "no index of engines is
     // carried". One is now, read off every .sc in all 355 repositories by
     // the same sweep that writes the blockers table, and it names the
     // script that declares the class so the panel can install it.
@@ -254,12 +254,12 @@ describe("an engine set conditionally", () => {
 });
 
 describe("an engine the index does not name", () => {
-  it("fails open, exactly as every engine did before E9-74", () => {
+  it("fails open, exactly as every engine did before the engine index", () => {
     // An engine that is in no catalogue script and that nothing else knows
     // where to find. The index leaves it out, so the need is honest and
     // empty-handed rather than wrong.
     //
-    // This test used `Moonshine` until E9-203: `streams` sets it, and it
+    // This test used to use `Moonshine`: `streams` sets it, and it
     // is the engine monome's study has you build. The study publishes it,
     // so it is fetched from there now — see `study-engines.test.ts`.
     const vfs = new Vfs();
@@ -303,11 +303,11 @@ describe("both at once", () => {
   });
 });
 
-// E9-71 — the libraries that are real without being in the catalogue.
+// the libraries that are real without being in the catalogue.
 //
 // `needsOf` used to pass over a head the catalogue did not name, on the
-// reasoning that "there would be nothing to offer". E9-70 measured the ten
-// scripts that reasoning had left alone: all six libraries exist, every
+// reasoning that "there would be nothing to offer". The ten scripts that
+// reasoning had left alone were measured: all six libraries exist, every
 // one was fetched and checked to hold the file its script asks for, and
 // `off-catalogue.json` is where they are. They install with the script now,
 // so enabling the mod or plugging the device in is all there is left to do.

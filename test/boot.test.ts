@@ -1,8 +1,8 @@
-// E1-08 — norns boots headlessly on the generated `_norns` boundary.
+// norns boots headlessly on the generated `_norns` boundary.
 //
-// The P0 spike measured the floor: **128 calls, 26 distinct, 0 patches to
+// The first boot measurement found the floor: **128 calls, 26 distinct, 0 patches to
 // `lua/core`**. This asserts the product code reaches the same place, and adds
-// the thing the spike could not check — that it reaches it with stubs that
+// the thing that measurement could not check — that it reaches it with stubs that
 // push nothing by default rather than a generic `0`.
 //
 // "0 patches" is not asserted by counting patches; it is structural. The host
@@ -33,7 +33,7 @@ beforeAll(() => {
   host = createHost({ sources: loadNornsLua() });
   bootError = boot(host, loadConfig());
 
-  // The rest of the P0 spike's 13 steps, in its order, because the order is
+  // The rest of the measurement's 13 steps, in its order, because the order is
   // part of the contract: matron pushes `stat` and `battery` on a timer from
   // the moment it starts, and `core/menu/home.lua:51` indexes the cpu field
   // they populate. Redrawing the menu before either has arrived is not a
@@ -71,7 +71,7 @@ describe("boot", () => {
     expect(total).toBeGreaterThanOrEqual(128);
   });
 
-  it("matches the P0 spike's call profile, function by function", () => {
+  it("matches the measured call profile, function by function", () => {
     // The spike ran the same sequence against a Lua-side stub table and
     // recorded what norns asked for. Comparing per name rather than on the
     // total is the point: a total that happens to match while two functions
@@ -141,7 +141,7 @@ _MISSING = table.concat(missing, ', ')
       expect(s.count).toBeGreaterThan(0);
       expect(Array.isArray(s.firstArgs)).toBe(true);
     }
-    // The registry is the source for the compatibility page (E7-01), so the
+    // The registry is the source for the compatibility page, so the
     // order it records must be the order they were first reached.
     const firstTimes = used.map((s) => s.firstAt);
     expect([...firstTimes].sort((a, b) => a - b)).toEqual(firstTimes);
@@ -149,7 +149,7 @@ _MISSING = table.concat(missing, ', ')
 
   it("notices that io.open is a stub rather than pretending files exist", () => {
     // norns reads version.txt and the keyboard layout during boot. Fengari has
-    // no io.open at all, so this counts how often the gap was hit — E6-02.
+    // no io.open at all, so this counts how often the gap was hit.
     const n = globalNumber(host, "_NORNS_IO_STUBBED");
     expect(n).not.toBeNull();
     expect(n!).toBeGreaterThan(0);
@@ -160,11 +160,11 @@ _MISSING = table.concat(missing, ', ')
 import surface from "../src/api/surface.json" with { type: "json" };
 const SURFACE_NAMES: string[] = surface.functions.map((f: { name: string }) => f.name);
 
-// THE P0 BASELINE, which lives in `test/fixtures/` and not in `spike/`.
-// It was written by the spike that produced it and read from there for a
-// year — and `spike/` is export-ignored, so the published tree did not
-// typecheck: `Cannot find module '../spike/boot-result.json'`. A
+// THE BOOT BASELINE, which lives in `test/fixtures/` and not in the
+// folder of the spike that wrote it. It was read from there
+// for a year — and that folder is export-ignored, so the published tree did
+// not typecheck: `Cannot find module` for the baseline. A
 // measurement a test depends on is a fixture, whatever wrote it.
 import spikeResult from "./fixtures/p0-boot-profile.json" with { type: "json" };
-/** What the P0 spike recorded, per `_norns` function, for the same sequence. */
+/** What the first boot measurement recorded, per `_norns` function, for the same sequence. */
 const SPIKE_COUNTS: Record<string, number> = spikeResult.counts;

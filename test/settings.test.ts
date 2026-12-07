@@ -1,4 +1,4 @@
-// E6-10 — what the page remembers, and what it does when it cannot.
+// what the page remembers, and what it does when it cannot.
 //
 // The interesting cases are all failures: storage that throws, storage that
 // comes back corrupt, and a stored value from a version that no longer
@@ -269,7 +269,7 @@ describe("a remapped key reaches norns", () => {
   });
 });
 
-// E9-13 — the master level, in decibels.
+// the master level, in decibels.
 //
 // IT GOES ABOVE ZERO, which a master fader normally should not, and the
 // reason is measured rather than stylistic: `amen` arrives about 17 dB

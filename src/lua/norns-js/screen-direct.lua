@@ -1,4 +1,4 @@
--- E9-112 -- the pass-through that is half of every screen call.
+-- the pass-through that is half of every screen call.
 --
 -- `core/screen.lua` is, for 31 of its 49 functions, one line:
 --
@@ -8,7 +8,7 @@
 -- costs about fifty nanoseconds. Under fengari, which was the interpreter
 -- when this was written, a function call was 150 ns local and 393 ns
 -- global -- so the wrapper was not a detail, it was HALF THE CALL.
--- Measured in the page (`docs/13-CPU.md`):
+-- Measured in the page:
 --
 --     screen.level(5)    563 ns   ->   309 ns      45% off
 --     screen.move(1,1)   638 ns   ->   344 ns      46% off
@@ -18,7 +18,7 @@
 -- clear. A script drawing 24 000 glyphs a second -- which several in the
 -- catalogue do -- got about 7 ms of every second back.
 --
--- E9-118 -- AND THE PORT TOOK MOST OF THAT BACK AGAIN, which is said here
+-- AND THE PORT TOOK MOST OF THAT BACK AGAIN, which is said here
 -- rather than left for somebody to discover. Lua 5.3 calls a Lua function
 -- in about 10 ns, so re-measured in the page on 5.3:
 --

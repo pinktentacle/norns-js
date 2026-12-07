@@ -1,4 +1,4 @@
-// E6 — the dust tree, and norns finding the community scripts in it.
+// the dust tree, and norns finding the community scripts in it.
 //
 // The question this answers is the one the user asked: are the scripts
 // installed? Not "is there a filesystem" but "does SELECT list them", which
@@ -154,7 +154,7 @@ describe("the shell", () => {
   vfs.mount("/home/we/dust/code/awake/lib/helper.lua", () => "-- helper");
   vfs.mount("/home/we/dust/code/awake/.git/config", () => "x");
   // A dot FILE as well as a dot directory: an installed script arrives with
-  // both, and until E9-130 every listing handed them to the caller.
+  // both, and every listing used to hand them to the caller.
   vfs.mount("/home/we/dust/code/awake/.gitignore", () => "data/\n");
   vfs.mount("/home/we/dust/code/cranes/cranes.lua", () => "-- cranes");
   vfs.mount("/home/we/dust/data/awake-01.pset", () => "p");
@@ -183,7 +183,7 @@ describe("the shell", () => {
     expect(r.out.trim().split("\n")).toEqual(["lib/", "awake.lua"]);
   });
 
-  // E9-130. THIS TEST USED TO EXPECT `.git/` IN THE LINE ABOVE, which is
+  // THIS TEST USED TO EXPECT `.git/` IN THE LINE ABOVE, which is
   // how long the shim had been handing a script's repository to
   // `util.scandir` as though it were content. The same gap gave `bakeneko`
   // the 808 README to play.
@@ -272,7 +272,7 @@ describe("norns finds the installed scripts", () => {
   });
 
   it("opens a file whose bytes have not arrived, because it is THERE", () => {
-    // E5-38. `util.file_exists` is nothing but an `io.open`, and a sound
+    // `util.file_exists` is nothing but an `io.open`, and a sound
     // file a script ships is fetched the first time something plays it —
     // so between the manifest and the first note it existed without being
     // openable, and a script guarding its own work with `file_exists` did
@@ -383,7 +383,7 @@ describe("norns finds the installed scripts", () => {
   });
 });
 
-// E9-148 — the three things `kolor`'s `list_files` asks for.
+// the three things `kolor`'s `list_files` asks for.
 //
 // All three were wrong, and together they are why twelve banks of samples
 // never loaded on a phone even after `cp -r` was fixed. From its source:

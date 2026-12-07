@@ -1,4 +1,4 @@
-/* tools/screen/trace/pixtrace.c -- E0-17c instrumentation helper.
+/* tools/screen/trace/pixtrace.c -- pixman instrumentation helper.
  *
  * Compiled into an INSTRUMENTED copy of pixman (see trace-pixman.sh) so we can
  * record, rather than guess, which pixman entry points and which composite

@@ -1,6 +1,6 @@
 // norns-js: a deprecated method keeps working, as it does on a norns.
 //
-// E9-263 — WHAT BROKE. `phonotype` made no sound. Every engine command it
+// WHAT BROKE. `phonotype` made no sound. Every engine command it
 // has goes through `msg[1].asInt`, and `asInt` has been deprecated since
 // SuperCollider 3.11 (`deprecated/3.11/deprecated-3.11.sc`):
 //

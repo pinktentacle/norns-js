@@ -143,7 +143,7 @@ describe("cjson", () => {
   });
 });
 
-// E9-27 — `os.clock` and `os.tmpname`, which fengari cannot do in a browser.
+// `os.clock` and `os.tmpname`, which fengari cannot do in a browser.
 //
 // Fengari's `os.clock` is `process.uptime()` and its `os.tmpname` raises
 // "unable to generate a unique filename". In Node the first of those happens
@@ -182,7 +182,7 @@ describe("os, where fengari reaches for Node", () => {
   });
 });
 
-// E9-27 — `bit32` is a GLOBAL on hardware, not only a module.
+// `bit32` is a GLOBAL on hardware, not only a module.
 //
 // It is part of the `LUA_COMPAT_5_2` layer norns' interpreter is built
 // with, and a compat library is opened by `luaL_openlibs`: on hardware it

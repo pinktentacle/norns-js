@@ -1,4 +1,4 @@
-// E9-164 — the await that could never finish.
+// the await that could never finish.
 //
 // `startAudio()` yields for one frame before a long unbroken run of
 // synchronous work, so the menu reaches the canvas instead of the page

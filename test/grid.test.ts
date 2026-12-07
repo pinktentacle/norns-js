@@ -1,4 +1,4 @@
-// E5-02 — the grid device, where every interesting case is a detail of
+// the grid device, where every interesting case is a detail of
 // upstream that a reasonable implementation would get wrong.
 
 import { describe, expect, it } from "vitest";
@@ -216,7 +216,7 @@ describe("rotation", () => {
   });
 
   it("lights the lower half of a 16x8 turned a quarter", () => {
-    // E9-204. The bounds were the unturned 16 and 8, so on a grid that is
+    // The bounds were the unturned 16 and 8, so on a grid that is
     // 8 wide and 16 tall every `g:led(x, y)` with y past 8 was dropped,
     // and x past 8 was let through.
     const { d } = device(16, 8);

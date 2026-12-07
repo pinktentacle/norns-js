@@ -1,8 +1,8 @@
-// E1-03 / E1-04 — what a not-yet-implemented `_norns` function returns.
+// what a not-yet-implemented `_norns` function returns.
 //
 // THE DEFAULT IS NOTHING. Not `0`, not `nil`: nothing at all.
 //
-// This is the single most important rule carried out of the P0 spike. The
+// This is the single most important rule carried out of the early spike. The
 // spike's generic stub was `return 0`, which is the `platform_factory` bug
 // generalised across the whole surface: in Lua `0` is **truthy**, so norns
 // believed it was running on factory hardware. Any function whose result is
@@ -41,12 +41,12 @@ export function stubReturns(spec: StubSpec): readonly LuaValue[] {
 
 /**
  * An image object, for the only two functions in the 178 that return something
- * with behaviour (`p1-api-plan.md` §4.3).
+ * with behaviour.
  *
  * `Screen.draw_to(image, func)` calls `image:_context_focus()` and
  * `image:_context_defocus()` around the user's function, and
  * `Screen.display_image` calls `image:extents()`. Returning `nil` or a bare
- * integer handle crashes both. Until cairo lands (E2-01) this is a table whose
+ * integer handle crashes both. Until cairo lands this is a table whose
  * methods do nothing — but it is the right SHAPE, which is what keeps boot
  * alive.
  */
@@ -103,7 +103,7 @@ export const STUBS: Readonly<Record<string, StubSpec>> = {
   // ---- clock (group 3) -------------------------------------------------
   clock_get_time_beats: {
     returns: [0.0],
-    why: "number, fractional beats. Zero is the transport position before E3 starts it.",
+    why: "number, fractional beats. Zero is the transport position before the clock starts.",
   },
   clock_get_tempo: {
     returns: [120.0],
@@ -113,7 +113,7 @@ export const STUBS: Readonly<Record<string, StubSpec>> = {
   },
   clock_link_get_number_of_peers: {
     returns: [0],
-    why: "integer. Ableton Link is impossible in a browser (p1-api-plan §5.7); zero peers is true.",
+    why: "integer. Ableton Link is impossible in a browser; zero peers is true.",
   },
 
   // ---- mixer / analog (group 4) ----------------------------------------
@@ -157,11 +157,11 @@ export const STUBS: Readonly<Record<string, StubSpec>> = {
   },
   audio_get_cpu_load: {
     returns: [0.0],
-    why: "number. A real value becomes available from the worklet in E4 (cpu-metric.md).",
+    why: "number. The engine replaces it with scsynth's average load; zero without an engine.",
   },
   audio_get_xrun_count: {
     returns: [0],
-    why: "number. Zero is honest until the worklet counts currentFrame gaps (E4-09).",
+    why: "number. Nothing counts underruns here, so zero is the honest answer.",
   },
 
   // ---- time / profiling (group 11) -------------------------------------
@@ -172,7 +172,7 @@ export const STUBS: Readonly<Record<string, StubSpec>> = {
       // wrong way round relative to the code — the code is what matters.)
       // util.time() computes s + us/1e6, so a frozen clock would stop every
       // timeout in the menu system. Real time is both easier and correct; the
-      // monotonic version belongs to E3-01.
+      // monotonic version belongs to later work.
       const ms = Date.now();
       return [Math.floor(ms / 1000), (ms % 1000) * 1000];
     },
@@ -181,8 +181,8 @@ export const STUBS: Readonly<Record<string, StubSpec>> = {
   cpu_time_get_delta: {
     returns: [0.0],
     why:
-      "ONE number, in nanoseconds. boot-contract.md said (s, us) and was wrong " +
-      "(p1-api-plan §0.2, weaver.cc:2319). Harmless so far only because nothing " +
+      "ONE number, in nanoseconds, not (s, us) as was once assumed " +
+      "(weaver.cc:2319). Harmless so far only because nothing " +
       "under lua/ calls it.",
   },
   wall_time_get_delta: {
@@ -195,13 +195,13 @@ export const STUBS: Readonly<Record<string, StubSpec>> = {
     returns: [null, 3],
     why:
       "table on success, (nil, glob_status) on failure. GLOB_NOMATCH is 3 and is " +
-      "a FAILURE status, so an empty directory is (nil, 3) and not {}. Until the " +
-      "virtual FS lands (E6-03) there is nothing to match, so (nil, 3) is the " +
-      "truthful answer. core/mods.lua:24 indexes the result.",
+      "a FAILURE status, so an empty directory is (nil, 3) and not {}. Without " +
+      "registerFs there is nothing to match, so (nil, 3) is the truthful " +
+      "answer. core/mods.lua:24 indexes the result.",
   },
   sound_file_inspect: {
     returns: [0, 0, 0],
-    why: "three integers: channels, frames, samplerate. weaver.cc:3463. Implementable in E6-07 by parsing a WAV header.",
+    why: "three integers: channels, frames, samplerate. weaver.cc:3463. registerFs reads them from the file's header.",
   },
   execute: {
     returns: [""],

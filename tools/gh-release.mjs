@@ -1,10 +1,10 @@
-// E9-227 — a GitHub release file, fetched by the server the page came from.
+// a GitHub release file, fetched by the server the page came from.
 //
 // mx.samples downloads its instruments, and moonraker's README its sample
 // pack, from GitHub RELEASES. A page cannot fetch those: github.com answers
 // with a redirect and no `Access-Control-Allow-Origin`, and so does the
-// host it redirects to. E9-226 asks a person for the file instead. This
-// asks the page's OWN server, which is under no such rule: the page asks
+// host it redirects to. The hand-download path asks a person for the file
+// instead. This asks the page's OWN server, which is under no such rule: the page asks
 // its own origin for `/gh-release/<owner>/<repo>/releases/…`, and the
 // server fetches that one GitHub URL and streams the answer back.
 //

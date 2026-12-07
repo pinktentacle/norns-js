@@ -1,4 +1,4 @@
-// E9-200 — the instruments a profile carries back.
+// the instruments a profile carries back.
 //
 // What is tested here is that a number, once collected, is REPORTED AS WHAT
 // IT WAS: with its count, without a verdict, and never as a zero when the
@@ -61,7 +61,7 @@ describe("a histogram", () => {
   });
 
   it("says none when it is empty, which is not the same as zero", () => {
-    // E9-180 was a reading of nothing taken for a reading of silence.
+    // An earlier bug was a reading of nothing taken for a reading of silence.
     expect(sayHist(makeHist([1, 2]))).toBe("none");
   });
 
@@ -477,7 +477,7 @@ describe("one report", () => {
   });
 
   it("says the same of the arc, and nothing when there is none", () => {
-    // E9-207. No arc attached is the ordinary case, and a line about an
+    // No arc attached is the ordinary case, and a line about an
     // instrument that is not there would be noise in every mark.
     const none = session({});
     expect(none.probe.report().join("\n")).not.toContain("arc:");

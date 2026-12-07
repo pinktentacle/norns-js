@@ -1,7 +1,7 @@
-// E1-06 — the loud-stub registry.
+// the loud-stub registry.
 //
-// ADR-08: a function norns-js does not implement must be *visible* as such,
-// not quietly faked. The compatibility page (E7-01) is generated from what
+// The loud-stub rule: a function norns-js does not implement must be *visible* as such,
+// not quietly faked. The compatibility page is generated from what
 // this records, so the claim "these 42 things do not work" is produced by the
 // running system rather than maintained by hand and gone stale.
 //
@@ -30,7 +30,7 @@ export type Implementation = (...args: LuaValue[]) => readonly LuaValue[] | void
  *
  * Two of the 178 need this and no more. `system_cmd` and `system_action` take
  * a Lua FUNCTION as their second argument and hold it until a subprocess
- * finishes (p1-api-plan §4.4). Marshalling arguments into JS values loses a
+ * finishes. Marshalling arguments into JS values loses a
  * function, and holding one across an await needs `luaL_ref`, because Lua's
  * collector will otherwise take a closure nothing on the stack refers to.
  */
@@ -48,7 +48,7 @@ export class NornsRegistry {
   private readonly callCounts = new Map<string, number>();
 
   /**
-   * E9-200 — WHAT EACH FUNCTION COSTS ON THIS SIDE, when somebody asks.
+   * WHAT EACH FUNCTION COSTS ON THIS SIDE, when somebody asks.
    *
    * `timing` is false for the life of an ordinary page and the dispatcher
    * reads it once a call. Under `?profile` it is true, and one call in
@@ -75,8 +75,8 @@ export class NornsRegistry {
   /**
    * Provide a real implementation for one `_norns` function.
    *
-   * Subsystems call this as they come up — screen in E2, metro in E3, engines
-   * in E4 — so the set of loud stubs shrinks on its own and nothing has to be
+   * Subsystems call this as they come up — the screen, then metro, then
+   * engines — so the set of loud stubs shrinks on its own and nothing has to be
    * deleted from a list.
    */
   implement(name: string, fn: Implementation): void {

@@ -1,4 +1,4 @@
-// E9-248 — `nice` wraps a command; grains lists its samples through it.
+// `nice` wraps a command; grains lists its samples through it.
 
 import { describe, expect, it } from "vitest";
 import { runShell } from "../src/fs/shell.js";

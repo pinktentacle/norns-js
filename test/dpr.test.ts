@@ -1,4 +1,4 @@
-// E9-163 — how many pixels a playing surface is worth.
+// how many pixels a playing surface is worth.
 //
 // A canvas backing store is sized in DEVICE pixels, and the cost of
 // every fill, blit and composite is the SQUARE of the ratio: a Pixel 9

@@ -23,7 +23,7 @@
 # wholesale by vite, so this lands at `dist/_headers`. The hosts read it and
 # do not serve it.
 
-# E9-149 — AND ONE THAT ONLY PERMITS SOMETHING.
+# AND ONE THAT ONLY PERMITS SOMETHING.
 #
 # `Document-Policy: js-profiling` is what lets a page construct a
 # `Profiler` and sample its own stacks. It does not start anything, costs

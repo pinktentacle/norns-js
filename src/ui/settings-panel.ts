@@ -1,4 +1,4 @@
-// E6-10 — the gear.
+// the gear.
 //
 // Two things to set, and they are different enough to deserve different
 // shapes. Keys are a LIST: nine actions, each with however many keys the user
@@ -80,7 +80,7 @@ export interface SettingsPanelOptions {
     readonly effective: () => MachineKind;
   };
   /**
-   * Getting the dust tree out and back in (E6-08). Optional, because the
+   * Getting the dust tree out and back in. Optional, because the
    * panel is useful without it and a host that has no filesystem should not
    * have to invent one.
    */
@@ -116,7 +116,7 @@ export interface SettingsPanelOptions {
     toggle(): void;
   };
   /**
-   * Called as the panel OPENS, before it is shown (E9-93).
+   * Called as the panel OPENS, before it is shown.
    *
    * One rail panel at a time. The rail's other panels are popovers that
    * close each other through a document click listener; this one is not a
@@ -133,12 +133,12 @@ export interface SettingsPanelOptions {
     restore(bytes: Uint8Array, name: string): Promise<void>;
     /** Add ONE script: the wrapper folder stripped, rehomed under `code/`. */
     addScript(bytes: Uint8Array, name: string): Promise<void>;
-    /** E9-211 — a sample pack: the zip's own paths, under `~/dust/audio`. */
+    /** a sample pack: the zip's own paths, under `~/dust/audio`. */
     addSamples?(bytes: Uint8Array, name: string): Promise<void>;
     /** The same, from a URL. */
     addScriptFromUrl(url: string): Promise<void>;
     /**
-     * E9-142 — put `~/dust/code` back to what the build ships, and restart.
+     * put `~/dust/code` back to what the build ships, and restart.
      *
      * Optional like the rest of `files`: a host with no dust tree has
      * nothing to reset, and the section is simply not built.
@@ -147,21 +147,21 @@ export interface SettingsPanelOptions {
     /** How many are installed, for the confirm button to name. */
     installed?(): number;
     /**
-     * E9-143 — every script's presets and MIDI mappings, then a restart.
+     * every script's presets and MIDI mappings, then a restart.
      *
      * `system.state` and `system.pset` are spared: they live in the same
      * directory and they are not a script's.
      */
     resetParams?(): Promise<{ files: number }>;
     /**
-     * E9-143 — erase this origin entirely and reload.
+     * erase this origin entirely and reload.
      *
      * Answers `{ ok: false }` when the browser refuses to give up its
      * storage, so the panel can say so instead of appearing to work.
      */
     factoryReset?(): Promise<{ ok: boolean }>;
     /**
-     * E9-143 — the clock tempo, which lives at PARAMS > CLOCK > tempo.
+     * the clock tempo, which lives at PARAMS > CLOCK > tempo.
      *
      * Here as well because that path is four panels into a screen that a
      * struggling page cannot draw, and this panel is HTML.
@@ -396,7 +396,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   // the same question from different ends: what this screen is, and how
   // much of it to use.
   //
-  // E9-61 — A BAR, the same control as the one under the magnifier in the
+  // A BAR, the same control as the one under the magnifier in the
   // rail. It was − % + fit, which is four presses to cross the range and
   // no sense of where in it you are; zoom is a thing you overshoot and come
   // back from. The two are the same setting and move together, because
@@ -546,7 +546,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   });
   midiPane.append(midiSection);
 
-  // --- files (E6-08) ------------------------------------------------------
+  // --- files ------------------------------------------------------
   //
   // TWO JOBS, NOT THREE BUTTONS. This used to read `export`, `import…` and
   // `install`, which named mechanisms and hid the difference that matters:
@@ -660,7 +660,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
     );
     filesPane.append(add);
 
-    // --- add samples (E9-211)
+    // --- add samples
     if (f.addSamples !== undefined) {
       const addSamples = f.addSamples;
       const samples = el("section", "sp-section");
@@ -692,9 +692,9 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
     );
   }
 
-  // --- installing (E9-72) -------------------------------------------------
+  // --- installing -------------------------------------------------
   //
-  // A judgement rather than a fact, like the audio limit below it (E9-261);
+  // A judgement rather than a fact, like the audio limit below it;
   // the others in `install.ts` count BYTES of images and data.
   // This one counted FILES, at 400, and measuring it against the catalogue
   // showed what was inside the guess: of the 351 repositories that list,
@@ -751,7 +751,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   );
   markMax();
 
-  // E9-261 — the sound one install will take. Past it, the rest of the
+  // the sound one install will take. Past it, the rest of the
   // samples are skipped and the install says which.
   install.append(el("p", "sp-sub", "most audio an install will take"));
   const audioRow = el("div", "sp-row");
@@ -796,7 +796,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   markAudio();
   filesPane.append(install);
 
-  // --- starting again (E9-142, E9-143) ------------------------------------
+  // --- starting again ------------------------------------
   //
   // THREE BUTTONS AND THEY ARE NOT THE SAME SIZE. Asked for one at a time
   // (user, 2026-11-19) and each with its own scope, which is the point:
@@ -919,7 +919,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
     filesPane.append(reset);
   }
 
-  // --- about (E7-08) ------------------------------------------------------
+  // --- about ------------------------------------------------------
   //
   // The AGPL's §13: software interacted with over a network must OFFER its
   // source to the people using it. A licence file in a repository nobody
@@ -944,7 +944,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
     line.append(a);
   }
   about.append(line);
-  // E9-75 — the long form, linked rather than summarised.
+  // the long form, linked rather than summarised.
   //
   // `public/NOTICES.txt` is generated from what the build actually links
   // and carries every licence text in full, read out of the tree the
@@ -1126,7 +1126,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   drawRows();
   setOpen(false);
 
-  // --- audio devices (E9-15) ---------------------------------------------
+  // --- audio devices ---------------------------------------------
   //
   // Which sound card plays, and which one records.
   //
@@ -1162,7 +1162,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   audioSection.append(audioHint, outRow, inRow, inToggleRow, grantRow, audioNote);
   audioPane.append(audioSection);
 
-  // --- the clock (E9-143) -------------------------------------------------
+  // --- the clock -------------------------------------------------
   //
   // IT ALREADY HAS A HOME and this is not it: PARAMS > CLOCK > tempo,
   // confirmed in a running page with no script loaded —
@@ -1401,7 +1401,7 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
     // NOT CALLED HERE. Every one of these options reaches back into the
     // host, and the host builds this panel long before it has finished
     // declaring itself — `paintPorts` learned that the expensive way
-    // (E9-16) and this put the same bug back within the hour. They are
+    // and this put the same bug back within the hour. They are
     // called on OPEN, which is the only moment any of them matters.
     loopMark = markLoop;
   }

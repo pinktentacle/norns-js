@@ -1,4 +1,4 @@
-// E9-227 — GitHub release files, relayed by the page's own server.
+// GitHub release files, relayed by the page's own server.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

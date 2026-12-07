@@ -15,9 +15,9 @@
 // library variable and nothing else:
 //
 //   --ft2104      FreeType 2.10.4 (norns' own) instead of emscripten's 2.13.3
-//                 -- build-freetype-2104.sh, E0-17a
+//                 -- build-freetype-2104.sh
 //   --pixman0400  pixman 0.40.0 (norns' own) instead of 0.42.2, both C-only
-//                 -- build-pixman-0400.sh, E0-17c
+//                 -- build-pixman-0400.sh
 //   --pxtrace     pixman 0.42.2 instrumented to log every composite entry
 //                 point and fast-path selection to stderr -- trace-pixman.sh.
 //                 stdout must still match fp-wasm.txt exactly.

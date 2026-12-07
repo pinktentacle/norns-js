@@ -1,4 +1,4 @@
-// E5-18 — load a real community script in Node, and say honestly what happened.
+// load a real community script in Node, and say honestly what happened.
 //
 // WHAT THIS MEASURES, AND WHAT IT DOES NOT. It runs the script's Lua: the
 // chunk itself, its `require`s, and `init()`. It does NOT make a sound --
@@ -82,7 +82,7 @@ export function bootedHost(vfs: Vfs = loadDustNode()): { host: Host; vfs: Vfs } 
   // A grid, because most of these scripts are unplayable without one and
   // several index `g.cols` at init.
   manager.add({ serial: "v0001", name: "virtual grid", cols: 16, rows: 8, varibright: true });
-  // E9-74 — AND A MIDI DEVICE, for the same reason and with one script to
+  // AND A MIDI DEVICE, for the same reason and with one script to
   // show for it.
   //
   // `cheat_codes_2` has been the single red in this file for a long time,
@@ -126,7 +126,7 @@ export function runScript(host: Host, path: string): ScriptRun {
     "  print(msg)",
     "end",
     "norns.init_done = function(status) S.init = status and true or false end",
-    // E9-42 — AN ENGINE COMMAND IS NOT A LUA FAILURE, and for a long time
+    // AN ENGINE COMMAND IS NOT A LUA FAILURE, and for a long time
     // this measured it as one. `Engine.load` takes upstream's "server has
     // not reported yet, allow anything" branch here, so the script loads —
     // but `Engine.__index` resolves a command out of `Engine.commands`,

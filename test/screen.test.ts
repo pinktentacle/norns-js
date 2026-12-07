@@ -1,4 +1,4 @@
-// E2-01 / E2-02 / E2-07 — the screen, from cairo through to what the panel
+// the screen, from cairo through to what the panel
 // would receive, and then norns' own menu drawn through it.
 
 import { beforeAll, describe, expect, it } from "vitest";
@@ -55,7 +55,7 @@ describe("the wasm screen", () => {
   });
 
   it("screen_level maps 0-15 onto the panel's 0-15, exactly", () => {
-    // E0-17 measured this on the fingerprint: level z lands on nibble z.
+    // Measured on the fingerprint: level z lands on nibble z.
     for (const z of [0, 1, 7, 14, 15]) {
       host.run(`_norns.screen_clear() _norns.screen_level(${z}) _norns.screen_rect(0,0,2,2) _norns.screen_fill()`);
       expect(screen.greyscale()[0], `level ${z}`).toBe(z);
@@ -85,6 +85,17 @@ describe("the wasm screen", () => {
     expect(host.run(`assert(#_BUF == 8, 'got ' .. #_BUF)`)).toBeNull();
     host.run(`_norns.screen_clear() _norns.screen_poke(0, 0, 4, 2, _BUF)`);
     expect(screen.greyscale()[0]).toBe(11);
+  });
+
+  it("poke takes an image that starts dark, NUL bytes and all", () => {
+    // A picture made in Lua (string.char of 0-15 per pixel) nearly always
+    // starts with a black corner, byte 0, and the string used to end there:
+    // nothing was drawn at all.
+    host.run(`_norns.screen_clear()
+      _norns.screen_poke(0, 0, 4, 2, string.char(0, 15, 0, 7, 9, 0, 0, 3))`);
+    const g = screen.greyscale();
+    expect([g[0], g[1], g[2], g[3]]).toEqual([0, 15, 0, 7]);
+    expect([g[128], g[129], g[130], g[131]]).toEqual([9, 0, 0, 3]);
   });
 
   it("panel state is stored without the SSD1322's +16 offset", () => {
@@ -125,8 +136,9 @@ describe("norns' own menu, drawn", () => {
     expect(updates).toBeGreaterThan(0);
     const g = screen.greyscale();
     const lit = [...g].filter((v) => v > 0).length;
-    // A menu page with text on it. The exact count belongs to E2-09's pixel
-    // diff; here the question is only whether anything was drawn at all.
+    // A menu page with text on it. The exact count belongs to the pixel
+    // diff in `test/pixels.test.ts`; here the question is only whether
+    // anything was drawn at all.
     expect(lit).toBeGreaterThan(50);
     expect(lit).toBeLessThan(SCREEN_W * SCREEN_H); // not simply filled
   });

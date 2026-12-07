@@ -1,5 +1,5 @@
 /**
- * E9-149 — THE BROWSER'S OWN SAMPLING PROFILER, ASKED FOR BY URL.
+ * THE BROWSER'S OWN SAMPLING PROFILER, ASKED FOR BY URL.
  *
  * `call-cost.ts` names the work this project instrumented. That is not
  * everything: a Pixel log had the main thread pinned for seventeen
@@ -46,7 +46,7 @@ export interface ProfileRequest {
   /** Milliseconds between samples; the browser may give a coarser one. */
   readonly intervalMs: number;
   /**
-   * Whether Lua is sampled too, from inside the interpreter (E9-200).
+   * Whether Lua is sampled too, from inside the interpreter.
    *
    * OFF UNLESS ASKED FOR, with `&lua`. A count hook puts the VM on its
    * slow path for every instruction, so a run with it on is a run of a
@@ -70,7 +70,7 @@ export function profileRequest(search: string): ProfileRequest | null {
   const seconds = raw === "" ? 30 : Number(raw);
   if (!Number.isFinite(seconds) || seconds <= 0) return null;
   /**
-   * E9-200 — FIVE MILLISECONDS, AND SAYABLE. It was ten, which gives a
+   * FIVE MILLISECONDS, AND SAYABLE. It was ten, which gives a
    * five-second phase five hundred samples and a phase that is two per
    * cent busy ten of them. `&interval=2` asks for finer; the browser
    * answers with what it can do — sixteen on Windows, whatever is asked
@@ -90,7 +90,7 @@ export interface Summary {
   /** Every sample the profiler took, idle included. */
   readonly total: number;
   readonly frames: HotFrame[];
-  /** The commonest whole stacks, leaf first. E9-200. */
+  /** The commonest whole stacks, leaf first. */
   readonly stacks: HotStack[];
 }
 
@@ -138,7 +138,7 @@ export function hotFrames(trace: ProfilerTrace, top = 12): HotFrame[] {
 /**
  * The same, with the denominator attached.
  *
- * E9-159 — AND THE DENOMINATOR IS THE POINT. Percentages here are of the
+ * AND THE DENOMINATOR IS THE POINT. Percentages here are of the
  * samples where something was RUNNING, which is the only honest way to
  * rank functions: a page that is idle 96% of the time would otherwise
  * report every number as tiny and hide what it does when it works.
@@ -175,7 +175,7 @@ export function summarise(
 
   let window = 0;
   for (const s of trace.samples) {
-    // E9-162 — AND THE BOOT IS NOT THE SCRIPT. See `startProfile`.
+    // AND THE BOOT IS NOT THE SCRIPT. See `startProfile`.
     if (s.timestamp < since || s.timestamp >= until) continue;
     window++;
     if (s.stackId === undefined) continue; // idle: nothing was running
@@ -229,7 +229,7 @@ export interface ProfileRun {
   /**
    * Say that the boot is over and the rest is somebody using the thing.
    *
-   * E9-162 — BECAUSE THE BOOT OUTWEIGHS THE SCRIPT. A `?profile=90` from
+   * BECAUSE THE BOOT OUTWEIGHS THE SCRIPT. A `?profile=90` from
    * a Pixel spent its first twenty-four seconds booting — restoring 1146
    * files from OPFS, compiling the SuperCollider class library, starting
    * the server — and three of the twelve lines it ranked were that
@@ -241,9 +241,9 @@ export interface ProfileRun {
   /**
    * Name a span, so the samples inside it are ranked on their own.
    *
-   * E9-200 — `_bench` and `_cpu` run one thing at a time precisely so
-   * that each can be read apart, and the instrumented account has been
-   * reported per phase since E9-176. The sampled profile was still one
+   * `_bench` and `_cpu` run one thing at a time precisely so
+   * that each can be read apart, and the instrumented account was already
+   * reported per phase. The sampled profile was still one
    * table for the whole run: seven phases of a bench in a single
    * ranking, which says what the average of seven different programs
    * spent its time on.
@@ -263,7 +263,7 @@ export function startProfile(
   req: ProfileRequest,
   log: (line: string) => void,
   offer?: (bytes: Uint8Array, name: string) => void,
-  /** What else is worth printing beside the sampled frames. E9-162. */
+  /** What else is worth printing beside the sampled frames. */
   account?: () => readonly string[],
 ): ProfileRun {
   let bootEnded: number | null = null;
@@ -331,7 +331,7 @@ export function startProfile(
                   .padStart(5)}% total   ${f.name}`,
               );
             }
-            // E9-200 — and who was calling, for the stacks that recur.
+            // and who was calling, for the stacks that recur.
             for (const k of s.stacks) {
               if (k.pct < 1) break;
               log(`  ${k.pct.toFixed(1).padStart(5)}% stack  ${k.path}`);
@@ -345,7 +345,7 @@ export function startProfile(
           }
           report(whole, "the whole run, boot included", (whole.total * every) / 1000);
           /**
-           * E9-162 — AND AGAIN WITHOUT THE BOOT, when there was one.
+           * AND AGAIN WITHOUT THE BOOT, when there was one.
            *
            * Only when the split leaves enough on the other side to rank:
            * a profile that ended while the page was still booting would
@@ -359,7 +359,7 @@ export function startProfile(
             }
           }
           /**
-           * E9-200 — AND EACH NAMED SPAN ON ITS OWN.
+           * AND EACH NAMED SPAN ON ITS OWN.
            *
            * Eight frames and three stacks apiece, and only for a span
            * with enough busy samples to rank: under a dozen, the order

@@ -1,5 +1,5 @@
 /**
- * E9-138 — WHICH CALLBACK HELD THE THREAD.
+ * WHICH CALLBACK HELD THE THREAD.
  *
  * `src/ui/cpu-meter.ts` answers "is this page busy" and says so in its own
  * comment: *for "which of our functions is slow", it is the wrong
@@ -84,7 +84,7 @@ export function watchCallCost(opts: {
  * on an early return.
  */
 /**
- * E9-160 — SELF TIME, because these nest now.
+ * SELF TIME, because these nest now.
  *
  * `osc:to-server` is called from inside a `metro` callback, and
  * `draw:grid` from inside a refresh that a callback asked for. Counting

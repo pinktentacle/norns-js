@@ -1,4 +1,4 @@
-// E9-240 — jack_connect / jack_disconnect move the cables into SuperCollider.
+// jack_connect / jack_disconnect move the cables into SuperCollider.
 
 import { afterEach, describe, expect, it } from "vitest";
 import { jackRoute } from "../src/crone/jack.js";

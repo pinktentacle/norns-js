@@ -1,4 +1,4 @@
-// E9-267 — sendosc, oscnotify, audiowaveform and the pkill / ps | kill that
+// sendosc, oscnotify, audiowaveform and the pkill / ps | kill that
 // manage them, through the shell the way scripts call them. Every command
 // line here is a real call site:
 //

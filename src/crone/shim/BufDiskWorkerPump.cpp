@@ -28,7 +28,7 @@
 // ramps through the middle of the buffer. `Read`, `Write` and `Render` are
 // bounded by what the script asked for, which is seconds, not minutes. Those
 // run whole, and a long one costs a dropout. That is a real divergence from
-// hardware and it is in research/crone-port.md.
+// hardware.
 
 #include "BufDiskWorker.h"
 

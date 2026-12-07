@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { controlBusView } from "../src/engine/control-buses.js";
 
-// E9-271 — the view sclang's _NornsJsControlBusGet reads through.
+// the view sclang's _NornsJsControlBusGet reads through.
 
 describe("controlBusView", () => {
   const makeModule = (offset: number, count: number) => {

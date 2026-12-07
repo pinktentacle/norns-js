@@ -1,10 +1,10 @@
-// E9-207 — the on-screen arc paints once a frame, and not at all for nothing.
+// the on-screen arc paints once a frame, and not at all for nothing.
 //
 // It used to paint from inside `ledRingMap` — every ring, whole — and
 // `ArcDevice.refresh()` calls `ledRingMap` once per ring, so a script lighting
 // all four rings painted the instrument four times for one picture, and
-// painted it again for a frame identical to the last. The grid's view has
-// done neither since E9-199; this is the same rule for the arc.
+// painted it again for a frame identical to the last. The grid's view
+// already does neither; this is the same rule for the arc.
 //
 // What is counted here is PAINTS, on a canvas that renders nothing: the
 // picture itself is checked in the page, where there is one.

@@ -1,4 +1,4 @@
-// E9-228 — zip, tar and tar.gz, told apart by their bytes.
+// zip, tar and tar.gz, told apart by their bytes.
 
 import { describe, expect, it } from "vitest";
 import { unpack, untar } from "../src/fs/unpack.js";

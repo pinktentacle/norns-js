@@ -1,4 +1,4 @@
-// Everything the D-01 spike asks the running page, in one evaluation.
+// Everything the desktop spike asks the running page, in one evaluation.
 //
 // A FILE OF ITS OWN, not a template literal in `spike.mjs`, and that is not
 // tidiness. It was a template literal first, and the two backticks in a
@@ -23,7 +23,7 @@
     load: null,
   };
 
-  // `--relay` (E9-227): ask the shell's GitHub release relay for a file,
+  // `--relay`: ask the shell's GitHub release relay for a file,
   // and nothing else. The master is held at zero from the moment it exists,
   // because a resumed script would otherwise play while this looks; no
   // script is loaded, and the report is this alone.
@@ -395,7 +395,7 @@
       out.listen = { ok: false, why: `${wanted} is not in the tree` };
     } else {
       // Through the menu, which is how a person loads a script and which is
-      // what keeps cairo's gstate stack balanced (E5-27).
+      // what keeps cairo's gstate stack balanced.
       const h = n.host;
       h.run("if _menu and _menu.set_mode then pcall(_menu.set_mode, true) end");
       h.run(`norns.script.load(${JSON.stringify(path)})`);
@@ -489,6 +489,12 @@
     "https://raw.githubusercontent.com/monome/norns-community/main/community.json",
   ).then(
     async (r) => ({ ok: r.ok, status: r.status, entries: Object.keys(await r.json()).length }),
+    (e) => ({ ok: false, why: String(e && e.message) }),
+  );
+  // and splines.cc, the third catalogue, which is not on GitHub: a host the
+  // policy has to name, so the one it could forget.
+  out.splines = await fetch("https://splines.cc/catalog.json").then(
+    async (r) => ({ ok: r.ok, status: r.status, entries: ((await r.json()).entries || []).length }),
     (e) => ({ ok: false, why: String(e && e.message) }),
   );
 

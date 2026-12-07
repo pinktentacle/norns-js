@@ -1,4 +1,4 @@
-/* E0-17c instrumentation prototypes.
+/* pixman instrumentation prototypes.
  *
  * Deliberately uses only const void pointers and ints, so this header needs
  * nothing from pixman

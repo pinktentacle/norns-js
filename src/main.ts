@@ -1,10 +1,10 @@
-// E2-03 + E2-05 — norns on a page you can look at and press.
+// norns on a page you can look at and press.
 //
 // Boots the Lua host with the real `lua/core`, binds the wasm screen to it,
 // and wires a keyboard, a mouse and a touch screen to the three keys and three
-// encoders. No audio: that is E4.
+// encoders. No audio: that comes later.
 
-// E9-118 — the `process` and `Buffer` globals that were installed here
+// the `process` and `Buffer` globals that were installed here
 // first, before any other import, are gone. fengari read them while it
 // initialised, being a Node-shaped CommonJS package; a wasm module reads
 // nothing of the sort, and the page was BUILT AND BOOTED without them
@@ -61,9 +61,9 @@ import { createSettingsPanel } from "./ui/settings-panel.js";
 import { createMaidenPanel } from "./ui/maiden-panel.js";
 import { createVfsStore } from "./editor/store.js";
 import { createRunner } from "./editor/runner.js";
-import { installFromRepo, ownRepo, parseRepoUrl } from "./community/install.js";
-import { createOwnScripts, isOwnUrl, OWN_LIST, ownBase, ownCover, ownName, withOwn } from "./community/own-scripts.js";
-import { CATALOGS_DIR, fetchAndStoreCatalogs } from "./community/maiden-catalogs.js";
+import { installFromRepo, parseRepoUrl } from "./community/install.js";
+import { createOwnScripts, OWN_LIST, withOwn } from "./community/own-scripts.js";
+import { fetchAndStoreCatalogs, keptCatalogs } from "./community/maiden-catalogs.js";
 import { needsOf } from "./community/needs.js";
 import { installStudyEngine, studyEngineOf } from "./community/study-engines.js";
 import { initLua, lua, luaVersion, to_luastring } from "./lua/lua.js";
@@ -108,7 +108,7 @@ import { RemoteGridTransport } from "./grid/remote.js";
 import { createScriptsStore } from "./ui/scripts-store.js";
 import { createCoverStore } from "./community/covers.js";
 import { createMetaStore } from "./community/meta.js";
-import { parseCatalog, type Catalog, type CatalogEntry } from "./community/catalog.js";
+import type { Catalog, CatalogEntry } from "./community/catalog.js";
 import { createInfoPanel } from "./ui/info-panel.js";
 import { mainScript } from "./ui/scripts-model.js";
 import { restartInto } from "./ui/restart-into.js";
@@ -138,7 +138,7 @@ import { createBufferLoader } from "./engine/buffers.js";
 import type { RawBufferRead } from "./engine/raw-buffer-read.js";
 import { createSoundData } from "./engine/sound-data.js";
 import { parseSoundHeader } from "./fs/wav-header.js";
-/** E9-235 — the formats whose header `parseSoundHeader` reads: WAV, FLAC, AIFF. */
+/** the formats whose header `parseSoundHeader` reads: WAV, FLAC, AIFF. */
 const SOUND_FILE = /\.(wav|flac|aiff?)$/i;
 import { registerClock } from "./clock/register.js";
 import { startCrone } from "./crone/crone.js";
@@ -178,11 +178,11 @@ function peakOf(analyser: AnalyserNode): number {
   return peak;
 }
 
-/** E9-130 — stamped and appended; see `src/ui/log.ts` for both reasons. */
+/** stamped and appended; see `src/ui/log.ts` for both reasons. */
 const rawLog = createLog(logEl);
 
 /**
- * E9-166 — THE ONE PLACE EVERY LINE GOES PAST, so it can also be read.
+ * THE ONE PLACE EVERY LINE GOES PAST, so it can also be read.
  *
  * `output-watch.ts` needs to know whether a script is running before it
  * will say that nothing reaching the mixer is worth mentioning — a quiet
@@ -200,13 +200,13 @@ const rawLog = createLog(logEl);
  * appearing rather than a wrong one.
  */
 let scriptIsLoaded = false;
-/** Whether this script has already been told its input is off. E9-173. */
+/** Whether this script has already been told its input is off. */
 let saidInputIsOff = false;
-/** The loaded engine reads the audio input somewhere in its classes. E9-222. */
+/** The loaded engine reads the audio input somewhere in its classes. */
 let engineHearsInput = false;
-/** How many `# script clear` have gone by, and who wants to hear the next. E9-202. */
+/** How many `# script clear` have gone by, and who wants to hear the next. */
 let scriptClears = 0;
-/** E9-262 — more than one now: the latency reclaim and the download queue. */
+/** more than one now: the latency reclaim and the download queue. */
 const onScriptClear: Array<() => void> = [];
 const log = (line: string): void => {
   if (line.startsWith("# script run")) scriptIsLoaded = true;
@@ -231,7 +231,7 @@ const log = (line: string): void => {
 declare const __BUILD_ID__: string;
 
 /**
- * E9-60 — an install gives up rather than hanging for ever.
+ * an install gives up rather than hanging for ever.
  *
  * `fetch` has no timeout of its own, and a connection the CDN accepts and
  * then stalls never settles: measured on `graintopia`, which sat at 20 of
@@ -257,12 +257,12 @@ function withStallTimeout(signal?: AbortSignal): AbortSignal {
 }
 
 /**
- * E9-216 — which load of the page this is: when it started, and which
+ * which load of the page this is: when it started, and which
  * build. Written beside every removal in the storage journal, so a file
  * that went missing can be traced to the page that deleted it.
  */
 /**
- * E9-216 — said on the screen of a tab that has handed the store to
+ * said on the screen of a tab that has handed the store to
  * another: it still plays, and nothing it does is kept.
  */
 function showStorageNotice(): void {
@@ -279,17 +279,17 @@ function showStorageNotice(): void {
 }
 
 /**
- * E9-219 — said on the page when the audio server has died, with the one
+ * said on the page when the audio server has died, with the one
  * thing that brings it back. Above everything, and not dismissable: the
  * page makes no sound until it is pressed, and that must not be missed.
  */
 /**
- * E9-222 — said on the page when a script listens to an input that is off,
+ * said on the page when a script listens to an input that is off,
  * with the switch beside it. Dismissable, and gone with the script: it is
  * advice about this instrument, not an alarm.
  */
 /**
- * E9-255 — the advice at the top of the page shares one column, so the
+ * the advice at the top of the page shares one column, so the
  * input notice and the download notice stack instead of covering each other.
  */
 function topNotices(): HTMLElement {
@@ -311,7 +311,7 @@ const NOTICE_BUTTON =
   "background:transparent;color:#ffd27a;cursor:pointer";
 
 /**
- * E9-255 — what a script is downloading, at the top while it runs. `null`
+ * what a script is downloading, at the top while it runs. `null`
  * takes it away; `action` adds a button (the "load it again" at the end).
  */
 function showDownloadNotice(text: string | null, end?: { action?: { label: string; run: () => void } }): void {
@@ -360,7 +360,7 @@ function showDownloadNotice(text: string | null, end?: { action?: { label: strin
 }
 
 /**
- * E9-262 — while downloads run: one line that never wraps, a bar, and
+ * while downloads run: one line that never wraps, a bar, and
  * `stop`. Built once and updated in place, so a progress event every chunk
  * changes two properties instead of rebuilding the row.
  */
@@ -443,7 +443,7 @@ function showInputNotice(text: string, turnOn: () => Promise<boolean>): void {
 }
 
 /**
- * E9-226 — a file a script downloads that the page cannot fetch: the link
+ * a file a script downloads that the page cannot fetch: the link
  * to get it by hand, and a button that takes it and puts it (or its
  * unzipped contents) where the script asked. One notice per download.
  */
@@ -551,7 +551,7 @@ async function main(): Promise<void> {
     // norns calls screen.update() once per page and the menu redraws pages in
     // sequence.
     onUpdate: () => void (dirty = true),
-    // cairo trapped and the context was rebuilt (E5-27). Said out loud,
+    // cairo trapped and the context was rebuilt. Said out loud,
     // because a lost frame with no explanation is how this went unnoticed
     // for a whole epic: the screen simply stayed black.
     onTrap: (name, count) => {
@@ -579,7 +579,7 @@ async function main(): Promise<void> {
   // reads `system.state` during `_startup`, so a file that arrives later
   // arrives after the only moment anything reads it. See src/fs/opfs.ts.
   /**
-   * E9-138 — name the callback that held the thread.
+   * name the callback that held the thread.
    *
    * Started before anything can call into Lua, because the costly
    * callback is as likely to be `init` as anything a script does later.
@@ -594,7 +594,7 @@ async function main(): Promise<void> {
   });
 
   /**
-   * E9-149 — `?profile` samples the real stack, from here.
+   * `?profile` samples the real stack, from here.
    *
    * Started BEFORE the tree is restored, because the boot is part of what
    * a phone is waiting through: there are eight seconds between the
@@ -608,7 +608,7 @@ async function main(): Promise<void> {
    */
   let offerFile: ((bytes: Uint8Array, name: string) => void) | null = null;
   /**
-   * E9-162 — the other half of "busy": what the main thread did that no
+   * the other half of "busy": what the main thread did that no
    * script asked for. See `ui/frames.ts`.
    *
    * DECLARED HERE, above the profile that reads it, and not beside the
@@ -619,7 +619,7 @@ async function main(): Promise<void> {
   const frameLoad = watchLongFrames();
   const profile = profileRequest(globalThis.location?.search ?? "");
   /**
-   * E9-162 — THE SAMPLER AND THE INSTRUMENT, SIDE BY SIDE.
+   * THE SAMPLER AND THE INSTRUMENT, SIDE BY SIDE.
    *
    * The sampled table ranks by share of the busy samples; the account in
    * `call-cost.ts` has been counting the same work in milliseconds the
@@ -630,7 +630,7 @@ async function main(): Promise<void> {
    */
   let profileRun: { mark(): void; phase(label: string, fromMs: number, toMs: number): void } | null = null;
   /**
-   * E9-200 — EVERY INSTRUMENT A PROFILE CARRIES BACK. See `ui/probe.ts`.
+   * EVERY INSTRUMENT A PROFILE CARRIES BACK. See `ui/probe.ts`.
    *
    * Built here, a few lines after the URL is read, because the frame loop
    * and the timer that feed it are set up long before the things it
@@ -677,7 +677,7 @@ async function main(): Promise<void> {
       (l) => log(l),
       (b, n) => offerFile?.(b, n),
       () => {
-        // E9-200 — the span since the last mark is a span like any other.
+        // the span since the last mark is a span like any other.
         // Reported as one, so the end of a hand-driven session carries
         // the same lines as a phase of the bench.
         if (reportPhase !== null) {
@@ -719,7 +719,7 @@ async function main(): Promise<void> {
   }
 
   /**
-   * E9-216 — ONE TAB SAVES AT A TIME, and the store is read only once this
+   * ONE TAB SAVES AT A TIME, and the store is read only once this
    * one is it. A tab already open is asked to save what it has and stop
    * first, so the restore below reads everything that tab wrote. See
    * `fs/storage-lock.ts` for why two tabs saving at once loses files.
@@ -747,7 +747,7 @@ async function main(): Promise<void> {
   log("restoring saved files…");
   const restored = await restoreFromOpfs(vfs, { log: (l) => log(l) });
   /**
-   * E9-216 — WHAT THE BOOT TIDIES BEFORE THE MIRROR EXISTS, for the mirror.
+   * WHAT THE BOOT TIDIES BEFORE THE MIRROR EXISTS, for the mirror.
    *
    * The empty folders the restore drops, the interrupted downloads swept
    * below, the bench scripts taken away: all of them changed the Vfs while
@@ -758,7 +758,7 @@ async function main(): Promise<void> {
   const tidiedAtBoot: string[] = [...restored.dropped];
 
   /**
-   * E9-137 — SAY HOW MUCH ROOM THERE IS, AND WHETHER IT IS KEPT.
+   * SAY HOW MUCH ROOM THERE IS, AND WHETHER IT IS KEPT.
    *
    * Two numbers that decide whether an install survives, and neither was
    * ever written down. A phone is where they bite: the quota is a share of
@@ -792,10 +792,10 @@ async function main(): Promise<void> {
   } catch {
     // See above: no line rather than no boot.
   }
-  // E9-217 — and asked for, once, by the first install: see keep-storage.ts.
+  // and asked for, once, by the first install: see keep-storage.ts.
   const keepStorage = createKeepStorage({ log: (l) => log(l) });
 
-  // E9-33 — what the server has, said where thirteen scripts look for it.
+  // what the server has, said where thirteen scripts look for it.
   //
   // BEFORE LUA, because `engine.name` is often decided in a script's main
   // chunk — `bitters` writes
@@ -813,7 +813,7 @@ async function main(): Promise<void> {
   //
   // `installFromRepo` stages into `~/dust/.installing/<name>` and only moves
   // the files into `code/` when they are all there, so a cancel or a failure
-  // cleans up after itself (E9-19). A CLOSED TAB DOES NOT: the page goes
+  // cleans up after itself. A CLOSED TAB DOES NOT: the page goes
   // away mid-download and the sweep never runs, leaving a part of a script
   // in OPFS — outside `code/`, so nothing lists it, nothing loads it, and
   // nobody ever finds it. Three were sitting here when this was written,
@@ -836,7 +836,7 @@ async function main(): Promise<void> {
     log(`swept ${stale.length} interrupted download${stale.length === 1 ? "" : "s"}: ${stale.join(", ")}`);
   }
   /**
-   * E9-176 — THE BENCH IS THERE WHEN YOU ARE PROFILING, AND NOT OTHERWISE.
+   * THE BENCH IS THERE WHEN YOU ARE PROFILING, AND NOT OTHERWISE.
    *
    * `src/lua/norns-js/bench.lua` is a script with no musical value whose
    * only job is to do the same work every time, so that two profiles can
@@ -853,7 +853,7 @@ async function main(): Promise<void> {
   const BENCH_DIR = "/home/we/dust/code/_bench";
   const BENCH_LUA = `${BENCH_DIR}/_bench.lua`;
   /**
-   * E9-191 — AND THE ONE THAT ASKS WHY THE PHONE IS SLOW.
+   * AND THE ONE THAT ASKS WHY THE PHONE IS SLOW.
    *
    * `_bench` reported a Lua callback at 18.8 us on this desktop and 462 us
    * on a Pixel 9 Pro — twenty-four times, for arithmetic on a handful of
@@ -914,7 +914,7 @@ async function main(): Promise<void> {
    * Trimmed to one line and 160 characters: `install.sh` scripts run to
    * hundreds of characters and the console is not a terminal.
    *
-   * E9-69 — AND A BURST OF THE SAME REFUSAL IS ONE REFUSAL.
+   * AND A BURST OF THE SAME REFUSAL IS ONE REFUSAL.
    *
    * `folio` lists the whole library and asks git for a version of every
    * entry it lists:
@@ -951,7 +951,7 @@ async function main(): Promise<void> {
     }, 1000);
   };
 
-  // E9-59 — norns' OWN Lua is on the filesystem too, as it is on hardware.
+  // norns' OWN Lua is on the filesystem too, as it is on hardware.
   //
   // The sources are bundled for `require`, which reads them from a map. But
   // `include` does not use that map: `startup.lua:52` resolves a name with
@@ -971,7 +971,7 @@ async function main(): Promise<void> {
     vfs.mount(`/home/we/norns/lua/${name}.lua`, () => src);
   }
 
-  // E9-37 — the dependency a script downloads for itself.
+  // the dependency a script downloads for itself.
   //
   // Fourteen scripts do this, and most want a GitHub repository or a
   // release file. The shell recognised the shape and said no for THIS
@@ -983,12 +983,12 @@ async function main(): Promise<void> {
   // leaving a half tree behind — `installFromRepo` stages outside
   // `code/` and sweeps after itself.
   //
-  // E9-69 — AND IT IS WIRED TO BOTH DOORS NOW. `registerFs` below takes
+  // AND IT IS WIRED TO BOTH DOORS NOW. `registerFs` below takes
   // the same function: `util.os_capture` is `_norns.execute`, which is
   // what norns' own Lua gives a script to shell out with, and that door
   // reported the download and never started it.
   /**
-   * E9-203 — a `curl` whose OUTPUT a script reads: the weather, the CO2
+   * a `curl` whose OUTPUT a script reads: the weather, the CO2
    * reading, where the space station is. Fetched like any page would, with
    * no cookies; a service that does not welcome a browser is not relayed.
    */
@@ -1008,24 +1008,24 @@ async function main(): Promise<void> {
     refusedByPolicy: (host) => refusedHosts.has(host),
   });
   /**
-   * E9-226 — what a page cannot download, the person can: see
+   * what a page cannot download, the person can: see
    * fs/hand-downloads.ts. Asked for on the page, with the link and a
    * button that takes the file.
    */
   const handDownloads = createHandDownloads({
     vfs,
-    // E9-228 — zip, tar or tar.gz, told apart by their bytes.
+    // zip, tar or tar.gz, told apart by their bytes.
     unzip: (bytes) => unpackArchive(bytes),
     log: (l) => log(l),
     onAsk: (d) => showHandDownloadNotice(d, (bytes) => handDownloads.provide(d.dest, bytes)),
   });
   /**
-   * E9-255 — THE DOWNLOADS A SCRIPT STARTS, at the top of the page while
+   * THE DOWNLOADS A SCRIPT STARTS, at the top of the page while
    * they run (see ui/script-downloads.ts). When the last one ends the line
    * goes; the script that was starting when they began is offered a reload
    * for ten seconds, because a script that asked for its files at launch was
-   * told they were not there yet (E9-37), and one that stopped on a missing
-   * library (E9-109) never got going: both only see them the next time.
+   * told they were not there yet, and one that stopped on a missing
+   * library never got going: both only see them the next time.
    */
   let downloadsSettle: ReturnType<typeof setTimeout> | null = null;
   /** The last `# script load`, and the one the running downloads are for. */
@@ -1044,7 +1044,7 @@ async function main(): Promise<void> {
     const again = downloadsFor;
     downloadsFor = null;
     if (failed.length > 0) {
-      // E9-262 — counted past three: a list of 278 names is not a sentence.
+      // counted past three: a list of 278 names is not a sentence.
       const names = failed.length <= 3 ? failed.join(", ") : `${failed.length} files (${failed[0]}, …)`;
       showDownloadNotice(`Could not download ${names}.`, {});
     } else if (stopped > 0) {
@@ -1061,7 +1061,7 @@ async function main(): Promise<void> {
   });
 
   /**
-   * E9-262 — A SCRIPT'S FILES, A FEW AT A TIME, AND ONLY WHILE IT RUNS.
+   * A SCRIPT'S FILES, A FEW AT A TIME, AND ONLY WHILE IT RUNS.
    *
    * `pirate-radio` asks its server for every file the community has ever
    * uploaded, one `curl` after another in a clock — 278 of them, 140 MB,
@@ -1120,7 +1120,7 @@ async function main(): Promise<void> {
         return;
       }
       if (f.kind === "file") handDownloads.started(f.url, f.dest, f.unzipTo);
-      // E9-262 — `stop` on the bar gives up on this one, wherever it is.
+      // `stop` on the bar gives up on this one, wherever it is.
       const ac = new AbortController();
       const shown = downloads.start(
         f.kind === "repo" ? (f.dest.split("/").filter(Boolean).pop() ?? f.url) : (f.dest.split("/").pop() ?? f.url),
@@ -1146,7 +1146,7 @@ async function main(): Promise<void> {
           log(`fetch: ${repo.owner}/${repo.repo} → ${f.dest} (${r.files} files)`);
           shown.end(true);
         } else {
-          // E9-227 — a GitHub release file goes through this page's own
+          // a GitHub release file goes through this page's own
           // server, which can fetch what the page may not (fs/release-relay.ts).
           fetchQueued.add(ac);
           slot = await takeSlot(ac.signal);
@@ -1197,15 +1197,15 @@ async function main(): Promise<void> {
   };
 
   /**
-   * E9-109 — A SCRIPT THAT CANNOT LOAD BECAUSE ANOTHER ONE IS NOT HERE.
+   * A SCRIPT THAT CANNOT LOAD BECAUSE ANOTHER ONE IS NOT HERE.
    *
    * `tmi` ends at `### MISSING INCLUDE: kolor/lib/lattice` and a traceback,
    * and nothing anywhere says that `kolor` is a catalogue script, that it
    * is not installed, or that installing it is the cure. Reported from a
    * phone (user, 2026-11-18).
    *
-   * It is supposed to be installed for you and usually is — E9-32 reads a
-   * freshly installed script's includes and E9-34 fetches what they name.
+   * It is supposed to be installed for you and usually is — the installer
+   * reads a freshly installed script's includes and fetches what they name.
    * But that is asked ONCE, in the minute after the install, and `kolor` is
    * 446 files: a backgrounded tab, a reload or a cancel leaves `tmi` here
    * and `kolor` not, and nobody asks again. So it is asked again here,
@@ -1262,7 +1262,7 @@ async function main(): Promise<void> {
           return;
         }
         log(`fetching \`${want}\` — maiden has it; load the script again when it is done.`);
-        // E9-255 — and said at the top while maiden's queue fetches it.
+        // and said at the top while maiden's queue fetches it.
         const lib = maiden.library;
         if (lib !== null) {
           const shown = downloads.start(want, "files", () => lib.cancel(want));
@@ -1281,7 +1281,7 @@ async function main(): Promise<void> {
     })();
   };
 
-  // E9-117 — THE INTERPRETER IS WASM NOW, SO IT HAS TO BE INSTANTIATED.
+  // THE INTERPRETER IS WASM NOW, SO IT HAS TO BE INSTANTIATED.
   //
   // fengari was a JavaScript module: importing it was having it. PUC Lua
   // 5.3 is 232 KB of wasm (`tools/lua53/build.sh`) and comes up
@@ -1301,7 +1301,7 @@ async function main(): Promise<void> {
     vfs,
     // The OTHER door. `registerFs` below covers what norns core asks for
     // through `_norns.execute`; this one covers a script's own `os.execute`
-    // and `io.popen`, which reported nothing at all until E9-12.
+    // and `io.popen`, which at first reported nothing at all.
     onShellRefused: refused,
     onShellFetch: startFetch,
     net: netReplies,
@@ -1313,10 +1313,11 @@ async function main(): Promise<void> {
     net: netReplies,
     onSystemAction: (action, outcome) => log(`${action}: ${outcome}`),
     // SELECT answers asynchronously and norns redraws when it does, but the
-    // redraw metro is E3, so the page asks for one itself.
+    // redraw metro was not there when this was written, so the page asks
+    // for one itself.
     onChanged: () => void (dirty = true),
     /**
-     * E9-135 — FLUSH, THEN GO.
+     * FLUSH, THEN GO.
      *
      * `_norns.restart` clears the script and saves `system.state` in the
      * instant before this runs, and that save only reaches the overlay.
@@ -1336,7 +1337,7 @@ async function main(): Promise<void> {
     },
   });
 
-  // E5-24 — the last fifteen of the 178.
+  // the last fifteen of the 178.
   //
   // The screen's image and PNG family, built on peek and poke because there
   // is no emscripten here to add exports to the screen module.
@@ -1364,9 +1365,9 @@ async function main(): Promise<void> {
   // arithmetic on. `croneLoad` is read through a closure because the audio
   // thread comes up long after this.
   let audioLoad: { meanMs: number; budgetMs: number } | null = null;
-  /** When `profile_mark` last reported, so a phase knows its own length. E9-176. */
+  /** When `profile_mark` last reported, so a phase knows its own length. */
   let markAt = performance.now();
-  /** The battery as last heard, for a profile to print beside its speed. E9-200. */
+  /** The battery as last heard, for a profile to print beside its speed. */
   let batteryNote = "battery: no reading";
   const hardware: Hardware = registerHardware(host.registry, {
     load: () => audioLoad,
@@ -1386,7 +1387,7 @@ async function main(): Promise<void> {
           log: (l) => log(l),
         })
       : null;
-  // E9-239 — the programs on this norns are in this page: sclang and
+  // the programs on this norns are in this page: sclang and
   // scsynth through the engine host, matron by its own osc.event (later,
   // not inside the send — a script sending to itself on hardware hears
   // it on the next pass of the event loop too).
@@ -1415,12 +1416,12 @@ async function main(): Promise<void> {
     local: oscLocal,
     log: (l) => log(l),
   });
-  // E9-275 — sox runs synchronously from os.execute, so it is compiled now,
+  // sox runs synchronously from os.execute, so it is compiled now,
   // in the background, and is there by the time a script asks for it.
   void prepareSox().then((ok) => {
     if (!ok) log(`sox: ${soxUnavailable()}`);
   });
-  // E9-267 — what sendosc, oscnotify and audiowaveform need from the page
+  // what sendosc, oscnotify and audiowaveform need from the page
   // (src/fs/programs.ts): the same OSC routes as `osc.send`, and the
   // browser's decoder for the sound files the shell cannot read itself,
   // at the file's own rate so the peaks keep its sample positions.
@@ -1459,7 +1460,7 @@ async function main(): Promise<void> {
   const menuErr = host.run(menuHereLua, "=(norns-js menu)");
   if (menuErr) log(`menu notes: ${menuErr}`);
 
-  // E9-112 — AFTER `core/screen` EXISTS AND BEFORE ANY SCRIPT RUNS.
+  // AFTER `core/screen` EXISTS AND BEFORE ANY SCRIPT RUNS.
   //
   // 31 of norns' 49 `Screen.*` functions are one-line pass-throughs to
   // `_norns`, which on hardware costs fifty nanoseconds and here costs
@@ -1474,7 +1475,7 @@ async function main(): Promise<void> {
   const directErr = host.run(screenDirectLua, "=(norns-js screen)");
   if (directErr) log(`screen: ${directErr}`);
 
-  // E9-200 — the two instruments that live on the Lua side of the bridge.
+  // the two instruments that live on the Lua side of the bridge.
   // Both are `?profile` only: the dispatcher times one call in eight, and
   // `luaprof.lua` wraps `coroutine.create` so a hook can follow a script
   // into its clocks. The hook itself stays off without `&lua`.
@@ -1538,7 +1539,7 @@ async function main(): Promise<void> {
     if (!(gate instanceof HTMLElement)) return;
     gate.dataset["state"] = needsGesture ? "gesture" : painted ? "off" : "loading";
   };
-  /** The page stopped its own output and it did not restart: the boot's gate again. E9-202. */
+  /** The page stopped its own output and it did not restart: the boot's gate again. */
   const onOutputStuck = (waiting: boolean): void => {
     needsGesture = waiting;
     showGate();
@@ -1584,7 +1585,7 @@ async function main(): Promise<void> {
    * while the engine played: measured 0 lit pixels, and 489 the instant
    * `redraw()` was called by hand.
    *
-   * The callback has existed in `src/norns/callbacks.ts` since E2-04 and
+   * The callback has existed in `src/norns/callbacks.ts` from early on and
    * nothing drove it. A defined callback nobody calls is the quietest kind
    * of missing feature: every test of it passes.
    *
@@ -1599,8 +1600,8 @@ async function main(): Promise<void> {
    * `refresh` is `norns.none` outside play mode, so this costs one Lua
    * call into an empty function for the whole time the menu is up.
    *
-   * SIXTY IS MATRON'S OWN NUMBER, and E9-113 went and read it rather than
-   * leaving it as ours. `matron/src/hardware/screen/ssd1322.cc` runs a
+   * SIXTY IS MATRON'S OWN NUMBER, and somebody went and read it rather
+   * than leaving it as ours. `matron/src/hardware/screen/ssd1322.cc` runs a
    * thread whose whole body is
    *
    *     static struct timespec ts = { .tv_sec = 0, .tv_nsec = 16666666 };
@@ -1616,7 +1617,7 @@ async function main(): Promise<void> {
    * a choice to be tuned. `test/refresh-rate.test.ts` reads that file and
    * fails if the two ever disagree.
    *
-   * WHAT IT COSTS, measured (`docs/13-CPU.md` §4): 0.52 ms/s with no
+   * WHAT IT COSTS, measured: 0.52 ms/s with no
    * `refresh` defined, which is 38 of the 40 bundled scripts, and 19.5
    * ms/s for `dreamsequence`, whose `refresh` is `redraw()` and nothing
    * else. Halving the rate was considered and declined: it would buy
@@ -1639,7 +1640,7 @@ async function main(): Promise<void> {
   }, REFRESH_MS);
 
   /**
-   * E9-149 — THE FRAME IS TIMED, in the same account as the callbacks.
+   * THE FRAME IS TIMED, in the same account as the callbacks.
    *
    * A Pixel log had 17 seconds of a pinned main thread and the callback
    * account came to 978 ms of it — under six per cent — so the line that
@@ -1653,7 +1654,7 @@ async function main(): Promise<void> {
    * accelerate, and `padFrame` runs on EVERY frame whether anything is
    * dirty or not.
    *
-   * E9-179 — ONE SIGNAL MARKS THE FRAME, AND IT IS `screen.update()`.
+   * ONE SIGNAL MARKS THE FRAME, AND IT IS `screen.update()`.
    *
    * This loop was correct and the flag was a lie. Measured on the plain
    * page, at the menu, with no script loaded and nothing touched:
@@ -1682,7 +1683,7 @@ async function main(): Promise<void> {
    * frames nobody asked for.
    */
   const present = (now: number): void => {
-    // E9-200 — how far apart frames really are, while somebody is looking.
+    // how far apart frames really are, while somebody is looking.
     probe?.frame(now);
     timed("draw:pad", () => padFrame(now));
     if (dirty) {
@@ -1710,7 +1711,7 @@ async function main(): Promise<void> {
   };
   requestAnimationFrame(present);
 
-  // --- what this browser remembers (E6-10) --------------------------------
+  // --- what this browser remembers --------------------------------
   //
   // Created BEFORE the input, because the input reads the keymap out of it.
   const settings = createSettings(browserStorage());
@@ -1722,7 +1723,7 @@ async function main(): Promise<void> {
   // change, so everything downstream is handed a function rather than a
   // value.
   //
-  // E9-108 — UP HERE RATHER THAN BESIDE THE STAGE, which is where it was.
+  // UP HERE RATHER THAN BESIDE THE STAGE, which is where it was.
   // The grid is attached seven hundred lines above that, and a phone wants
   // a different grid, so the answer has to exist before the question.
   let detected = detect(readSignals());
@@ -1748,7 +1749,7 @@ async function main(): Promise<void> {
   zoomNow = (): number => settings.zoom;
 
   /**
-   * E9-61 — ONE ZOOM, for the whole page.
+   * ONE ZOOM, for the whole page.
    *
    * It used to scale the devices on the stage and nothing else, so maiden,
    * the rail and every panel stayed the size they were. `zoom` on the root
@@ -1759,7 +1760,7 @@ async function main(): Promise<void> {
    * The screen canvas divides it back out (see `zoom` in CanvasOptions), so
    * 128x64 still lands on whole device pixels.
    *
-   * E9-283 — EXCEPT THE RAIL AND WHAT HANGS OFF IT, which `--unzoom` puts
+   * EXCEPT THE RAIL AND WHAT HANGS OFF IT, which `--unzoom` puts
    * back at 100% (index.html). The rail grew with the page and took the
    * width the devices then had to give up: at 250% in a 604 px window the
    * rail was enormous and the norns smaller than at 100%. The toolbar is
@@ -1792,7 +1793,7 @@ async function main(): Promise<void> {
    */
   let applyMute: (muted: boolean) => void = () => {};
 
-  // --- a restart that is owed (E9-17) -------------------------------------
+  // --- a restart that is owed -------------------------------------
   //
   // sclang compiles its class library ONCE, at boot, from whatever is in
   // `~/dust/code` at that moment. So a SuperCollider class that arrives
@@ -1822,7 +1823,7 @@ async function main(): Promise<void> {
    * shutdown CLEAN, saves the state, and mutes the DAC before asking for
    * the reset (core/norns.lua:248). A bare reload skips all five.
    *
-   * E9-135 — AND THE REASON IS NOT THE ONE THIS SAID. It used to claim a
+   * AND THE REASON IS NOT THE ONE THIS SAID. It used to claim a
    * bare reload "comes back to an empty SELECT and looks like it lost your
    * work", as though the full restart came back into the script. It does
    * not, and should not: `script.clear()` runs BEFORE the state is saved,
@@ -1837,7 +1838,7 @@ async function main(): Promise<void> {
     host.run(restartInto(open));
   };
 
-  // --- the sound cards (E9-15) -------------------------------------------
+  // --- the sound cards -------------------------------------------
   //
   // DECLARED HERE, FILLED IN WHEN THE AUDIO GRAPH EXISTS. The gear is built
   // long before scsynth and crone are up — a panel that waited for them
@@ -1848,7 +1849,7 @@ async function main(): Promise<void> {
   let audioContext: AudioContext | null = null;
 
   /**
-   * E9-182 — WHEN THE PAGE CANNOT KEEP TIME, STOP RATHER THAN PLAY WRONG.
+   * WHEN THE PAGE CANNOT KEEP TIME, STOP RATHER THAN PLAY WRONG.
    *
    * A page that is not being painted is not necessarily a page that has
    * stopped, and the difference is worth measuring before acting on it.
@@ -1865,8 +1866,8 @@ async function main(): Promise<void> {
    * second cannot be delivered by a thread that wakes once. The audio
    * thread meanwhile keeps perfect time, so the result is a sequencer
    * running at a twentieth of its tempo with the backlog piling up
-   * behind it — unstacked at speed on the way back before E9-182 made
-   * the clock skip instead of replay.
+   * behind it — unstacked at speed on the way back before the clock was
+   * made to skip instead of replay.
    *
    * So this does not act on `document.hidden`. It acts on the rate the
    * page is actually being woken at, which is the thing that matters and
@@ -1917,7 +1918,7 @@ async function main(): Promise<void> {
   });
 
   /**
-   * E9-163 — HOW LATE THE SOUND IS, WHICH NOTHING HERE HAS EVER ASKED.
+   * HOW LATE THE SOUND IS, WHICH NOTHING HERE HAS EVER ASKED.
    *
    * The project measures the main thread, the callbacks into Lua, the
    * frames and now the audio thread's own load. It has never once asked
@@ -1946,7 +1947,7 @@ async function main(): Promise<void> {
     // seconds is past the boot and past the first sound; one look, and
     // a line of its own if the browser never fills it in.
     //
-    // E9-202 — THE MEASURED FIGURE WHEN THERE IS ONE. `outputLatency`
+    // THE MEASURED FIGURE WHEN THERE IS ONE. `outputLatency`
     // is the device alone, rounded to 8 ms; what an underrun leaves in
     // the output FIFO is only in `playbackStats`. A Pixel was told 29 ms
     // here while it was playing 52 late. Not read while the output is
@@ -1959,7 +1960,7 @@ async function main(): Promise<void> {
     };
     setTimeout(say, 6000);
   };
-  /** Takes back what an underrun left in the output. Null until there is a context. E9-202. */
+  /** Takes back what an underrun left in the output. Null until there is a context. */
   let latencyReclaim: Reclaim | null = null;
   // One listener for whichever reclaim is current: a new context replaces it.
   onScriptClear.push(() => latencyReclaim?.scriptCleared());
@@ -2063,8 +2064,8 @@ async function main(): Promise<void> {
   };
 
   /**
-   * E9-222 — A SCRIPT THAT LISTENS TO AN INPUT THAT IS OFF, said where it
-   * can be seen. E9-173 put it in the log, which on a phone nobody has
+   * A SCRIPT THAT LISTENS TO AN INPUT THAT IS OFF, said where it
+   * can be seen. It was first put in the log, which on a phone nobody has
    * open; leslie was reported silent with the answer sitting there. Once
    * per script, with a button that turns the input on (the browser then
    * asks for the microphone, as the gear's switch does).
@@ -2195,8 +2196,8 @@ async function main(): Promise<void> {
     input.bindKey($(`#k${n}`), n);
   }
 
-  // The redraw norns does on its own is driven by metros we have not got yet
-  // (E3), so the page asks for one after every input. Until then the screen
+  // The redraw norns does on its own is driven by metros we have not got yet,
+  // so the page asks for one after every input. Until then the screen
   // only changes when something is pressed, which is honest rather than
   // frozen.
   const redraw = (): void => {
@@ -2209,7 +2210,7 @@ async function main(): Promise<void> {
 
   host.run(`_menu.redraw()`);
 
-  // --- the stat line (E5-24) ---------------------------------------------
+  // --- the stat line ---------------------------------------------
   //
   // `_norns.stat(disk, temp, cpu, cpu1..4)` is a matron CALLBACK, not one of
   // the 178 functions, which is why it was still missing after the surface
@@ -2228,14 +2229,14 @@ async function main(): Promise<void> {
   // which is exactly what "disk" means to someone deciding whether a tape
   // recording will fit.
   /**
-   * E9-112 — how busy the main thread is, left running for ever.
+   * how busy the main thread is, left running for ever.
    *
    * One timer and a subtraction; see `src/ui/cpu-meter.ts` for why it is
-   * lateness rather than instrumentation, and `docs/13-CPU.md` for what it
-   * was measured against.
+   * lateness rather than instrumentation, and for what it was measured
+   * against.
    */
   const cpuMeter = startCpuMeter();
-  // E9-200 — the same timer, read tick by tick when a profile wants the
+  // the same timer, read tick by tick when a profile wants the
   // shape of the lateness and not only its share of a second.
   if (probe !== null) cpuMeter.watch((lateMs) => probe.timerLate(lateMs));
   /** Hysteresis for the two lines below; see `pollStat`. */
@@ -2246,7 +2247,7 @@ async function main(): Promise<void> {
   let cpuSaidAt = 0;
 
   /**
-   * E9-162 — THE TWO PLACES THE COST CAN BE THAT ARE NOT OUR JAVASCRIPT.
+   * THE TWO PLACES THE COST CAN BE THAT ARE NOT OUR JAVASCRIPT.
    *
    * The first is the main thread doing work no script asked for — style,
    * layout, paint, garbage collection — which `ui/frames.ts` gets from
@@ -2258,7 +2259,7 @@ async function main(): Promise<void> {
    * meter would nonetheless read high, because a saturated audio thread
    * on a phone takes a core the main thread then waits for. But scsynth
    * MEASURES ITSELF and has been answering `/status` once a second since
-   * E9-112 — the number was going into `audio_get_cpu_load` and nowhere a
+   * the number was going into `audio_get_cpu_load` and nowhere a
    * log could show it.
    *
    * NO LONG FRAMES PLUS A LOADED AUDIO THREAD IS AN ANSWER, and until
@@ -2273,7 +2274,7 @@ async function main(): Promise<void> {
   } | null = () => null;
 
   /**
-   * E9-166 — WHERE THE SOUND STOPS, read from crone's own VU.
+   * WHERE THE SOUND STOPS, read from crone's own VU.
    *
    * Folded over three-second windows rather than judged per poll: the
    * levels arrive every 50 ms, a single flat reading means nothing at
@@ -2289,7 +2290,7 @@ async function main(): Promise<void> {
   let vuWindow = emptyVu();
   let vuLast = emptyVu();
   /**
-   * E9-180 — A PHASE'S LEVEL IS THE PEAK OVER THAT PHASE.
+   * A PHASE'S LEVEL IS THE PEAK OVER THAT PHASE.
    *
    * Separate from the three-second judging window because it answers a
    * different question. `profile_mark` reported `describeVu(vuLast)`,
@@ -2308,14 +2309,14 @@ async function main(): Promise<void> {
    */
   let vuPhase = emptyVu();
   /**
-   * E9-183 — what the AUDIO thread cost over a phase.
+   * what the AUDIO thread cost over a phase.
    *
    * The companion to `vuPhase`: that one says how loud the span was,
    * this one says what rendering it cost the thread that is not being
    * measured by anything else. Both are reset by the mark.
    */
   let dspPhase = emptyAudioLoad();
-  /** Where the OSC counters stood at the last mark. E9-197. */
+  /** Where the OSC counters stood at the last mark. */
   let oscReadAt = 0;
   let oscRelayedAt = 0;
   let oscSeen = 0;
@@ -2328,7 +2329,7 @@ async function main(): Promise<void> {
   let vuHeardEver = false;
 
   /**
-   * E9-169 — THE JUDGE RUNS ON A CLOCK, NOT ON THE SIGNAL IT JUDGES.
+   * THE JUDGE RUNS ON A CLOCK, NOT ON THE SIGNAL IT JUDGES.
    *
    * The first version did all of this inside the VU handler, which made
    * it deaf to exactly one thing: the VU polls stopping. No polls meant
@@ -2350,7 +2351,7 @@ async function main(): Promise<void> {
    */
   const watchVu = (levels: readonly number[]): void => {
     if (foldVu(vuWindow, levels)) vuHeardEver = true;
-    // The mixer's own output pair: is anything sounding? E9-202.
+    // The mixer's own output pair: is anything sounding?
     latencyReclaim?.heard((levels[2] ?? 0) > 0 || (levels[3] ?? 0) > 0);
     // Same reading, second span. A reading that is not twelve numbers is
     // refused by both, so the two cannot disagree about what arrived.
@@ -2363,7 +2364,7 @@ async function main(): Promise<void> {
     if (vuQuietSince === 0) vuQuietSince = now;
     if (vuWindow.outMax > 0) vuQuietSince = now;
     const verdict = judgeVu(vuWindow, scriptIsLoaded, now - vuQuietSince);
-    // E9-222 — a silent script whose engine can hear the input, with the
+    // a silent script whose engine can hear the input, with the
     // input off: that is the likeliest reason, and it is said on the page.
     if (verdict?.kind === "nothing-arrives" && engineHearsInput) {
       inputHint("has an engine that listens to the audio input", "an effect makes no sound of its own");
@@ -2377,7 +2378,7 @@ async function main(): Promise<void> {
       vuSaid = "";
       return;
     }
-    // E9-172 — ON THE KIND, NOT THE SENTENCE. The sentence carries an
+    // ON THE KIND, NOT THE SENTENCE. The sentence carries an
     // elapsed time, so it is never equal to the last one and this quiet
     // period never once applied: a log from a silent `amen` carried
     // fifty copies of one finding, three seconds apart.
@@ -2389,7 +2390,7 @@ async function main(): Promise<void> {
   setInterval(judgeWindow, 3000);
 
   /**
-   * E9-166 — EVERYTHING AT ONCE, because a phone has no console.
+   * EVERYTHING AT ONCE, because a phone has no console.
    *
    * Three rounds of a silent script were spent asking for one number at
    * a time and waiting for a reply. On a desktop that is a console
@@ -2401,7 +2402,7 @@ async function main(): Promise<void> {
    */
   const diagnose = (): string => {
     /**
-     * E9-170 — IT GOES WHEREVER THE READER IS LOOKING.
+     * IT GOES WHEREVER THE READER IS LOOKING.
      *
      * The first version only wrote to the page's log. Somebody typed
      * `__norns.diagnose()` in the devtools console, saw `undefined`
@@ -2429,7 +2430,7 @@ async function main(): Promise<void> {
         `, ${audioContext ? Math.round(audioContext.sampleRate) : 0} Hz`,
     );
     /**
-     * E9-169 — WITH THE NUMBER OF READINGS BEHIND IT.
+     * WITH THE NUMBER OF READINGS BEHIND IT.
      *
      * "all zero" and "nobody said anything" print identically without
      * it, and they mean opposite things: one is a mixer passing
@@ -2503,7 +2504,7 @@ async function main(): Promise<void> {
   let pollServer: () => void = () => {};
 
   /**
-   * E9-219 — A DEAD SERVER IS SAID ON THE PAGE, with a restart beside it.
+   * A DEAD SERVER IS SAID ON THE PAGE, with a restart beside it.
    *
    * See `engine/liveness.ts`. The probe is set once the server is up, the
    * same way `pollServer` is, and asked only while the audio is running in
@@ -2542,7 +2543,7 @@ async function main(): Promise<void> {
         freeMb = Math.max(0, Math.round((quota - usage) / (1024 * 1024)));
       })
       .catch(() => {});
-    // E9-112 — THE THREE READINGS norns DRAWS, AND THEY WERE ALL ZERO.
+    // THE THREE READINGS norns DRAWS, AND THEY WERE ALL ZERO.
     //
     // Its home overlay (K2 on the menu, `core/menu/home.lua:40`) draws
     // `norns.cpu[1..4]`, `_norns.audio_get_cpu_load()` and
@@ -2550,7 +2551,7 @@ async function main(): Promise<void> {
     // zeros sent from this line, and two stubs. A phone was taken to its
     // knees by one script and the instrument reported a machine at rest
     // — measured afterwards at 15-21% of a desktop core, which is 60-85%
-    // of a phone's. See `docs/13-CPU.md`.
+    // of a phone's.
     //
     // `cpu[1]` IS THE ONLY ONE FILLED, and the other three stay zero
     // rather than repeating it. On hardware they are four cores of a Pi;
@@ -2558,12 +2559,12 @@ async function main(): Promise<void> {
     // Four copies of one number would read as four cores at that load.
     // The WORST window since the last poll, not the last one: these two
     // clocks drift, and the window that is lost when they do is always
-    // the busy one. See `peakSince`. E9-162.
+    // the busy one. See `peakSince`.
     const main = Math.round(cpuMeter.peakSince());
     /**
-     * E9-138 — AND IT GOES IN THE LOG, not only on the home overlay.
+     * AND IT GOES IN THE LOG, not only on the home overlay.
      *
-     * The reading has existed since E9-112 and lived in two places a
+     * The reading has existed for a long time and lived in two places a
      * struggling page cannot show you: `norns.cpu[1]`, drawn on an
      * overlay four presses into a menu, and a stat callback. A log sent
      * from a phone that was crawling therefore contained no CPU figure at
@@ -2586,14 +2587,14 @@ async function main(): Promise<void> {
     } else if (cpuBusy && main < 50) {
       cpuBusy = false;
       /**
-       * E9-141 — AND WHERE IT WENT, which the first version could not say.
+       * AND WHERE IT WENT, which the first version could not say.
        *
        * A log from a Pixel showed 91% for fourteen and a half seconds with
        * NOT ONE `slow callback` line in it. That is not a quiet
        * instrument, it is an answer: no single call into Lua reached the
        * 120 ms threshold, so the cost was spread — many small callbacks,
        * or work that is not Lua at all. `call-cost.ts` had been keeping
-       * the totals since E9-138 and nothing ever printed them.
+       * the totals for a long time and nothing ever printed them.
        *
        * Three is enough. Sorted by TOTAL rather than worst, because the
        * steady drip is what pins a thread and the one spike is what gets
@@ -2611,7 +2612,7 @@ async function main(): Promise<void> {
         .map((c) => `${c.path} ${sayCost(c)} over ${c.calls}`)
         .join(" · ");
       /**
-       * E9-160 — HOW MUCH OF IT IS EXPLAINED, before what explains it.
+       * HOW MUCH OF IT IS EXPLAINED, before what explains it.
        *
        * The first span that reported itself named three things adding up
        * to 4.3 seconds of 53.8, and nothing said that. A list of the
@@ -2633,7 +2634,7 @@ async function main(): Promise<void> {
       reportFrames();
     } else if (cpuBusy && performance.now() - cpuSaidAt >= 15000) {
       /**
-       * E9-162 — A PAGE THAT NEVER RECOVERS MUST STILL REPORT.
+       * A PAGE THAT NEVER RECOVERS MUST STILL REPORT.
        *
        * The span line was written for a page that struggles and comes
        * back, and it only prints on the way DOWN. A log from a Pixel
@@ -2667,7 +2668,7 @@ async function main(): Promise<void> {
       cpuSaidAt = performance.now();
     }
     cb.stat(freeMb, 0, main, main, 0, 0, 0);
-    // E9-183 — scsynth's own reading of itself, into the phase window.
+    // scsynth's own reading of itself, into the phase window.
     // Keyed on the reply's timestamp so a second that brought no answer
     // does not count the previous one again.
     const sc = audioStatus();
@@ -2679,7 +2680,7 @@ async function main(): Promise<void> {
     // The answer lands in `engine.status` and is read by
     // `audio_get_cpu_load`.
     pollServer();
-    // E9-219 — and every few seconds, whether it still answers at all.
+    // and every few seconds, whether it still answers at all.
     liveness.tick(performance.now());
   };
   pollStat();
@@ -2690,7 +2691,7 @@ async function main(): Promise<void> {
   host.registry.implement("audio_get_xrun_count", () => [xruns]);
 
   /**
-   * E9-182 — what a sleeping page cost, summed and said once it stops.
+   * what a sleeping page cost, summed and said once it stops.
    *
    * `backlogRuns` counts the drains that found a backlog, not the ticks:
    * a throttled page produces one per wake-up, and sixty log lines
@@ -2710,7 +2711,7 @@ async function main(): Promise<void> {
   }, 1000);
 
   /**
-   * E9-176 — ONE PHASE'S WORTH OF ACCOUNT, ON REQUEST FROM LUA.
+   * ONE PHASE'S WORTH OF ACCOUNT, ON REQUEST FROM LUA.
    *
    * `src/lua/norns-js/bench.lua` runs one kind of work at a time —
    * screen, grid, engine, softcut, plain callbacks — and the
@@ -2743,19 +2744,19 @@ async function main(): Promise<void> {
             .map((c) => `${c.path} ${sayCost(c)} over ${c.calls}`)
             .join(" · ")}`,
     );
-    // E9-180 — the peak over THIS phase, and how many polls it is made
+    // the peak over THIS phase, and how many polls it is made
     // of. A zero out of 160 readings is a phase that was silent; a zero
     // out of none is a phase whose levels never arrived, and the two
     // were indistinguishable in every reading taken before now.
     log(`  levels: ${describeVu(vuPhase)} — ${vuPhase.polls} reading(s)`);
     vuPhase = emptyVu();
-    // E9-183 — the thread that was doing the work the whole time. Six
+    // the thread that was doing the work the whole time. Six
     // softcut voices used to report `metro 1 ms over 80`, which is the
     // phase timer and nothing else.
     log(`  audio thread: ${describeAudioLoad(dspPhase)}`);
     dspPhase = emptyAudioLoad();
     /**
-     * E9-197 — HOW MUCH OF THE OSC THIS SIDE ACTUALLY LOOKS AT.
+     * HOW MUCH OF THE OSC THIS SIDE ACTUALLY LOOKS AT.
      *
      * On a Pixel the bench's engine phase carried 327 inbound messages
      * for 159 notes and `osc:from-server` cost 0.25 ms each — a third of
@@ -2776,7 +2777,7 @@ async function main(): Promise<void> {
     const frames = describeFrames(frameLoad.load());
     log(`  ${frames ?? "frames: none over 50 ms"}`);
     /**
-     * E9-200 — AND EVERYTHING ELSE, when a profile is running.
+     * AND EVERYTHING ELSE, when a profile is running.
      *
      * Read BEFORE the account is cleared two lines down: the probe prints
      * the same account in full, with the count and the cost of one call
@@ -2807,7 +2808,7 @@ async function main(): Promise<void> {
 
   if (probe !== null && profile !== null) {
     /**
-     * E9-200 — A SESSION NOBODY SCRIPTED STILL GETS ITS PHASES.
+     * A SESSION NOBODY SCRIPTED STILL GETS ITS PHASES.
      *
      * `_bench` and `_cpu` mark their own. Somebody playing `awake` for
      * two minutes does not, and used to get one total for the lot — the
@@ -2980,7 +2981,7 @@ async function main(): Promise<void> {
   };
   expose();
 
-  // --- the grid (E5-01/02/03/04/05) ------------------------------------
+  // --- the grid ---------------------------------------------------------
   //
   // A device and a view of it. The view is a `GridTransport` like any other,
   // so a WebSocket grid or a real one over Web Serial attaches beside it
@@ -3000,7 +3001,8 @@ async function main(): Promise<void> {
     monomeAdd: (id, serial, name, handle) => {
       // monome.add, never grid.add: `startup.lua:68-73` is what decides
       // whether a device is a grid or an arc, by its name. Calling grid.add
-      // from here would bypass that — and is why E5-13 exists.
+      // from here would bypass that — and is why the arc is added through
+      // `monome.add` too.
       const e = cb.monomeAdd(id, serial, name, handle as never);
       if (e) log(`monome.add: ${e.message}`);
       dirty = true;
@@ -3015,7 +3017,7 @@ async function main(): Promise<void> {
   }, mintMonomeId);
   registerGrid(host.registry, gridManager, { log: (l) => log(l) });
 
-  // --- the arc (E5-12 … E5-17) ------------------------------------------
+  // --- the arc ----------------------------------------------------------
   //
   // Added through `monome.add` like the grid, and the NAME is what makes it
   // an arc: `startup.lua:68-73` routes on the prefix "monome arc" and
@@ -3049,7 +3051,7 @@ async function main(): Promise<void> {
   const gridCanvas = $("#grid") as HTMLCanvasElement;
   const gridBox = $("#gridbox") as HTMLElement;
   /**
-   * E9-108 — A PHONE GETS A 64, and every other machine still gets a 128.
+   * A PHONE GETS A 64, and every other machine still gets a 128.
    *
    * A grid takes the full width of a phone and a 128 is sixteen keys
    * across it: on a Pixel 9 Pro that is about 24 CSS pixels a key, under
@@ -3075,10 +3077,10 @@ async function main(): Promise<void> {
    */
   let gridDevice: ReturnType<GridManager["add"]> | null = null;
   let gridView: GridView | null = null;
-  /** A second sink, when `?grid-remote=` asked for one. See E5-06. */
+  /** A second sink, when `?grid-remote=` asked for one. */
   let remoteGrid: RemoteGridTransport | null = null;
   /**
-   * E9-204 — a REAL grid, on a serial port, lighting the same device the
+   * a REAL grid, on a serial port, lighting the same device the
    * picture on the page shows. One grid, shown twice: the script draws
    * once and both follow, and a key on either reaches it. See below.
    */
@@ -3212,7 +3214,7 @@ async function main(): Promise<void> {
     });
   }
   markSize();
-  // A grid somewhere else (E5-06). `?grid-remote=ws://host:port` attaches a
+  // A grid somewhere else. `?grid-remote=ws://host:port` attaches a
   // second sink to the SAME device, so the on-screen grid and the remote one
   // light together — which hardware cannot do.
   const remoteUrl = new URLSearchParams(location.search).get("grid-remote");
@@ -3240,7 +3242,7 @@ async function main(): Promise<void> {
     buildGridView();
   });
 
-  // --- one panel at a time (E9-93) ---------------------------------------
+  // --- one panel at a time ---------------------------------------
   //
   // EVERY RAIL PANEL IS REGISTERED HERE, and opening one closes the rest.
   //
@@ -3323,7 +3325,7 @@ async function main(): Promise<void> {
     markSound();
     log("audio: level 0 dB");
   });
-  // --- zoom (E9-61) ------------------------------------------------------
+  // --- zoom ------------------------------------------------------
   //
   // The panel under the magnifier, and the two gestures everybody already
   // knows. `settings.setZoom` clamps, so every path here can be naive.
@@ -3482,7 +3484,7 @@ async function main(): Promise<void> {
     if (open) logEl.scrollTop = logEl.scrollHeight;
   });
 
-  // --- the restart button (E9-17) ----------------------------------------
+  // --- the restart button ----------------------------------------
   //
   // In a tab you reload the tab. In the application there is no address bar
   // and no reload, and SYSTEM > RESTART is four presses into a menu — which
@@ -3529,7 +3531,7 @@ async function main(): Promise<void> {
   const arcButton = $("#arcattach");
   let arcDevice: ReturnType<ArcManager["add"]> | null = null;
   let arcView: ArcView | null = null;
-  /** E9-204 — a real arc, lighting the same device the page's arc shows. */
+  /** a real arc, lighting the same device the page's arc shows. */
   let realArc: SerialArc | null = null;
   const bindRealArc = (): void => {
     const d = arcDevice;
@@ -3575,7 +3577,7 @@ async function main(): Promise<void> {
 
   // --- real monome hardware, on a serial port ----------------------------
   //
-  // E9-204. A grid, an arc or a crow plugged into this computer, opened
+  // A grid, an arc or a crow plugged into this computer, opened
   // the way a norns opens it: directly, with no serialosc in between — see
   // `monome/hardware.ts`. Chrome and Edge have serial ports; a browser
   // that does not gets a button that says so.
@@ -3691,7 +3693,7 @@ async function main(): Promise<void> {
       },
     },
   );
-  // E9-205 — the desktop application too. It has no port picker of its own,
+  // the desktop application too. It has no port picker of its own,
   // so it hands the list to this page; see `ui/port-chooser.ts`.
   const HW_TITLE = monomeHw.supported
     ? "a real monome grid, arc or crow, over usb — quit serialosc first, it holds the port"
@@ -3858,7 +3860,7 @@ async function main(): Promise<void> {
     dirty = true;
   });
 
-  // --- the exerciser (E5-23) ---------------------------------------------
+  // --- the exerciser ---------------------------------------------
   //
   // Exposed rather than wired to a button: it takes minutes, it drives the
   // page from underneath, and it is a measuring instrument, not a feature.
@@ -3892,7 +3894,7 @@ async function main(): Promise<void> {
   };
   expose({ exercise: runExercise, scripts: () => scriptsIn(vfs), diagnose });
   /**
-   * E9-166 — AND FROM THE URL, which is the only control a phone has.
+   * AND FROM THE URL, which is the only control a phone has.
    *
    * `?diagnose` prints the block once the page has settled. Ten seconds:
    * past the engine, past crone's first VU windows, and past the six the
@@ -3934,7 +3936,7 @@ async function main(): Promise<void> {
     if (settings.machine === "auto") applyMachine();
   });
 
-  // --- the gear (E6-10) --------------------------------------------------
+  // --- the gear --------------------------------------------------
   //
   // Last, because the stage has to be able to measure the devices and the
   // panel has to be able to tell the stage to re-place them.
@@ -3986,7 +3988,7 @@ async function main(): Promise<void> {
     // Not immediately: the navigation to the blob has to start first.
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
-  // E9-149 — the profile started before this existed; give it the door now.
+  // the profile started before this existed; give it the door now.
   offerFile = download;
 
   // The profile decides default widths and whether a gamepad is read, so it
@@ -4018,7 +4020,7 @@ async function main(): Promise<void> {
     }
   });
 
-  // THE GEAR JOINS THE RAIL REGISTRY (E9-93), and it is the one that needed
+  // THE GEAR JOINS THE RAIL REGISTRY, and it is the one that needed
   // joining: the four popovers already closed each other. It is not a
   // popover itself — it survives a click on a device, because arranging is
   // done out there with the panel open — so it is told when it opens
@@ -4026,7 +4028,7 @@ async function main(): Promise<void> {
   const gearPanel = $("#settings") as HTMLElement;
   const gearToken = railPanel(() => gearPanel.hidden === false, () => gear.close());
   /**
-   * E9-211 — a sample pack, downloaded by hand, put where its README unzips
+   * a sample pack, downloaded by hand, put where its README unzips
    * it. Said in the log the way a restore is; true when anything landed.
    */
   const addSamplesFrom = async (bytes: Uint8Array, name: string): Promise<boolean> => {
@@ -4071,7 +4073,7 @@ async function main(): Promise<void> {
     },
     // Through closures, not direct references: the panel is built long
     // before these exist, and a direct one is a temporal dead zone waiting
-    // to happen — which is exactly what the port list did (E9-16).
+    // to happen — which is exactly what the port list did.
     loopback: { on: () => virtualMidi !== null, toggle: () => toggleLoopback() },
     midiPorts: listMidiPorts,
     files: {
@@ -4132,7 +4134,7 @@ async function main(): Promise<void> {
         }
       },
       /**
-       * E9-142 — put `~/dust/code` back to what the build ships.
+       * put `~/dust/code` back to what the build ships.
        *
        * REVERT WHERE THERE IS SOMETHING TO REVERT TO, remove where there
        * is not. `vfs.revert` only answers for a path the BUILD supplies
@@ -4148,8 +4150,8 @@ async function main(): Promise<void> {
        * installs that were abandoned days ago.
        *
        * THEN THE FLUSH, before anything else happens. The removals only
-       * queue; the mirror is debounced and asynchronous. E9-135 and
-       * E9-140 were both this, and a reset that came back after a reload
+       * queue; the mirror is debounced and asynchronous. Two earlier
+       * bugs were both this, and a reset that came back after a reload
        * would be the same bug a third time.
        *
        * AND THEN A RESTART, because the Lua side has a script loaded and
@@ -4185,7 +4187,7 @@ async function main(): Promise<void> {
         return { scripts, files };
       },
       /**
-       * E9-143 — every script's presets and mappings, and nothing else.
+       * every script's presets and mappings, and nothing else.
        *
        * `~/dust/data` is where a script keeps what it was set to: its
        * `.pset` files, its `.pmap` MIDI mappings, and whatever its own
@@ -4216,7 +4218,7 @@ async function main(): Promise<void> {
         return { files };
       },
       /**
-       * E9-143 — a page that has never been used.
+       * a page that has never been used.
        *
        * NOT a file-by-file revert. Every other reset here works through
        * the overlay, which is right when something is meant to survive;
@@ -4254,7 +4256,7 @@ async function main(): Promise<void> {
         return { ok: true };
       },
       /**
-       * E9-143 — the clock tempo, reachable when the norns screen is not.
+       * the clock tempo, reachable when the norns screen is not.
        *
        * It lives at PARAMS > CLOCK > tempo, which is one of four panels
        * you reach with E1 — confirmed in the page, with no script loaded:
@@ -4290,7 +4292,7 @@ async function main(): Promise<void> {
       },
     },
   });
-  // --- the community catalogue (E6-11) -----------------------------------
+  // --- the community catalogue -----------------------------------
   //
   // Read live from norns.community's own data file. Installing reads the
   // repository's files one at a time through a CDN, because GitHub will not
@@ -4300,11 +4302,10 @@ async function main(): Promise<void> {
   // does not catch this.
   refit();
 
-  // --- maiden, phase 1 ---------------------------------------------------
+  // --- maiden: the tree and the editor -----------------------------------
   //
   // The editor the page has had no way to be: a tree over the dust store,
-  // Ace with the Lua mode, and save. See docs/08-MAIDEN.md for what it is
-  // modelled on and what is still to come.
+  // Ace with the Lua mode, and save.
   //
   // `onToggle` is not decoration. The browser keyboard IS the norns panel
   // here — `q` and `w` turn encoder 1 — so typing Lua with the keymap live
@@ -4318,7 +4319,7 @@ async function main(): Promise<void> {
    * The engine classes the SERVER has reported, for anything out here that
    * needs to know what exists.
    *
-   * E9-109 — `engineState` is declared inside the audio boot, which is a
+   * `engineState` is declared inside the audio boot, which is a
    * function away and several hundred lines down, and the list only exists
    * once scsynth has answered. A reader rather than the object: before the
    * engines are reported this is empty, which reads as "nobody told us" and
@@ -4326,14 +4327,10 @@ async function main(): Promise<void> {
    */
   let liveEngines: () => readonly string[] = () => [];
   const maidenButton = $("#maiden");
-  // E9-213 — the scripts made for norns-js, served by this page from
-  // `own-scripts/`. Asked for now, so the store has them the first time it
-  // opens; see `own-scripts.ts`.
-  const OWN_BASE = ownBase(document.baseURI);
-  // E9-278 — the published list first (a new script needs no release; each
-  // is installed from its own repository), the copy in this build when
-  // GitHub cannot be reached.
-  const ownScripts = createOwnScripts({ base: OWN_BASE, remote: OWN_LIST, log });
+  // the scripts made for norns-js, from their published list (a new one
+  // needs no release; each is installed from its own repository). Asked for
+  // now, so the store has them the first time it opens; see `own-scripts.ts`.
+  const ownScripts = createOwnScripts({ remote: OWN_LIST, log });
   void ownScripts.load();
 
   const maiden = createMaidenPanel({
@@ -4371,27 +4368,29 @@ async function main(): Promise<void> {
       },
     ],
     // The project activity, over the machinery the community panel already
-    // had: there is no catalogue of our own and there will not be one.
+    // had: the catalogues are other people's, and ours is only the list of
+    // the scripts made for norns-js.
     project: {
-      // E9-69 — opening this IS "refresh the library in maiden", so it
+      // opening this IS "refresh the library in maiden", so it
       // leaves what a refresh leaves: `~/dust/data/catalogs/base.json`
       // and `community.json`, which is where `folio` reads the library
-      // from. The community catalogue is fetched once and used twice.
-      // E9-213 — with the scripts made for norns-js added, for the store
+      // from, and `splines.json`. Each is fetched once and used twice:
+      // written there, and shown merged, each script once.
+      // with the scripts made for norns-js added, for the store
       // only: what lands in `~/dust/data/catalogs` is maiden's, unchanged.
       catalog: async () => {
         const [c, own] = await Promise.all([fetchAndStoreCatalogs(vfs, { log }), ownScripts.load()]);
         return withOwn(c, own);
       },
-      // E9-209 — and what that left on disk the last time, which is what
+      // and what that left on disk the last time, which is what
       // the script store opens on while the network is being asked.
-      // E9-211 — a note the table carries goes once what it asked for is here.
+      // a note the table carries goes once what it asked for is here.
       satisfied: (name) => satisfiedHere(name, filledUnderDust),
       catalogKept: () => {
-        const text = vfs.readText(`${CATALOGS_DIR}/community.json`);
-        return text === null ? null : withOwn(parseCatalog(JSON.parse(text)), ownScripts.last());
+        const kept = keptCatalogs(vfs);
+        return kept === null ? null : withOwn(kept, ownScripts.last());
       },
-      // E9-56 — a FOLDER is not a script. This listed every directory
+      // a FOLDER is not a script. This listed every directory
       // under `~/dust/code`, and an empty one is a directory: 281 of the
       // 329 here were the leftovers of removed scripts, every one of them
       // offered as installed with an `update` and a `remove` button, and
@@ -4408,9 +4407,9 @@ async function main(): Promise<void> {
           .filter((e) => e.isDir && vfs.walk(`/home/we/dust/code/${e.name}`).length > 0)
           .map((e) => e.name),
       install: async (entry, signal, onProgress) => {
-        // E9-217 — first, while the press of "get" still counts as one.
+        // first, while the press of "get" still counts as one.
         keepStorage();
-        // E9-203 — an engine that comes from one of monome's studies and
+        // an engine that comes from one of monome's studies and
         // not from a repository. Two listings off one page.
         const study = studyEngineOf(entry.url);
         if (study !== null) {
@@ -4422,21 +4421,18 @@ async function main(): Promise<void> {
           log(`maiden: the ${study.engine} engine is from ${study.read} — ${study.credit}`);
           return r;
         }
-        // E9-213 — one of the scripts made for norns-js, from this page.
-        const repo = isOwnUrl(entry.url, OWN_BASE)
-          ? ownRepo(ownName(entry.url, OWN_BASE), entry.url)
-          : parseRepoUrl(entry.url);
+        const repo = parseRepoUrl(entry.url);
         if (!repo) throw new Error("that entry does not point at a GitHub repository");
         return installFromRepo(vfs, repo, {
           name: entry.name.toLowerCase(),
           signal: withStallTimeout(signal),
           onProgress: (p) => onProgress(p.done, p.total),
-          // E9-72 — read at the moment of the install, not captured at
+          // read at the moment of the install, not captured at
           // boot: somebody who raises the limit because a script was
           // refused expects the next attempt to use the new number.
           maxFiles: settings.installMaxFiles,
           maxAudioMb: settings.installMaxAudioMb,
-          // E9-140 — "installed" has to mean on disk. See install.ts.
+          // "installed" has to mean on disk. See install.ts.
           commit: () => mirror.flush(),
         });
       },
@@ -4455,8 +4451,8 @@ async function main(): Promise<void> {
       onEngines: (names) => {
         for (const n of names) restartEarned(n);
       },
-      // E9-32. The panel owns the sentence; the filesystem lives here.
-      // E9-109 — and the engines the PAGE has, not only the ones a script
+      // The panel owns the sentence; the filesystem lives here.
+      // and the engines the PAGE has, not only the ones a script
       // shipped. Without that list every script that asks for a built-in
       // engine was reported as short of it, in the same sentence as a
       // dependency that really was missing.
@@ -4475,7 +4471,7 @@ async function main(): Promise<void> {
     onToggle: (on) => {
       dialogOpen = on;
       // The editor covers the page, rail and all, so a panel left open
-      // under it would come back when the editor went away (E9-93).
+      // under it would come back when the editor went away.
       if (on) closeOtherPanels(null);
       maidenButton.setAttribute("aria-expanded", String(on));
     },
@@ -4484,7 +4480,7 @@ async function main(): Promise<void> {
 
   // --- the script store ----------------------------------------------------
   //
-  // E9-208. What the project panel in maiden does, in the shape of an
+  // What the project panel in maiden does, in the shape of an
   // application store: shelves, a search, a library, and one button a
   // script. It is a second VIEW of the same installer — `maiden.library`
   // is the panel's own queue — so a download started in one shows in the
@@ -4501,20 +4497,20 @@ async function main(): Promise<void> {
       : createScriptsStore({
           host: $("#scriptspanel") as HTMLElement,
           library: maiden.library,
-          // E9-213 — the scripts made for norns-js bring their own pictures.
+          // the scripts made for norns-js bring their own pictures.
           covers: createCoverStore({
             addressOf: (name) => {
               const e = ownScripts.last().find((x) => x.name === name);
-              return e === undefined ? null : (e.cover ?? ownCover(e.url));
+              return e?.cover ?? null;
             },
           }),
-          // E9-209 — stars and dates, for "popular" and "new", and the
+          // stars and dates, for "popular" and "new", and the
           // pictures fetched before they are scrolled to. Both are things
           // somebody who asked their browser to spend less did not ask for.
           meta: createMetaStore({ log, saveData: spendLess }),
           ahead: () => !spendLess(),
           addSamples: addSamplesFrom,
-          // E9-227 — a pack on a GitHub release, fetched by this page's server.
+          // a pack on a GitHub release, fetched by this page's server.
           fetchSamples: async (url, onProgress) => {
             keepStorage();
             try {
@@ -4544,7 +4540,7 @@ async function main(): Promise<void> {
             return true;
           },
           restartOwed: () => [...restartOwed],
-          // E9-254 — from a script's own button, restart back into it.
+          // from a script's own button, restart back into it.
           restart: (name) => doRestart(name === undefined ? null : mainScript(name, scriptsIn(vfs))),
           onToggle: (on) => {
             dialogOpen = on;
@@ -4556,7 +4552,7 @@ async function main(): Promise<void> {
   scriptsButton.addEventListener("click", () => scriptsStore?.toggle());
   expose({ store: scriptsStore });
 
-  // --- info: the loaded script's README and discussion (E9-277) ------------
+  // --- info: the loaded script's README and discussion ------------
   //
   // For the last script asked for: the one somebody wants to read about is
   // as often the one that has just failed to start as the one playing.
@@ -4570,13 +4566,8 @@ async function main(): Promise<void> {
     entry: async (name) => {
       // The catalogue kept from last time first; the network only for a
       // script it does not know (or when there is none yet).
-      let kept: Catalog | null = null;
-      try {
-        const text = vfs.readText(`${CATALOGS_DIR}/community.json`);
-        if (text !== null) kept = withOwn(parseCatalog(JSON.parse(text)), ownScripts.last());
-      } catch {
-        kept = null;
-      }
+      const onDisk = keptCatalogs(vfs);
+      const kept: Catalog | null = onDisk === null ? null : withOwn(onDisk, ownScripts.last());
       const hit = findEntry(kept, name);
       if (hit !== null) return hit;
       const [c, own] = await Promise.all([fetchAndStoreCatalogs(vfs, { log }), ownScripts.load()]);
@@ -4606,7 +4597,7 @@ async function main(): Promise<void> {
   const devicesButton = $("#devices");
   const devicesPanel = $("#devicespanel") as HTMLElement;
   /**
-   * E9-205 — the list of serial ports the DESKTOP application asks for.
+   * the list of serial ports the DESKTOP application asks for.
    *
    * Electron raises `select-serial-port` in its main process and has no
    * window to show; it calls `__nornsChoosePort` with the ports and waits
@@ -4668,14 +4659,14 @@ async function main(): Promise<void> {
     log("settings: this browser is not keeping them — changes last for this page only");
   }
 
-  // --- MIDI (E5-07) ------------------------------------------------------
+  // --- MIDI ------------------------------------------------------
   //
   // `startWebMidi` is NOT awaited. `requestMIDIAccess` can put a permission
   // prompt on the screen, and a page that waits for an answer before drawing
   // its first frame is a page that looks broken until you notice the prompt.
   // A device that arrives later is a hot-plug, which is a path that has to
   // work anyway.
-  // --- the clock source (E3-09) -----------------------------------------
+  // --- the clock source -----------------------------------------
   //
   // The MIDI clock source is built HERE, before the audio block, because the
   // bytes arrive from MIDI and MIDI starts first. `liveClock` is filled in
@@ -4684,7 +4675,7 @@ async function main(): Promise<void> {
   let clockSource: ClockSource = "internal";
   let liveClock: Clock | null = null;
   /**
-   * E9-206 — crow as the clock source: `clock_crow.c`. Fed by the lines a
+   * crow as the clock source: `clock_crow.c`. Fed by the lines a
    * real crow sends (see `crowArrived` above), and followed only while the
    * source says crow, as the MIDI one is.
    */
@@ -4721,7 +4712,7 @@ async function main(): Promise<void> {
       dirty = true;
     },
     midiRemove: (id) => void cb.midiRemove(id),
-    // E9-179 — no `dirty`: a controller sending a stream of CCs was
+    // no `dirty`: a controller sending a stream of CCs was
     // repainting the screen per message. What the script draws in
     // response reaches the canvas through `screen.update()`.
     midiEvent: (id, bytes) => {
@@ -4734,13 +4725,13 @@ async function main(): Promise<void> {
     clockByte: (_id, byte, at) => midiClock.handle(byte, at),
   });
   registerMidi(host.registry, midiManager, { log: (l) => log(l) });
-  // E9-231 — matron's "virtual" device, FIRST, as `main.cc` adds it before
+  // matron's "virtual" device, FIRST, as `main.cc` adds it before
   // any hardware: `midi.devices` on a norns is never empty (midi/virtual.ts).
   midiManager.add(createNornsVirtualPort());
-  // crow and serial: not implemented, and saying so clearly (E5-10).
+  // crow and serial: not implemented, and saying so clearly.
   registerSerial(host.registry, { log: (l) => log(l), crow: () => crow });
   // Exposed whether or not the browser grants MIDI: the manager is how a
-  // device gets attached at all, and SYSTEM > DEVICES (E5-08) will need it
+  // device gets attached at all, and SYSTEM > DEVICES will need it
   // on a machine that refused the permission just as much as on one that
   // granted it.
   expose({ midi: midiManager, opfs: mirror, arc: arcManager });
@@ -4784,15 +4775,15 @@ async function main(): Promise<void> {
   };
 
   log(`booted, ${installed} community scripts in ~/dust/code.`);
-  // E9-204 — whatever was allowed last time and is plugged in comes back,
+  // whatever was allowed last time and is plugged in comes back,
   // with no picker. After the boot: `_norns.crow.add` reads `params`.
   void monomeHw.restore();
   // Everything from here is somebody using the thing rather than it
-  // starting up, and a profile ranks the two apart. E9-162.
+  // starting up, and a profile ranks the two apart.
   profileRun?.mark();
   if (probe !== null && profile !== null) {
     /**
-     * E9-200 — WHAT THE NUMBERS BELOW WERE TAKEN WITH.
+     * WHAT THE NUMBERS BELOW WERE TAKEN WITH.
      *
      * Three lines that turn every later one from a reading into a
      * measurement: which machine, how fine its clock is and what reading
@@ -4861,7 +4852,7 @@ async function main(): Promise<void> {
     // stayed black at first, then appeared after a while": the screen was
     // fine, the browser simply never got a frame.
     //
-    // E9-164 — AND NOT FOR EVER IF NO FRAME EVER COMES. A tab that is
+    // AND NOT FOR EVER IF NO FRAME EVER COMES. A tab that is
     // occluded or backgrounded is painted no frames at all, while still
     // reporting itself visible, and this await then never resolves:
     // scsynth and sclang are never loaded, there is no engine and no
@@ -4883,7 +4874,7 @@ async function main(): Promise<void> {
     // engine — and nothing says why, because from Lua's side the name is
     // simply not in the list.
     //
-    // E9-55 — `.scd` TOO, because a class can load one. `Engine_R.sc` is
+    // `.scd` TOO, because a class can load one. `Engine_R.sc` is
     // eleven lines; everything it does is
     //
     //     "r.scd".resolveRelative.load
@@ -4915,7 +4906,7 @@ async function main(): Promise<void> {
         }
         continue;
       }
-      // E9-66 — TWO BAD CHARACTERS COST THREE SCRIPTS THEIR AUDIO.
+      // TWO BAD CHARACTERS COST THREE SCRIPTS THEIR AUDIO.
       //
       // The class library compiles as one unit, so a single malformed `.sc`
       // does not fail alone: it takes sclang down, and with it every engine
@@ -4964,7 +4955,7 @@ async function main(): Promise<void> {
       fromHeader++;
     }
     if (fromHeader > 0) log(`sound files: ${fromHeader} read from their own headers`);
-    // E9-234 — AND KEPT UP. A WAV written during the session (rpmate's
+    // AND KEPT UP. A WAV written during the session (rpmate's
     // recording in /dev/shm, a pack a script downloads) had no entry until
     // the next reload, so its engine could not open it. Every write and
     // removal of a .wav updates the table; the rewrite is batched to the end
@@ -4986,9 +4977,9 @@ async function main(): Promise<void> {
       });
     });
 
-    // E9-260 — `/b_read*` sent by hand, done by the buffer loader made below.
+    // `/b_read*` sent by hand, done by the buffer loader made below.
     let rawBufferRead: (r: RawBufferRead) => Promise<unknown> = async () => false;
-    // E9-268 — a sound file the server wrote (Buffer.write, Recorder,
+    // a sound file the server wrote (Buffer.write, Recorder,
     // DiskOut), into the page's filesystem, where the script, the editor
     // and persistence see it.
     const soundFileWritten = (path: string, bytes: Uint8Array): void => {
@@ -4998,7 +4989,7 @@ async function main(): Promise<void> {
     let engine = (scEngine = await createEngineHost({
       log: (l) => log(l),
       soundFiles,
-      // E9-179 — no `dirty`: a poll reply is not a drawing. `engineState`
+      // no `dirty`: a poll reply is not a drawing. `engineState`
       // is read by Lua, and Lua redrawing ends in `screen.update()`.
       onMatron: (m) => void engineState?.onMatron(m.address, m.args),
       // The browser is holding the engine until somebody touches the page.
@@ -5029,7 +5020,7 @@ async function main(): Promise<void> {
     // retry line in the log.
     const sclangUp = await engine.bootSclang().catch(() => false);
     if (!sclangUp) {
-      // E9-48 — ONE SCRIPT'S CLASS MUST NOT BRICK THE APP.
+      // ONE SCRIPT'S CLASS MUST NOT BRICK THE APP.
       //
       // `lissadron/lib/Engine_Lissadron.sc` crashes sclang's class-library
       // compiler outright — `worker sent an error! Uncaught 10236728`, then
@@ -5093,7 +5084,7 @@ async function main(): Promise<void> {
     //   * the gain is where muting happens, and the choice is remembered;
     //
     //   * the METER IS BEFORE THE GAIN, so a muted page can still be
-    //     measured. That is what lets the exerciser (E5-23) answer "did this
+    //     measured. That is what lets the exerciser answer "did this
     //     script make a sound" with the output turned down to nothing.
     // TAKEN BEFORE THE MASTER EXISTS, and that is the whole subtlety.
     // `captured.toDestination` is fed by a patched `AudioNode.prototype.
@@ -5139,7 +5130,7 @@ async function main(): Promise<void> {
       if (what === "muted" || what === "volume") setLevel();
     });
     applyMute = () => setLevel();
-    // The pickers in the gear have something to talk to now (E9-15). The
+    // The pickers in the gear have something to talk to now. The
     // stored output is applied on the way past: a choice that only took
     // effect the next time you opened the panel would look like it had not
     // been remembered.
@@ -5147,7 +5138,7 @@ async function main(): Promise<void> {
     reportAudioLatency(ctx);
     startLatencyReclaim(ctx);
     /**
-     * E9-165 — THE LAST GATE BEFORE THE SPEAKERS, said out loud.
+     * THE LAST GATE BEFORE THE SPEAKERS, said out loud.
      *
      * `__norns.peak()` is taken on crone's output, which is BEFORE this
      * gain — deliberately, so a muted page can still be measured. The
@@ -5193,7 +5184,7 @@ async function main(): Promise<void> {
         context: ctx,
         log: (l) => log(l),
         /**
-         * E9-166 — AND THE LEVELS GO PAST A WATCHER ON THE WAY.
+         * AND THE LEVELS GO PAST A WATCHER ON THE WAY.
          *
          * `croneEvents` hands the twelve peaks to matron, which draws
          * them on an overlay. They are also the only measurement in this
@@ -5215,22 +5206,22 @@ async function main(): Promise<void> {
         onFileWritten: croneFileWriter(vfs, (l) => log(l)),
         onTapeData: (pcm) => tapeWriter.onTapeData(pcm),
         onTapeFinished: (d) => tapeWriter.onTapeFinished(d),
-        // E4-14. Kept, not logged: one line a second would bury everything
+        // Kept, not logged: one line a second would bury everything
         // else. `__norns.load` is where to read it.
         onLoad: (l) => {
           croneLoad = l;
-          // E9-183 — and into the phase window, which is the only place
+          // and into the phase window, which is the only place
           // softcut's cost has ever been visible from.
           foldCrone(dspPhase, l);
           // What `_norns.audio_get_cpu_load` and `_norns.audio_get_xrun_count`
-          // answer with (E5-24). The xruns accumulate and are cleared by a
+          // answer with. The xruns accumulate and are cleared by a
           // read, because that is what jack's counter does.
           audioLoad = { meanMs: l.meanMs, budgetMs: l.budgetMs };
           hardware.noteXruns(l.over);
           if (l.over > 0) log(`audio: ${l.over} of ${l.blocks} blocks over budget`);
         },
       });
-      // E9-240 — the JACK cables into SuperCollider, which a script moves
+      // the JACK cables into SuperCollider, which a script moves
       // with `jack_connect` (src/crone/jack.ts). Each session starts with
       // norns' own: the ADC into the engine, softcut not.
       const cables = new Map<string, boolean>();
@@ -5249,7 +5240,7 @@ async function main(): Promise<void> {
       registerCrone(host.registry, crone, {
         log: (l) => log(l),
         /**
-         * E9-173 — SAID ONCE, WHEN A SCRIPT ASKS FOR AN INPUT THAT IS OFF.
+         * SAID ONCE, WHEN A SCRIPT ASKS FOR AN INPUT THAT IS OFF.
          *
          * `mlr` and `oooooo` are live loopers: they record whatever is
          * coming in and play that back, and they ship no sound of their
@@ -5285,7 +5276,7 @@ async function main(): Promise<void> {
         node.connect(crone.node, 0, 0);
       }
       /**
-       * E9-165 — AND HOW MANY, because none is the interesting number.
+       * AND HOW MANY, because none is the interesting number.
        *
        * The line below said "scsynth routed through the mixer" whether
        * this loop moved two nodes or none of them. `scsynthOut` is a
@@ -5318,7 +5309,7 @@ async function main(): Promise<void> {
       // exactly what crone's two-input topology exists to prevent.
       adcInput = crone.node;
       /**
-       * E9-222 — AND THE INPUT INTO THE ENGINE, which was never wired.
+       * AND THE INPUT INTO THE ENGINE, which was never wired.
        *
        * On a norns, crone hands the ADC (after `level_adc`) to
        * SuperCollider over JACK: `crone:output_5` -> `SuperCollider:in_1`.
@@ -5376,7 +5367,7 @@ async function main(): Promise<void> {
       context: ctx,
       sendToServer: (a, g) => engine.sendToServer(a, g as never),
       sendToLang: (a, g) => engine.sendToLang(a, g as never),
-      // E9-171 — so "the buffer is ready" means the server has it.
+      // so "the buffer is ready" means the server has it.
       syncServer: (ms) => engine.syncServer(ms),
       peekBuffer: (b, i, n, ms) => engine.peekBuffer(b, i, n, ms),
       log: (l) => log(l),
@@ -5385,7 +5376,7 @@ async function main(): Promise<void> {
     engineState = registerEngine(host.registry, engine, {
       callbacks: cb,
       log: (l) => log(l),
-      // E9-222 — whether this engine can hear the input; see input-use.ts.
+      // whether this engine can hear the input; see input-use.ts.
       onLoadEngine: (name) => void (engineHearsInput = engineReadsInput(vfs, name)),
       buffers: bufferLoader,
       soundData: createSoundData({
@@ -5402,7 +5393,7 @@ async function main(): Promise<void> {
 
     if (probe !== null) {
       /**
-       * E9-200 — THE OSC, WATCHED FROM OUTSIDE THE HOST.
+       * THE OSC, WATCHED FROM OUTSIDE THE HOST.
        *
        * Everything in or out of either wasm module goes through four
        * properties: `sendOsc` and the reply callback, on each. Wrapping
@@ -5541,14 +5532,14 @@ async function main(): Promise<void> {
     // The clock, on the engine's context.
     const clock = await createWorkletClock({
       context: ctx,
-      // E9-179 — NO `dirty` HERE, and this pair is why the rule exists.
+      // NO `dirty` HERE, and this pair is why the rule exists.
       // A metro fires up to a hundred times a second and draws nothing;
       // the Lua it calls draws, and Lua that draws ends in
       // `screen.update()`. See `present` for the measurement.
       onMetro: (idx, stage) => void cb.metro(idx, stage),
       onClock: (id, beat) => void cb.clockResume(id, beat),
       onStall: (seconds) => {
-        // E9-112 — A STALL IS WHAT AN XRUN IS HERE.
+        // A STALL IS WHAT AN XRUN IS HERE.
         //
         // `_norns.audio_get_xrun_count()` was stubbed at zero, so the
         // `!!!` warning on norns' home overlay could never appear. On
@@ -5559,7 +5550,7 @@ async function main(): Promise<void> {
         log(`clock: ${seconds.toFixed(2)} s of wall time with no audio behind it`);
       },
       /**
-       * E9-182 — SAID ONCE A RUN OF THEM, not once a drain.
+       * SAID ONCE A RUN OF THEM, not once a drain.
        *
        * A page that is being throttled produces one of these every time
        * it is allowed to wake, so the honest report is the total over
@@ -5567,7 +5558,7 @@ async function main(): Promise<void> {
        * because the first is the one that explains a script that has
        * just jumped; the rest are summed and said when it settles.
        */
-      // E9-200 — only a profile asks how late each event arrived.
+      // only a profile asks how late each event arrived.
       ...(probe !== null ? { onLate: (ms: number) => probe.clockLate(ms) } : {}),
       onBacklog: (dropped, gapMs) => {
         backlogDropped += dropped;
@@ -5614,7 +5605,7 @@ Crone.startBoot;`);
     pollServer = () => engine.pollStatus();
     probeServer = () => engine.syncServer(3000);
     serverUp = true;
-    // E9-162 — and the reply it fetches is readable by the log now, not
+    // and the reply it fetches is readable by the log now, not
     // only by `audio_get_cpu_load`. See `reportFrames`.
     audioStatus = () => engine.status;
     engineState.queryStartup();

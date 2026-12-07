@@ -1,4 +1,4 @@
-// E9-156 — the OSC encoder, which had no test of its own until it became
+// the OSC encoder, which had no test of its own until it became
 // the hottest function in the page.
 //
 // A `?profile=90` from a Pixel 9 Pro playing `kolor` put `encodeMessage`
@@ -101,7 +101,7 @@ describe("encoding an OSC message", () => {
   });
 });
 
-describe("decoding what matron hands Lua (E9-238)", () => {
+describe("decoding what matron hands Lua", () => {
   /** The args of a decoded message, as the loose values decode returns. */
   const argsOf = (bytes: Uint8Array): unknown[] => (decode(bytes) as { args: unknown[] }).args;
 
@@ -147,7 +147,7 @@ describe("decoding what matron hands Lua (E9-238)", () => {
   });
 });
 
-// E9-274 — what matron's osc.send writes, which the encoder could not:
+// what matron's osc.send writes, which the encoder could not:
 // booleans and nil as bare type tags, and every number as a float.
 describe("encoding as matron's osc.send does", () => {
   it("writes true, false and nil as T, F and N with no bytes", () => {

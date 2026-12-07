@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-23",
- "from": "the 355-entry monome/norns-community catalogue",
+ "generated": "2026-12-07",
+ "from": "the 357-entry monome/norns-community catalogue",
  "note": "A script listed here is missing something. Some will not start; some run with less. Absence from this list is not a promise.",
  "scripts": {
   "arp_index": [
@@ -9,11 +9,8 @@
   "cheat_codes_2": [
    "needs a MIDI device before it starts — attach the keyboard in the rail, or plug one in"
   ],
-  "fixed-filter-banking-crisis": [
-   "its Fx class needs github.com/sixolet/fx; without it one SuperCollider class does not compile"
-  ],
   "makebreakbeat": [
-   "sox, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
+   "aubioonset, which finds the beats it cuts, is a program built for the Raspberry Pi: making a beat stops at \"need to install aubioonset first\""
   ],
   "moonraker": [
    "its samples are a 95 MB GitHub release its README has you download by hand — get it here, on this page, fetches and adds it; by hand, download moonraker.zip and add it in SETTINGS > FILES > add samples"
@@ -22,13 +19,13 @@
    "norns.online, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
   ],
   "paracosms": [
-   "ignore.zip and extra.zip, and 1 more, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
+   "ignore.zip and extra.zip, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
   ],
   "pirate-radio": [
    "dust2dust, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
   ],
   "sampswap": [
-   "sox and sendosc, and 1 more, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
+   "renders its swaps on a second SuperCollider server, in non-real time, which a page does not start"
   ],
   "tulpamancer": [
    "reads a file from nyse.com, which does not let a page read it"
@@ -37,7 +34,7 @@
    "its repository will not list — renamed, private or gone"
   ],
   "zxcvbn": [
-   "release.tar.gz and audiowaveform.tar.gz, and 2 more, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
+   "release.tar.gz and aubio.tar.gz, from a GitHub release: programs built for the Raspberry Pi, which a browser cannot run"
   ]
  }
 }

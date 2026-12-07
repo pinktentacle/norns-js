@@ -1,6 +1,6 @@
-// E9-113 — the 60 Hz refresh interval, and where the 60 comes from.
+// the 60 Hz refresh interval, and where the 60 comes from.
 //
-// `docs/13-CPU.md` §8 proposed giving that number a reason, on the
+// The CPU study proposed giving that number a reason, on the
 // suspicion that it was ours and might be halved to save work. It is not
 // ours. `matron/src/hardware/screen/ssd1322.cc` drives the display from a
 // thread that sleeps 16666666 ns and posts `EVENT_SCREEN_REFRESH` every
@@ -34,7 +34,7 @@ const SSD = path.join(
 if (!fs.existsSync(SSD)) {
   throw new Error(
     `${SSD} is missing. third_party/ is fetched by tools/fetch-third-party.ps1 ` +
-      "(publishing runbook §0.6), which the wasm build needs too.",
+      "which the wasm build needs too.",
   );
 }
 const ssd1322 = fs.readFileSync(SSD, "utf8");

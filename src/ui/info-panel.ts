@@ -1,4 +1,4 @@
-// E9-277 — `info`: the loaded script's documentation and its discussion,
+// `info`: the loaded script's documentation and its discussion,
 // over the page.
 //
 // What a script does with its keys and encoders is in its README and in the

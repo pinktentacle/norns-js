@@ -1,5 +1,5 @@
 /**
- * E9-163 — HOW LATE THE SOUND IS, WHICH NOTHING HERE HAS EVER ASKED.
+ * HOW LATE THE SOUND IS, WHICH NOTHING HERE HAS EVER ASKED.
  *
  * The project measures the main thread, the callbacks into Lua, the long
  * frames and the audio thread's own load. It has never once asked the
@@ -62,7 +62,7 @@ export function describeDeviceLatency(baseSeconds: number, outSeconds: number): 
 }
 
 /**
- * E9-202 — what the browser MEASURED, where it measures.
+ * what the browser MEASURED, where it measures.
  *
  * `outputLatency` is the device alone and is rounded to 8 ms.
  * `playbackStats` times every buffer from the graph to the speaker, and

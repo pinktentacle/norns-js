@@ -1,5 +1,5 @@
 /**
- * E9-182 — IS THIS PAGE BEING WOKEN OFTEN ENOUGH TO KEEP TIME?
+ * IS THIS PAGE BEING WOKEN OFTEN ENOUGH TO KEEP TIME?
  *
  * The decision to stop the sound, kept apart from the page so it can be
  * tested. It stops an instrument mid-performance, which is the kind of

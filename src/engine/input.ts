@@ -1,11 +1,11 @@
-// E4-10 — a microphone into scsynth's worklet input.
+// a microphone into scsynth's worklet input.
 //
-// E0-32 settled the behaviour (5/5) and the one finding that changes how this
-// is written: **Chrome grants echo cancellation, automatic gain control and
-// noise suppression unless you refuse them.** For a telephone that is right;
-// for a sampler it is a gate, a compressor and a filter that ducks the input
-// whenever the output sounds. norns is a sampler and a looper as much as a
-// synthesiser, so the defaults are refused explicitly here.
+// Measuring settled the behaviour (5/5) and the one finding that changes how
+// this is written: **Chrome grants echo cancellation, automatic gain control
+// and noise suppression unless you refuse them.** For a telephone that is
+// right; for a sampler it is a gate, a compressor and a filter that ducks the
+// input whenever the output sounds. norns is a sampler and a looper as much
+// as a synthesiser, so the defaults are refused explicitly here.
 //
 // Refusing them also changes the capture MODE, which is worth knowing rather
 // than discovering: the same microphone went from 1 channel at 48 kHz
@@ -60,7 +60,7 @@ export interface InputAvailability {
  * What can be asked for, before asking.
  *
  * `NotAllowedError` is returned both when a human clicks Block and when the
- * embedder forbids capture outright — E0-32 hit the second in an in-app
+ * embedder forbids capture outright — the second was hit in an in-app
  * browser that never showed a prompt. Those are different situations and the
  * caller should be able to say which.
  *
@@ -129,7 +129,7 @@ export async function openAudioInput(opts: AudioInputOptions): Promise<AudioInpu
   // The node is kept on the returned object, not only in this scope: Chrome
   // has historically collected a MediaStreamAudioSourceNode whose only
   // reference was a local, and a collected source goes SILENT rather than
-  // erroring (E0-32 §6.4).
+  // erroring.
   const source = opts.context.createMediaStreamSource(stream);
   source.connect(opts.destination, 0, opts.destinationInput ?? 0);
 

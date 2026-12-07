@@ -1,5 +1,5 @@
 {
-  "what": "The scripts made for norns-js that the script store offers before they are on norns.community (E9-213). tools/build-own-scripts.mjs copies each from norns-scripts/<name>/ into public/own-scripts/<name>/ and writes the index the store reads. When one is published in the catalogue, take it out of this list: the catalogue's entry wins anyway.",
+  "what": "The scripts made for norns-js that the script store offers before they are on norns.community. Each is its own repository (repo, else github.com/<author>/<name>) with a cover screenshot in it; tools/build-own-scripts.mjs turns this into the list (index.json) that tools/publish-own-scripts.ps1 publishes and the store reads, and the store installs each script from its repository. When one is published in the catalogue, take it out of this list: the catalogue's entry wins anyway.",
   "author": "pinktentacle",
   "scripts": [
     {
@@ -71,6 +71,116 @@
         "grid"
       ],
       "cover": "screenshots/summer.png"
+    },
+    {
+      "name": "kebyar",
+      "description": "a Balinese gong kebyar in a village pavilion: it plays its piece, and you can lead it",
+      "tags": [
+        "gamelan",
+        "generative",
+        "grid"
+      ],
+      "cover": "screenshots/gamelan.png"
+    },
+    {
+      "name": "cham",
+      "description": "the ritual music of a Tibetan monastery on a feast day: horns, drums, cymbals and monks, and you lead the rite",
+      "tags": [
+        "ritual",
+        "drone",
+        "generative"
+      ],
+      "cover": "screenshots/court.png"
+    },
+    {
+      "name": "mani",
+      "description": "prayer wheels on a Himalayan hillside: spin them and their bells ring, or let the day play on its own",
+      "tags": [
+        "ambient",
+        "generative",
+        "physics"
+      ],
+      "cover": "screenshots/hillside.png"
+    },
+    {
+      "name": "luthier",
+      "description": "make an instrument, a marimba, a zither, drums or a flute, and hear what you made",
+      "tags": [
+        "physical modelling",
+        "instrument",
+        "toy"
+      ],
+      "cover": "screenshots/frame.png"
+    },
+    {
+      "name": "cockatoo",
+      "description": "a cockatoo that listens to its teacher and talks back, sewing together pieces of what it heard",
+      "tags": [
+        "granular",
+        "sampler",
+        "toy"
+      ],
+      "cover": "screenshots/lesson.png"
+    },
+    {
+      "name": "shingle",
+      "description": "the sea on a pebble beach: every stone the waves roll is a grain of sound",
+      "tags": [
+        "ambient",
+        "granular",
+        "physics"
+      ],
+      "cover": "screenshots/beach.png"
+    },
+    {
+      "name": "howl",
+      "description": "a Juno-106 screaming into a distortion pedal, and a drum machine: the French-house groove",
+      "tags": [
+        "synth",
+        "drums",
+        "sequencer"
+      ],
+      "cover": "screenshots/playing.png"
+    },
+    {
+      "name": "elsewhere",
+      "description": "thirteen places to sit in and listen to: rain, the sea, a waterfall, the deep, forests, a night outside, a fire, a blizzard, a canyon, a summit",
+      "tags": [
+        "ambient",
+        "soundscape",
+        "physics"
+      ],
+      "cover": "screenshots/summit.png"
+    },
+    {
+      "name": "rig",
+      "description": "two TB-303s, a TR-808 and a TR-909 on a grid: patterns, knobs that move, a song",
+      "tags": [
+        "drums",
+        "acid",
+        "sequencer"
+      ],
+      "cover": "screenshots/playing.png"
+    },
+    {
+      "name": "membrane",
+      "description": "a drum skin stretched over the grid: strike it and hear its modes, then glue its edges into a torus or a Klein bottle",
+      "tags": [
+        "physics",
+        "percussion",
+        "grid"
+      ],
+      "cover": "screenshots/drum.png"
+    },
+    {
+      "name": "atom",
+      "description": "eight hydrogen atoms: light them and hear their electrons come down the real levels, every jump a spectral line",
+      "tags": [
+        "physics",
+        "generative",
+        "grid"
+      ],
+      "cover": "screenshots/cascade.png"
     }
   ]
 }

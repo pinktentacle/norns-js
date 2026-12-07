@@ -4,7 +4,7 @@
   Put `third_party/` on a machine that has none of it.
 
 .DESCRIPTION
-  E9-96. `third_party/` is 2.7 GB of other people's code and is not in this
+  `third_party/` is 2.7 GB of other people's code and is not in this
   repository. Until now the only instruction for getting it was "the other
   sixteen are in PINS.md", which is true and is not a procedure: eight git
   trees at exact commits with their submodules, and ten directories that
@@ -13,7 +13,7 @@
   WHERE EACH ONE COMES FROM WAS SCATTERED. The git trees are in PINS.md,
   which is generated and reliable. The rest was in comments inside the
   build scripts (`fftw`, `portedplugins` and its sha256), in a working
-  paper (`docs/11-MISSING.md` for the four single-plugin repositories, and
+  paper (for the four single-plugin repositories, and
   the renamed account that makes three of them 404 under the name the
   scripts themselves use), and two were nowhere at all ''' cairo and pixman
   were identified from the directory names inside the tarballs. All of it
@@ -28,7 +28,7 @@
                    fallback in `tools/sclang/build.sh`, after PATH and
                    after the winget package directory. The setup script
                    installs both, so the fallback is never reached.
-    emforge/       `sysroot` and `probe` are what is left of a P0 spike
+    emforge/       `sysroot` and `probe` are what is left of an early spike
                    that asked whether emscripten-forge's prebuilt cairo
                    could be used. It could not ''' it needs a patched
                    2023-era emsdk ''' and cairo is built from source here.
@@ -57,7 +57,7 @@
 
 .PARAMETER PatchOnly
   Apply `patches/` to trees that are already here and do nothing else. For
-  a tree fetched before E9-97, when this script cloned without patching —
+  a tree fetched back when this script cloned without patching —
   re-cloning SuperCollider to apply a 70 KB diff would be a 500 MB
   download. A tree that already carries its patch is left alone.
 
@@ -137,7 +137,7 @@ function Get-Pins {
 # populated in the trees that were built here. Any other submodule in them
 # was not needed by anything this project compiles."
 #
-# E9-100: this script ran `submodule update --init --recursive` on every
+# this script ran `submodule update --init --recursive` on every
 # tree, which is the obvious thing and is wrong. `norns` declares seven
 # submodules — crone/softcut, third-party/{concurrentqueue,doctest,link,
 # lua-cjson} and two more — and none is compiled here: what this project
@@ -200,7 +200,7 @@ $downloads = @(
     Why  = "the FFT under SuperCollider's spectral UGens"
   },
   @{
-    # E9-268 — scsynth writes sound files (Buffer.write, Recorder, DiskOut)
+    # scsynth writes sound files (Buffer.write, Recorder, DiskOut)
     # with it. Built by tools/sclang/build-sndfile.sh, WAV/AIFF/CAF only.
     Name = "libsndfile"; File = "libsndfile-1.2.2.tar.xz"
     Url  = "https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz"
@@ -209,7 +209,7 @@ $downloads = @(
     Makes = "libsndfile\CMakeLists.txt"
     Why  = "libsndfile 1.2.2 (LGPL-2.1), so scsynth can write sound files"
   },
-  # E9-269 — libsndfile's codecs, so the server writes FLAC (o-o-o records
+  # libsndfile's codecs, so the server writes FLAC (o-o-o records
   # .flac), Ogg/Vorbis, Opus and mp3 too. Built by build-sndfile.sh.
   @{
     Name = "libogg"; File = "libogg-1.3.5.tar.xz"
@@ -261,7 +261,7 @@ $downloads = @(
     Why  = "LAME 3.100 (LGPL-2.0), for writing .mp3"
   },
   @{
-    # E9-275 — the `sox` program scripts run (sampswap, makebreakbeat,
+    # the `sox` program scripts run (sampswap, makebreakbeat,
     # zxcvbn, norman, paracosms). Debian's orig tarball for the package a
     # norns installs (14.4.2+git20190427), which is byte for byte the
     # 14.4.2 release: the same sha256.
@@ -302,7 +302,7 @@ $downloads = @(
 
 # --- the single-plugin repositories ----------------------------------------
 #
-# E9-36/E9-40, and finding them WAS the work: `ryleelyman` in the scripts'
+# Finding them WAS the work: `ryleelyman` in the scripts'
 # own URLs is a renamed account and answers 404 for all three oscillators.
 # The author is `robbielyman`. ByteBeat is a fourth repository again.
 #
@@ -388,20 +388,20 @@ $steps += [pscustomobject]@{
   Makes = (Join-Path $script:Vendor "sc-plugins-extra\PulsePTR")
   Why = "four single-plugin repositories: the PTR oscillators and ByteBeat"; Dl = $null
 }
-# E9-118 — fengari was a step here, copied from node_modules and patched to
+# fengari was a step here, copied from node_modules and patched to
 # 64-bit integers. It is not a step any more: `tools/lua53/build.sh` fetches
 # Lua 5.3.6 itself, by URL and sha256, and nothing resolves `fengari` in the
 # page. One tarball with one hash and no patch does not need a runbook.
 #
 # AND THE TREE IT LEFT BEHIND IS REMOVED HERE, because deleting the step did
-# not delete the folder. A machine that fetched fengari before E9-118 still
+# not delete the folder. A machine that fetched fengari while it was a step still
 # has `third_party/fengari`, PINS.md no longer names it, and `pins:check`
 # therefore reports a tree it does not know about and fails — on a machine
 # where nothing is wrong except that something was taken away. Nothing reads
 # it: no alias in `vite.config.ts`, no `patches/fengari.patch`, no import.
 $fengariLeftover = Join-Path $script:Vendor "fengari"
 if (Test-Path $fengariLeftover) {
-  Say "fengari: left over from before E9-118, and nothing reads it — removing" "Yellow"
+  Say "fengari: left over from before the move to PUC Lua, and nothing reads it — removing" "Yellow"
   if (-not $DryRun) { Remove-Item -Recurse -Force $fengariLeftover }
 }
 
@@ -425,9 +425,9 @@ if ($PatchOnly) {
     }
     if (Test-Path $patch) { $any = $true }
 
-    # SUBMODULES FIRST, because a tree fetched before E9-100 has seven of
-    # norns' initialised and PINS.md names none: `git diff` is clean either
-    # way, but the regenerated document is not.
+    # SUBMODULES FIRST, because a tree fetched by an older version of this
+    # script has seven of norns' initialised and PINS.md names none: `git
+    # diff` is clean either way, but the regenerated document is not.
     $hasSub = @(& git -C $dir submodule status 2>$null)
     $live = @($hasSub | Where-Object { $_ -notmatch '^-' })
     if (-not $script:SubTrees.Contains($p.Name) -and $live.Count -gt 0) {
@@ -439,9 +439,9 @@ if ($PatchOnly) {
     }
 
     # THEN, REGISTER WHATEVER IS UNTRACKED. A tree patched by an earlier
-    # run of this script — before E9-98 — has the new files on disk and
-    # invisible to `git diff`, which is a tree that LOOKS patched and
-    # regenerates a patch missing 42 of its 43 files. `git add -N` is
+    # run of this script — one that did not yet do this — has the new
+    # files on disk and invisible to `git diff`, which is a tree that LOOKS
+    # patched and regenerates a patch missing 42 of its 43 files. `git add -N` is
     # idempotent and respects .gitignore, so it is safe on a tree that has
     # also been built: SuperCollider's own .gitignore line 32 is `/build*`,
     # which is where `build-wasm/` goes.
@@ -464,7 +464,7 @@ if ($PatchOnly) {
     & git -C $dir apply $patch
     if ($LASTEXITCODE -ne 0) { Say ("$($p.Name): the patch did not apply") "Red"; exit 1 }
     # INTENT-TO-ADD, and without it the patch is half applied as far as
-    # anything that looks can tell. E9-98: 42 of the 43 files in
+    # anything that looks can tell. 42 of the 43 files in
     # `patches/mi-UGens.patch` are NEW files — the vendored Mutable
     # Instruments DSP — and `git apply` creates them untracked. `git diff`
     # does not report an untracked file, so `tools/pins.mjs` regenerated a
@@ -584,7 +584,7 @@ foreach ($s in $steps) {
 
     # THE PATCHES, WHICH ARE NOT OPTIONAL AND ARE EASY TO FORGET.
     #
-    # E9-97: this script did not apply them, and the first real run showed
+    # this script did not apply them, and the first real run showed
     # exactly why that matters. `build-nopreload.sh` stopped outright —
     # `lang/CMakeLists.txt has no SC_WASM_PRELOAD_CLASSLIB option` — but
     # the sclang build BEFORE it had already run for 72 seconds and said
@@ -603,7 +603,7 @@ foreach ($s in $steps) {
             exit 1
         }
         # INTENT-TO-ADD, and without it the patch is half applied as far as
-        # anything that looks can tell. E9-98: 42 of the 43 files in
+        # anything that looks can tell. 42 of the 43 files in
         # `patches/mi-UGens.patch` are NEW files — the vendored Mutable
         # Instruments DSP — and `git apply` creates them untracked. `git diff`
         # does not report an untracked file, so `tools/pins.mjs` regenerated a
@@ -656,7 +656,7 @@ foreach ($s in $steps) {
     $into = Join-Path $script:Vendor $d.Into
     if ($Force -and (Test-Path $into)) { Remove-Item -Recurse -Force $into }
     if (-not (Test-Path $into)) { New-Item -ItemType Directory -Force $into | Out-Null }
-    # E9-269 — `Exclude`: members left out, for an archive whose test files
+    # `Exclude`: members left out, for an archive whose test files
     # carry names Windows' tar cannot make (flac's are UTF-8: Prøve.flac,
     # Hebrew, an emoji). Nothing that is built.
     $ex = @()
@@ -680,7 +680,7 @@ foreach ($s in $steps) {
       }
     }
 
-    # The copy the publishing runbook's §3 tarball reads, under the name it
+    # The copy the publishing tarball reads, under the name it
     # reads it by — `cairo.tar.xz`, not `cairo-1.16.0.tar.xz`.
     $keep = Join-Path $script:Vendor $d.Keep
     if ((Resolve-Path $cache).Path -ne (Join-Path $script:Vendor $d.Keep)) {

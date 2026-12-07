@@ -1,4 +1,4 @@
-// maiden, phase 2: the play button, and the error that comes back.
+// maiden: the play button, and the error that comes back.
 //
 // WHAT MAIDEN DOES, copied rather than invented. `bound-edit-activity.js`
 // sends `norns.script.load("<the file you are editing>")` to the matron
@@ -14,7 +14,7 @@
 // showing — so loading from play mode pushes one cairo gstate per load and
 // never pops it. About twenty loads later the deeper stack leaves cairo's
 // tessellator too little wasm stack, a fill over a self-intersecting arc
-// overflows it, and the module traps (E5-27, found by the exerciser).
+// overflows it, and the module traps (found by the exerciser).
 // Twenty is a normal afternoon with a play button.
 //
 // HOW THE OUTCOME IS READ: from what norns already prints, and nothing

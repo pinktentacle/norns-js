@@ -1,4 +1,4 @@
-// E3-02 — the clock, on the audio thread.
+// the clock, on the audio thread.
 //
 // This file is the tail of the built worklet script: `tools/build-clock-worklet.mjs`
 // concatenates scheduler.js, ring.js and core.js in front of it and strips
@@ -6,7 +6,7 @@
 // script and an `import` there is a syntax error.
 //
 // The node is `{numberOfInputs: 1, numberOfOutputs: 0}` and attached to
-// nothing. That shape is measured, not guessed (E0-39a):
+// nothing. That shape is measured, not guessed:
 //
 //   * `{inputs: 0, outputs: 0}` THROWS — a node cannot have zero of both.
 //   * a node WITH an output is not pulled at all unless its output reaches
@@ -15,7 +15,7 @@
 //   * a zero-output node attached to nothing is pulled every single quantum,
 //     206,719 of 206,719 over ten minutes, with no `currentFrame` gap.
 //
-// So the zero-gain keep-alive that clock-timing.md §4.2 called for is both
+// So the zero-gain keep-alive that the clock design first called for is both
 // impossible for this node and unnecessary.
 
 class NornsClockProcessor extends AudioWorkletProcessor {
@@ -34,7 +34,7 @@ class NornsClockProcessor extends AudioWorkletProcessor {
     this.port.onmessage = (e) => this.command(e.data);
     // The port must be started explicitly when a handler is assigned through
     // addEventListener; `onmessage` starts it implicitly. Noted because the
-    // other spelling cost a debugging cycle in E0-24.
+    // other spelling cost a debugging cycle once.
   }
 
   command(m) {
@@ -94,7 +94,7 @@ class NornsClockProcessor extends AudioWorkletProcessor {
       // The ring is drained per animation frame, and `requestAnimationFrame`
       // DOES NOT RUN in a hidden or unfocused tab — measured: a tab that is
       // not fronted produced zero frames in 500 ms. The audio thread keeps
-      // counting there (E0-39a: 6m33s hidden at 0.999990x real time), so
+      // counting there (measured: 6m33s hidden at 0.999990x real time), so
       // without this every metro and every clock resume would queue up
       // silently until the tab came back, which is the exact failure the
       // whole frame-counting design exists to avoid.
@@ -116,8 +116,8 @@ class NornsClockProcessor extends AudioWorkletProcessor {
   process() {
     // `currentFrame` is the only reliable clock in here. The gap between
     // calls is normally exactly one quantum; anything else is a stall, and
-    // measuring it rather than assuming 128 is what let E0-39a prove there
-    // were none.
+    // measuring it rather than assuming 128 is what let the early clock
+    // measurements prove there were none.
     // An empty ring means the main thread has caught up, so the next event
     // may wake it again.
     if (this.ring && Atomics.load(this.ring.idx, 0) === Atomics.load(this.ring.idx, 1)) {
@@ -134,7 +134,7 @@ class NornsClockProcessor extends AudioWorkletProcessor {
     this.fired.length = 0;
     this.metros.tick(this.core.time, this.fired);
     for (let i = 0; i < this.fired.length; i += 2) {
-      // E9-200 — the fourth number was always zero. It is the audio time
+      // the fourth number was always zero. It is the audio time
       // of this block now, so the page can say how long delivery took.
       this.emit(EV_METRO, this.fired[i], this.fired[i + 1], currentTime);
     }

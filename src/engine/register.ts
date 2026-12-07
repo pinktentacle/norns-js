@@ -1,7 +1,7 @@
-// E4-01 / E4-04 / E4-05 / E4-06 / E4-12 — bind sclang and scsynth to `_norns`.
+// bind sclang and scsynth to `_norns`.
 //
 // 11 of the 178 go over OSC to sclang, and they are the only ones that do:
-// p1-api-plan §0.3 established that `crone` is compiled INTO matron at this
+// it was established that `crone` is compiled INTO matron at this
 // revision, so `level_*`, `cut_*`, `tape_*`, `rev_*` and `comp_*` are an
 // in-process command queue and not OSC at all. Sending them to sclang would
 // be a whole subsystem addressed to the wrong place.
@@ -37,7 +37,7 @@ export interface RegisterEngineOptions {
   readonly log?: (line: string) => void;
   /** Called the first time the boot gate fires, for the UI. */
   readonly onReady?: () => void;
-  /** A script asked for an engine by name (E9-222). */
+  /** A script asked for an engine by name. */
   readonly onLoadEngine?: (name: string) => void;
   /**
    * Loads sound files into scsynth's buffers. Without it, `Buffer.read`
@@ -53,7 +53,7 @@ export interface RegisterEngineOptions {
       pick?: readonly number[],
     ): Promise<unknown>;
   };
-  /** A sound file's samples into sclang, for `SoundFile.readData` (E9-251). */
+  /** A sound file's samples into sclang, for `SoundFile.readData`. */
   readonly soundData?: {
     serve(path: string, raw: string): Promise<void>;
     release(raw: string): void;
@@ -119,7 +119,7 @@ export function registerEngine(
    * thing that clears it is `did_engine_load`. So a single load that never
    * reports does not fail one script -- it wedges every script loaded
    * afterwards, for the rest of the session, with no error anywhere. That is
-   * what it looked like in the E5-18 sweep: twenty scripts in a row reported
+   * what it looked like in an early sweep: twenty scripts in a row reported
    * no init, several of which had passed minutes earlier.
    *
    * `NornsJsEngineLoadGuard.sc` already catches a throwing `alloc`, but it
@@ -221,7 +221,7 @@ export function registerEngine(
       return;
     }
 
-    // E9-251 — `SoundFile.readData` asked for a file's samples, or is done
+    // `SoundFile.readData` asked for a file's samples, or is done
     // with them. See src/engine/sound-data.ts.
     if (address === "/norns-js/soundfile/data") {
       const path = String(args[0] ?? "");
@@ -251,10 +251,10 @@ export function registerEngine(
 
     switch (address) {
       case "/crone/ready":
-        // E4-04, the real boot gate. Until this fires, norns renders a menu
+        // The real boot gate. Until this fires, norns renders a menu
         // but is not running: `startup_status.ok` loads the last script,
         // starts the VU and tape polls, and asks for the engine report
-        // (core/startup.lua:80-90). The P0 spike never called it, which is
+        // (core/startup.lua:80-90). The early spike never called it, which is
         // why "26 distinct functions at boot" was a floor and not a ceiling.
         if (state.ready) return;
         state.ready = true;
@@ -281,7 +281,7 @@ export function registerEngine(
         touchLoadWatchdog();
         return;
       case "/report/commands/entry":
-        // (index, name, format). The FORMAT is the load-bearing part: §4.8.
+        // (index, name, format). The FORMAT is the load-bearing part.
         commandScratch.push({ name: String(args[1] ?? ""), format: String(args[2] ?? "") });
         touchLoadWatchdog();
         return;
@@ -353,7 +353,7 @@ export function registerEngine(
   });
 
   registry.implement("send_command", (idx, ...rest) => {
-    // §4.8, the sharpest edge in the whole surface. `send_command` takes a
+    // The sharpest edge in the whole surface. `send_command` takes a
     // 1-BASED INDEX into the command table built from /report/commands/entry,
     // and coerces each argument by the STORED FORMAT STRING. Forwarding
     // arguments without consulting the format sends floats where the engine
@@ -382,9 +382,9 @@ export function registerEngine(
     toSclang(`/command/${cmd.name}`, coerced);
   });
 
-  // --- polls (E4-06) ---------------------------------------------------
+  // --- polls ---------------------------------------------------
   // These four go over OSC to sclang. The other six — poll_start_vu and the
-  // rest — belong to the worklet and are E4-09.
+  // rest — belong to the worklet and are handled there.
   //
   // THE INDEX IS 1-BASED COMING IN AND 0-BASED GOING OUT, and missing that
   // meant no poll in this project ever delivered a value to a script.
@@ -427,7 +427,7 @@ export function registerEngine(
   registry.implement("audio_pitch_on", () => toSclang("/crone/pitch/on"));
   registry.implement("audio_pitch_off", () => toSclang("/crone/pitch/off"));
 
-  // E9-112 — THE AUDIO LOAD, FROM THE SERVER THAT KNOWS IT.
+  // THE AUDIO LOAD, FROM THE SERVER THAT KNOWS IT.
   //
   // Stubbed at `0.0` until now, with a note saying a real value would come
   // from the worklet. It does not have to: scsynth measures its own DSP
@@ -441,7 +441,7 @@ export function registerEngine(
   // a server that is doing almost nothing.
   registry.implement("audio_get_cpu_load", () => [host.status.avgCpu]);
 
-  // --- the virtual port graph (E4-12) ----------------------------------
+  // --- the virtual port graph ----------------------------------
   //
   // There is no JACK, but there IS a real graph to model: `core/audio.lua`
   // uses these to track SuperCollider's connections across restarts, and
@@ -471,7 +471,7 @@ export function registerEngine(
   });
 
   /**
-   * The startup handshake (E4-04).
+   * The startup handshake.
    *
    * `/crone/ready` is only ever sent in REPLY to `/ready` (Crone.sc:214), so
    * nothing arrives unless matron asks — and matron asks in a loop:

@@ -1,4 +1,4 @@
-// E6-08 — a zip reader and writer, because a tree has to be able to leave.
+// a zip reader and writer, because a tree has to be able to leave.
 //
 // Everything a user makes here lives in one origin's storage: a script they
 // wrote, the psets they saved, a tape they recorded. Clear the site data and

@@ -1,4 +1,4 @@
-// E9-239 — osc.send to localhost reaches the programs on this norns.
+// osc.send to localhost reaches the programs on this norns.
 
 import { describe, expect, it } from "vitest";
 import { NornsRegistry } from "../src/norns/registry.js";
@@ -39,7 +39,7 @@ describe("osc.send to localhost", () => {
     expect(logs).toEqual([]);
   });
 
-  // E9-274 — as weaver.cc's _osc_send types them.
+  // as weaver.cc's _osc_send types them.
   it("types the arguments as matron does: numbers as floats, booleans and nil kept", () => {
     const { send, local } = setup();
     send(["localhost", "57120"], "/hs010/note_on", [36, 0.875, false, true, null, "s"]);

@@ -1,4 +1,4 @@
-// E5-02 — the grid device: a port of `struct dev_monome` and
+// the grid device: a port of `struct dev_monome` and
 // `device_monome.cc`.
 //
 // matron keeps the LED state itself, in `uint8_t data[4][64]` — four 8×8
@@ -15,8 +15,8 @@
 //   * a relative write IS clamped to [0, 15]. The asymmetry is upstream's and
 //     scripts are written against it.
 //
-// THE TRANSPORT BOUNDARY IS ONE CALL. The single most useful fact in
-// research/grid-design.md: matron only ever emits `monome_led_level_map` and
+// THE TRANSPORT BOUNDARY IS ONE CALL. The single most useful fact about
+// the grid: matron only ever emits `monome_led_level_map` and
 // `monome_led_intensity`. Never `led_set`, `led_all`, `led_row`, `led_col`.
 // So the entire LED output of a norns grid is "here is an 8×8 quad of 4-bit
 // levels at this offset", plus a global intensity — which is why
@@ -124,7 +124,7 @@ export class GridDevice {
    * 16)` goes dark.
    */
   setLed(x: number, y: number, z: number, rel: boolean): void {
-    // E9-204 — THE TURNED SIZE, not the descriptor's. A 16x8 turned a
+    // THE TURNED SIZE, not the descriptor's. A 16x8 turned a
     // quarter is 8 wide and 16 tall to the script, and this compared
     // against 16 and 8: every LED of its lower half was refused and
     // `g:led(9, 1)` was accepted for a column that is not there. Found by

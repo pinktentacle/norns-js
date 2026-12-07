@@ -1,6 +1,6 @@
 // norns-js: a /b_write never reaches scsynth, because it kills it.
 //
-// E9-218. Reported from a Pixel as "no sound in hachi", and hachi was not
+// Reported from a Pixel as "no sound in hachi", and hachi was not
 // the cause: the server had died two scripts earlier, when dronecaster's
 // K2 started a recording. From then on every SynthDef went unacknowledged
 // ("the server has stopped completing /d_recv"), so the next script
@@ -34,7 +34,7 @@
 // `/b_alloc` — and whose reply only refreshes what the client already
 // knows of the buffer.
 //
-// E9-268 — AND NOW THE SERVER WRITES IT ITSELF. scsynth is built with
+// AND NOW THE SERVER WRITES IT ITSELF. scsynth is built with
 // libsndfile (tools/sclang/build-sndfile.sh), so `/b_write` is the real
 // command again: Buffer.write, Recorder (whose `/b_alloc` carries a
 // `/b_write` left open for DiskOut) and DiskOut. The page carries the file

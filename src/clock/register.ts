@@ -1,4 +1,4 @@
-// E3-01 / E3-04 / E3-05 / E3-10 — bind the clock to the `_norns` boundary.
+// bind the clock to the `_norns` boundary.
 //
 // 25 of the 178: 16 `clock_*`, 3 `metro_*`, and the 6 time functions. Ten of
 // the sixteen are honest stubs and say so by name.
@@ -11,7 +11,7 @@ export interface ClockRegisterOptions {
   readonly onStub?: (name: string, why: string) => void;
   /** `clock_set_source`, 0-based as `clock.lua` sends it. */
   readonly onSource?: (source: ClockSource) => void;
-  /** `clock_crow_in_div` — how many of crow's pulses make a beat. E9-206. */
+  /** `clock_crow_in_div` — how many of crow's pulses make a beat. */
   readonly onCrowDiv?: (div: number) => void;
 }
 
@@ -43,7 +43,7 @@ export const CLOCK_STUBS: Readonly<Record<string, string>> = {
   clock_link_set_start_stop_sync: "Ableton Link needs UDP multicast",
   clock_link_get_number_of_peers: "Ableton Link needs UDP multicast; zero peers is true",
   // `clock_set_source` is NOT here any more: internal and midi both work.
-  // `clock_crow_in_div` came out in E9-206: crow is reached over a serial
+  // `clock_crow_in_div` came out too: crow is reached over a serial
   // port now, and its pulses drive the clock as they do on a norns.
 };
 
@@ -61,7 +61,7 @@ export function registerClock(
   });
 
   // Upstream's profiling timers, in nanoseconds and one value each —
-  // `boot-contract.md` said `(s, us)` and was wrong (p1-api-plan §0.2).
+  // an earlier note said `(s, us)` and was wrong.
   // Nothing under `lua/` calls either; they are script-facing.
   let cpuMark = 0;
   let wallMark = 0;

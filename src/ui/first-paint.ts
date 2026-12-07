@@ -1,5 +1,5 @@
 /**
- * E9-164 — YIELD FOR A FRAME, BUT NOT FOR EVER.
+ * YIELD FOR A FRAME, BUT NOT FOR EVER.
  *
  * `startAudio()` begins by waiting for one `requestAnimationFrame`, and
  * the reason is sound: everything after it is a single unbroken run of

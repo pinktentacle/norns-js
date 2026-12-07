@@ -59,7 +59,7 @@ export const LUA_PATCHES: readonly LuaPatch[] = [
       '      local out = {}' + '\n' +
       "      for i = 1, select('#', ...) do" + '\n' +
       '        local s = tostring((select(i, ...)))' + '\n' +
-      '        -- E9-117: two spellings, because two interpreters. fengari' + '\n' +
+      '        -- Two spellings, because two interpreters. fengari' + '\n' +
       '        -- wrote Infinity; PUC Lua writes inf, which is what hardware' + '\n' +
       '        -- writes too. Neither one is a Lua literal.' + '\n' +
       '        s = s:gsub("= %-Infinity", "= -math.huge")' + '\n' +
@@ -68,7 +68,7 @@ export const LUA_PATCHES: readonly LuaPatch[] = [
       '        s = s:gsub("= inf", "= math.huge")' + '\n' +
       '        s = s:gsub("= NaN", "= 0/0")' + '\n' +
       '        s = s:gsub("= %-?nan", "= 0/0")' + '\n' +
-      "        -- E9-244: a quote inside a quoted value: the folder of" + '\n' +
+      "        -- A quote inside a quoted value: the folder of" + '\n' +
       "        -- \"carter's delay\", or a MIDI device named that way." + '\n' +
       "        local k, v = s:match(\"^([%w_%.%[%]]+ = )'(.*)'\\n$\")" + '\n' +
       "        if k ~= nil and v:find(\"'\", 1, true) then s = k .. string.format(\"%q\", v) .. \"\\n\" end" + '\n' +
@@ -107,7 +107,7 @@ export const LUA_PATCHES: readonly LuaPatch[] = [
       "the one that sets the param to the STRING. The next controlspec.unmap " +
       "then does math.max on it: \"attempt to compare string with number\", " +
       "out of params:read, before the script's init has finished. Invisible " +
-      "until E6-01 made PSETs survive a reload. Writing inf and -inf also " +
+      "until PSETs were made to survive a reload. Writing inf and -inf also " +
       "means a PSET written here can be read by a real norns",
   },
   {
@@ -116,7 +116,7 @@ export const LUA_PATCHES: readonly LuaPatch[] = [
     find: "   _norns.cut_reset()",
     replace:
       "   _norns.cut_reset()" + "\n" +
-      "   -- norns-js (E9-257): the input filter's cutoff back to SC.defaults()." + "\n" +
+      "   -- norns-js: the input filter's cutoff back to SC.defaults()." + "\n" +
       "   for i = 1, SC.VOICE_COUNT do SC.pre_filter_fc(i, 16000) end",
     why:
       "a script that turned the input filter down silenced the next script's " +

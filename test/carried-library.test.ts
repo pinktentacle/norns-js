@@ -1,11 +1,11 @@
-// E9-203 — a library asked for as the script's own file, and not shipped.
+// a library asked for as the script's own file, and not shipped.
 //
 // `metronome.lua:24` is `require "metronome/lib/nb"`. Its repository has two
 // files on every branch, README.md and metronome.lua: no `lib/`, so the
 // script cannot start, here or on a norns. The library is real — sixolet/nb,
 // which eight catalogue scripts carry as a submodule.
 //
-// E9-73 declined to fix this by copying `nb.lua` into the script's folder:
+// We declined to fix this by copying `nb.lua` into the script's folder:
 // that is writing a file into somebody's script that they did not ship. This
 // does not. The library is installed beside the script, as itself, and the
 // `require` is answered from there when nothing else has found it.

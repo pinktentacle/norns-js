@@ -1,4 +1,4 @@
-// E9-233 — softcut's voices and buffers cross from Lua's 1-based numbering
+// softcut's voices and buffers cross from Lua's 1-based numbering
 // to crone's 0-based one in exactly the places matron makes them cross.
 
 import fs from "node:fs";

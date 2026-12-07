@@ -1,4 +1,4 @@
-// E9-149 — the self-profiler's two decisions, which are both pure.
+// the self-profiler's two decisions, which are both pure.
 //
 // Starting a `Profiler` needs a browser and a `Document-Policy` header, so
 // that half is exercised in the page. What is here is what turns a URL
@@ -96,7 +96,7 @@ describe("reading a trace", () => {
   });
 });
 
-// E9-159 — the percentages need their denominator beside them.
+// the percentages need their denominator beside them.
 //
 // Two traces taken on a page that was 96% idle reported 39% and 10% self
 // time for the string path into Lua. Read as "half this page", acted on,
@@ -134,7 +134,7 @@ describe("what the percentages are of", () => {
   });
 });
 
-// E9-200 — a profile is read one phase at a time, and a hot function is
+// a profile is read one phase at a time, and a hot function is
 // only half an answer without the thing that called it.
 describe("one span of a trace, and who was calling", () => {
   const trace = {

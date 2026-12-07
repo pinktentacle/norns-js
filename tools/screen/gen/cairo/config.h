@@ -2,7 +2,7 @@
  *
  * Replaces what cairo's ./configure would generate. Derived by enumerating
  * every #undef in cairo-1.16.0/config.h.in and deciding each one for the
- * Emscripten sysroot. See research/screen.md.
+ * Emscripten sysroot.
  *
  * cairo 1.16.0 is chosen deliberately: it is the version in Debian bullseye,
  * i.e. the one real norns hardware runs.
@@ -85,7 +85,7 @@
 #define HAVE_FT_GLYPHSLOT_OBLIQUE 1
 #define HAVE_FT_LOAD_SFNT_TABLE 1
 #define HAVE_FT_LIBRARY_SETLCDFILTER 1
-/* CORRECTED 2026-11-09 (E0-17). The comment here used to say emscripten
+/* CORRECTED 2026-11-09. The comment here used to say emscripten
  * shipped an OLD freetype port and that these APIs were missing. That was
  * true of emsdk 3.1.61; it is false now. emsdk 4.0.18 fetches upstream
  * FreeType at VER-2-13-3 (tools/ports/freetype.py:8) — NEWER than the
@@ -94,7 +94,7 @@
  * They stay off because they are inert, not because they are absent: every
  * path they guard sits behind FT_Get_MM_Var(), which needs an `fvar` table,
  * and none of the 26 TTFs in norns' resources has one. Verified by reading
- * the font binaries. See research/screen-fidelity.md. */
+ * the font binaries. */
 /* #undef HAVE_FT_GET_VAR_DESIGN_COORDINATES */
 /* #undef HAVE_FT_DONE_MM_VAR */
 /* X11-specific FreeType helper, absent and unwanted. */

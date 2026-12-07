@@ -1,4 +1,4 @@
-// E5-02 — the device registry, and the two callbacks that tell Lua about it.
+// the device registry, and the two callbacks that tell Lua about it.
 //
 // A port of `dev_list` plus the weaver glue. Small, but two of its rules are
 // load-bearing:

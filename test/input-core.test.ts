@@ -1,4 +1,4 @@
-// E2-08 — the input edge cases.
+// the input edge cases.
 //
 // Each of these is a way for input to go wrong that leaves no trace on screen:
 // a stuck key is a norns that believes K1 is held forever, a doubled

@@ -38,8 +38,7 @@
 //
 // NOT RUN ON A STEAM DECK. The indices are the W3C standard mapping and the
 // behaviour is covered by tests over synthetic frames, but no part of this
-// has met the hardware. `docs/14-STEAM-DECK.md` is what has to happen before
-// it can — including the setting that decides whether any of these indices
+// has met the hardware. Things have to happen before it can — including the setting that decides whether any of these indices
 // arrive at all: a non-Steam shortcut gets the DESKTOP layout by default,
 // where the sticks are a mouse and `getGamepads()` returns nothing.
 

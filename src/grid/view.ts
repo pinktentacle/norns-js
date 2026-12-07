@@ -1,4 +1,4 @@
-// E5-01 / E5-03 / E5-05 — the on-screen grid: a transport that is a canvas.
+// the on-screen grid: a transport that is a canvas.
 //
 // It is a `GridTransport` like any other, which is the point: the device
 // does not know it is being drawn rather than lit, and a WebSocket grid or a
@@ -14,7 +14,7 @@
 // `refresh()`, so an idle script costs nothing and a 60 fps one costs sixty
 // redraws. There is no animation loop here.
 //
-// AND ONLY A PRESENT THAT CHANGED SOMETHING (E9-199). A script refreshing
+// AND ONLY A PRESENT THAT CHANGED SOMETHING. A script refreshing
 // the picture it already showed is repainted once a second and not at all
 // in between; see `ledLevelMap`.
 
@@ -41,7 +41,7 @@ export interface GridViewOptions {
 }
 
 /**
- * E9-199 — how long an unchanged picture may go without being repainted.
+ * how long an unchanged picture may go without being repainted.
  *
  * A present that changes nothing is not drawn (see `ledLevelMap`), and
  * this is the bound on that: a script that keeps refreshing gets one real
@@ -69,7 +69,7 @@ export class GridView implements GridTransport {
   private originX = 0;
   private originY = 0;
   private readonly clock: () => number;
-  /** When the canvas was last really painted. E9-199. */
+  /** When the canvas was last really painted. */
   private paintedAt = -Infinity;
   private drawnFrames = 0;
   private skippedFrames = 0;
@@ -95,7 +95,7 @@ export class GridView implements GridTransport {
     this.clock = opts.now ?? (() => globalThis.performance?.now() ?? Date.now());
     this.attachPointer();
     /**
-     * E9-199 — A CANVAS THE BROWSER EMPTIED IS REPAINTED WHEN IT SAYS SO.
+     * A CANVAS THE BROWSER EMPTIED IS REPAINTED WHEN IT SAYS SO.
      *
      * A 2d context can be lost — the GPU process restarting is the usual
      * reason — and comes back blank. A script that refreshed thirty times
@@ -142,7 +142,7 @@ export class GridView implements GridTransport {
       if (this.levels[at] !== before) changed = true;
     }
     /**
-     * E9-199 — A PRESENT THAT CHANGES NOTHING IS NOT DRAWN.
+     * A PRESENT THAT CHANGES NOTHING IS NOT DRAWN.
      *
      * `GridDevice.refresh()` sends a quad whenever a script TOUCHED it,
      * not when it changed it, and the idiom is `g:all(0)`, draw,
@@ -151,7 +151,7 @@ export class GridView implements GridTransport {
      * canvas; `takt` 227 of 227, `orca` 48 of 48, `foulplay` 88 of 120.
      * Each was a clear and 128 blits to arrive at the same pixels.
      *
-     * THIS IS NOT THE PARTIAL REPAINT. E9-163 repainted a region and
+     * THIS IS NOT THE PARTIAL REPAINT. That one repainted a region and
      * shipped broken, and `drawNow` still explains why that is not coming
      * back. This is all or nothing: either the whole-canvas paint that was
      * always done, or no paint because it would produce what is there.
@@ -216,7 +216,7 @@ export class GridView implements GridTransport {
   }
 
   /**
-   * E9-157 / E9-162 — EVERY KEY IS A SPRITE, because there are only
+   * EVERY KEY IS A SPRITE, because there are only
    * thirty-two of them.
    *
    * A `?profile=90` from a Pixel 9 Pro playing `kolor`, after
@@ -235,7 +235,7 @@ export class GridView implements GridTransport {
    * three paths, and filled and stroked them — sixty-four times a
    * refresh.
    *
-   * E9-157 cached the UNLIT key, since most of a grid is dark and every
+   * The first fix cached the UNLIT key, since most of a grid is dark and every
    * dark key is identical. The next profile said that was half an answer:
    * `kolor` lights most of its surface, `key` was still 19.8% self, and
    * the long way was still being taken for eighty keys out of a hundred
@@ -316,7 +316,7 @@ export class GridView implements GridTransport {
   // --- drawing ----------------------------------------------------------
 
   /**
-   * E9-149 — TIMED, because a log said the cost was not in Lua.
+   * TIMED, because a log said the cost was not in Lua.
    *
    * 17 seconds of a pinned main thread on a Pixel, and the callback
    * account came to 978 ms of it — under six per cent. What is left is
@@ -329,13 +329,13 @@ export class GridView implements GridTransport {
    * of leaving a hole where the answer should be.
    */
   /**
-   * E9-162 — ONE DRAW PER FRAME, NOT ONE PER QUAD.
+   * ONE DRAW PER FRAME, NOT ONE PER QUAD.
    *
    * `GridDevice.refresh()` sends one `ledLevelMap` per DIRTY QUAD, and a
    * 16x8 grid is two quads. The universal script idiom is `g:all(0)`,
    * draw, `g:refresh()` — which dirties both. So every refresh redrew all
-   * 128 keys TWICE, and a 256-key grid four times. Measured on the bench
-   * at `spike/grid-bench.html`: `drawsPerRefresh: 2`.
+   * 128 keys TWICE, and a 256-key grid four times. Measured on a bench:
+   * `drawsPerRefresh: 2`.
    *
    * It also put the redraw rate under the script's control rather than
    * the display's. A script that refreshes faster than the screen can
@@ -397,7 +397,7 @@ export class GridView implements GridTransport {
     const r = pad * 0.22;
 
     /**
-     * E9-160 — THE HELD SET IS BUILT ONCE, not once per cell.
+     * THE HELD SET IS BUILT ONCE, not once per cell.
      *
      * This loop asked `[...this.held.values()].includes(i)` for every
      * cell: a fresh array from a Map, and a linear scan of it, 64 or 128
@@ -412,9 +412,9 @@ export class GridView implements GridTransport {
     const heldNow = this.held.size === 0 ? null : new Set(this.held.values());
 
     /**
-     * E9-168 — AND EVERY CELL, EVERY FRAME. The partial repaint is gone.
+     * AND EVERY CELL, EVERY FRAME. The partial repaint is gone.
      *
-     * E9-163 repainted only the cells whose appearance had changed,
+     * It repainted only the cells whose appearance had changed,
      * clipped to the region it cleared. It was measured at 128 blits
      * down to 49.7 for a moving playhead, verified against a
      * from-scratch paint, and SHIPPED BROKEN: the verification walked a
@@ -423,7 +423,7 @@ export class GridView implements GridTransport {
      * was barely taken. It reported 0 differing pixels of 180,000 and
      * was right about nothing.
      *
-     * `spike/grid-steps.html` compares after EVERY step, with steps of
+     * A stricter check compares after EVERY step, with steps of
      * one and two cells, which is where a bounding box and a clip have
      * to be correct. Thirteen of its sixteen steps differed, by 20,254
      * pixels for a single-cell change, at up to 253 of 255 — visible as
@@ -453,7 +453,7 @@ export class GridView implements GridTransport {
         const down = this.latched.has(i) || (heldNow !== null && heldNow.has(i));
         const px = this.originX + x * c;
         const py = this.originY + y * c;
-        // E9-162 — THERE ARE ONLY 32 KEYS. See `spriteFor`.
+        // THERE ARE ONLY 32 KEYS. See `spriteFor`.
         const s = this.spriteFor(level, down);
         if (s !== null) {
           ctx.drawImage(s.img, px - s.m, py - s.m);

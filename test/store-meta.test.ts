@@ -1,4 +1,4 @@
-// E9-209 — what the store knows beyond the catalogue: stars and dates from
+// what the store knows beyond the catalogue: stars and dates from
 // GitHub, shipped, kept and asked for again; and how a script that will
 // not work here is told apart from one that only needs something done.
 //

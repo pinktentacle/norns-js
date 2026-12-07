@@ -1,4 +1,4 @@
-// E9-72 — how many files an install will take, and who decides.
+// how many files an install will take, and who decides.
 //
 // It was a constant, 400, with a comment calling anything bigger "a sample
 // library wearing a script's hat". Measured against the catalogue, that
@@ -51,7 +51,7 @@ describe("the install file limit", () => {
   });
 
   it("takes a repository the old 400 refused", async () => {
-    // mosaic-sized. This threw before E9-72.
+    // mosaic-sized. This threw before the limit was measured rather than guessed.
     await expect(install(1209)).resolves.toBeTruthy();
   });
 
@@ -131,7 +131,7 @@ describe("the setting behind it", () => {
   });
 });
 
-// E9-140 — "installed" has to mean on disk.
+// "installed" has to mean on disk.
 //
 // Reported from a Pixel 9 Pro: `tmi` would not load because
 // `kolor/lib/lattice.lua` was missing from a `kolor` that was installed.
@@ -193,7 +193,7 @@ describe("an install is not finished until it is durable", () => {
   });
 });
 
-// E9-261 — the audio an install will take, the same way.
+// the audio an install will take, the same way.
 describe("the install audio limit", () => {
   const store = (): Record<string, string> => ({});
   const storageOf = (back: Record<string, string>) => ({

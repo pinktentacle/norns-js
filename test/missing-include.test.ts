@@ -1,4 +1,4 @@
-// E9-109 — `tmi` would not load, and the page would not say why.
+// `tmi` would not load, and the page would not say why.
 //
 // Reported from a phone (user, 2026-11-18). Reproduced here on localhost by
 // removing `kolor` from a tree that had `tmi` in it, which gives exactly the

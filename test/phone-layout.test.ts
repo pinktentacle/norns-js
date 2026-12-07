@@ -1,4 +1,4 @@
-// E9-110 — what a phone does to a page built on a desk.
+// what a phone does to a page built on a desk.
 //
 // Four screenshots from a Pixel 9 Pro (user, 2026-11-18), and four
 // separate faults in them. Every one was measured in the page at 375 CSS
@@ -112,6 +112,42 @@ describe("maiden, on a screen too narrow for three columns", () => {
 
   it("closes the tree when a file is chosen, which is the point of an overlay", () => {
     expect(panel).toMatch(/if \(narrow\(\)\) showSide\(false\);/);
+  });
+
+  it("draws the tree OVER the editor's gutter, not under it", () => {
+    // From a phone (user, 2026-12-07): Ace's gutter is `z-index: 4` and
+    // the overlay 3, so the line numbers were painted across the start of
+    // every name in the tree (`aud|io`, `cod|e`). The editor's column is a
+    // stacking context of its own, so nothing Ace stacks can leave it.
+    // Measured at 412px: elementFromPoint over the gutter was the tree row.
+    expect(rule(".mdn-main")).toMatch(/isolation:\s*isolate/);
+    expect(narrow()).toMatch(/\.mdn-side\s*\{[^}]*z-index:\s*3/);
+  });
+
+  it("can be put away without choosing a file", () => {
+    // The overlay covers the `files` button that opened it: the rail's
+    // file button toggles it, and a touch on the editor beside it closes it.
+    expect(panel).toMatch(/if \(activity === "edit" && narrow\(\)\) showSide\(side\.hidden === true\);/);
+    expect(panel).toMatch(/main\.addEventListener\(\s*"pointerdown"/);
+  });
+
+  it("can eval with no Ctrl-Enter, from the touch menu, whole lines", () => {
+    // Ace's touch menu runs the command its button names; ours is put in
+    // each time Ace rebuilds the open menu. Whole lines, because a long
+    // press selects one word. Measured at 412px: one button per opening,
+    // `eval one 42` for a press on `print`, `Eval 2 lines` for two.
+    expect(panel).toContain('const EVAL_LINES = "evalLines";');
+    expect(panel).toContain("editor.commands.addCommand({ name: EVAL_LINES, exec: () => evalLines() });");
+    expect(panel).toMatch(/b\.setAttribute\("action", EVAL_LINES\);/);
+    expect(panel).toMatch(/editor\.session\.getLines\(first, last\)/);
+  });
+
+  it("can save with no Ctrl-S, and asks about unsaved work where it can be seen", () => {
+    // `run` saves, but refuses anything that is not a script: an edited
+    // lib file could not be kept from a phone. And the question for an
+    // unsaved tab was in the tree, which a phone has put away by then.
+    expect(panel).toContain('saveButton.addEventListener("click", () => save()');
+    expect(panel).toContain("(side.hidden ? exitAsk : ask).confirm(");
   });
 
   it("puts the catalogue row's controls on a line of their own", () => {

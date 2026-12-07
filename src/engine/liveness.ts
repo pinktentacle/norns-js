@@ -1,7 +1,7 @@
-// E9-219 — a dead audio server is said, on the page, and can be restarted.
+// a dead audio server is said, on the page, and can be restarted.
 //
 // HOW IT DIED SILENTLY. On a Pixel, a recording in dronecaster killed
-// scsynth (E9-218). Nothing said so: the next script loaded, drew its
+// scsynth. Nothing said so: the next script loaded, drew its
 // screen and made no sound, and the only trace was a log line nobody had
 // open — "the server has stopped completing /d_recv" — written only once a
 // SynthDef happened to be sent. A user reported "no sound in hachi", and
@@ -17,8 +17,9 @@
 //     notices either one gone.
 //
 // ONLY WHILE AN ANSWER IS OWED. The `/sync` is completed on the audio
-// thread, so a suspended context — a hidden page stopped by E9-182, or the
-// browser waiting for a first touch — answers nothing and is not dead. A
+// thread, so a suspended context — a hidden page stopped because it was
+// woken too seldom to keep time, or the browser waiting for a first touch —
+// answers nothing and is not dead. A
 // probe that was in flight when the page went away is not counted.
 
 export interface LivenessOptions {

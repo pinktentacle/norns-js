@@ -1,6 +1,6 @@
 /*
  * tools/screen/fingerprint.c -- reproducible rendering fingerprint for the
- * norns 128x64 screen.  (backlog E0-17)
+ * norns 128x64 screen.
  *
  * The point of this file is NOT to draw something pretty. It is to produce a
  * byte-identical, human-diffable transcript of what cairo+FreeType put on the

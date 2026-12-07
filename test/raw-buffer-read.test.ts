@@ -1,4 +1,4 @@
-// E9-260 — `/b_read*` sent to the server by hand, done by the page.
+// `/b_read*` sent to the server by hand, done by the page.
 
 import { describe, expect, it } from "vitest";
 import { encodeMessage } from "../src/engine/osc.js";

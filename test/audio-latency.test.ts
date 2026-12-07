@@ -1,4 +1,4 @@
-// E9-163 — the floor under every key you press.
+// the floor under every key you press.
 //
 // The user's first priority for this project is sound: fidelity, and no
 // delay between a gesture and what it does. Nothing here had ever asked
@@ -64,7 +64,7 @@ describe("what the device adds", () => {
   });
 });
 
-// E9-202 — a Pixel was told 29 ms while it was playing 52 ms late.
+// a Pixel was told 29 ms while it was playing 52 ms late.
 describe("what the browser measured", () => {
   it("gives the measured figure as the floor, and the estimate beside it", () => {
     const line = describeMeasuredLatency(0.052, 0.024);

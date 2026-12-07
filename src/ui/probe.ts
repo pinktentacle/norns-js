@@ -1,5 +1,5 @@
 /**
- * E9-200 — EVERYTHING A PROFILE HAS TO CARRY BACK, IN ONE PLACE.
+ * EVERYTHING A PROFILE HAS TO CARRY BACK, IN ONE PLACE.
  *
  * Four releases went out to a phone to change what the instruments said.
  * Each answered the question that had just been asked and left the next
@@ -77,7 +77,7 @@ const trim = (v: number): string => {
  *
  * EMPTY BUCKETS ARE LEFT OUT and an empty histogram says so in a word. A
  * row of zeros is a line nobody reads to the end, and "none" cannot be
- * mistaken for a reading of zero — which is the mistake E9-180 was.
+ * mistaken for a reading of zero — which is a mistake already made once.
  */
 export function sayHist(h: Hist, unit = "ms"): string {
   if (h.n === 0) return "none";
@@ -512,7 +512,7 @@ export interface ProbeSources {
   readonly audio: () => unknown;
   /** Presents drawn and skipped by the grid view, cumulative. */
   readonly grid: () => { drawn: number; skipped: number } | null;
-  /** The same for the arc's view, when one is attached. E9-207. */
+  /** The same for the arc's view, when one is attached. */
   readonly arc?: () => { drawn: number; skipped: number } | null;
   /** Bytes of each wasm heap worth watching, by name. */
   readonly heaps: () => ReadonlyArray<readonly [string, number]>;

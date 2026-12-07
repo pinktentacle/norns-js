@@ -1,4 +1,4 @@
-// E6-10 — the keyboard map, as data the user can change.
+// the keyboard map, as data the user can change.
 //
 // It used to be a constant in `input-core.ts`, which was right while it was
 // the only map there would ever be. It is a VALUE now: the default lives

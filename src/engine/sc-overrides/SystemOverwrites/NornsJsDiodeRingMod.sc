@@ -1,6 +1,6 @@
 // norns-js: DiodeRingMod, from sc3-plugins' DEINDUGens, without the binary.
 //
-// E9-215. dronecaster builds every drone when its engine starts, and one of
+// dronecaster builds every drone when its engine starts, and one of
 // them, UNREANTH, rings two oscillators through `DiodeRingMod`. The UGen is
 // not compiled into this scsynth, so sclang said "Undefined class", the
 // drone's function came back nil, and the error climbed out of the loop

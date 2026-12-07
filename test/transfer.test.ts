@@ -1,4 +1,4 @@
-// E6-08 — a tree leaving and coming back.
+// a tree leaving and coming back.
 //
 // The round trip through zip is already covered; what is tested here is the
 // decisions on top of it: what goes into an export, what is refused on the
@@ -213,7 +213,7 @@ describe("installing a script's archive", () => {
   });
 });
 
-// E9-211 — moonraker was silent on the phone: its eight banks are a sample
+// moonraker was silent on the phone: its eight banks are a sample
 // pack its README has you `unzip` in ~/dust/audio, from a release a page
 // may not fetch. The person downloads it; this is the unzip.
 describe("a sample pack, added by hand", () => {

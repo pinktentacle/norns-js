@@ -1,4 +1,4 @@
-// E5-15 — the on-screen arc.
+// the on-screen arc.
 //
 // Four rings of 64 LEDs each, drawn as four circles of 64 wedges. It is an
 // `ArcTransport` like any other, so a real arc over Web Serial or a remote
@@ -106,13 +106,13 @@ export class ArcView implements ArcTransport {
   // --- ArcTransport -----------------------------------------------------
 
   /**
-   * E9-207 — A RING THAT HAS NOT CHANGED IS NOT DRAWN AGAIN.
+   * A RING THAT HAS NOT CHANGED IS NOT DRAWN AGAIN.
    *
    * `ArcDevice.refresh()` sends one of these per ring a script TOUCHED,
    * which is not the same as a ring that changed: the ordinary shape is
    * `a:all(0)`, light what should be lit, `a:refresh()`, thirty times a
    * second, and most of those frames are the frame before. The grid's view
-   * has skipped them since E9-199 and this one drew every one — four times
+   * has skipped them for some time and this one drew every one — four times
    * over, see `draw`.
    *
    * Bounded the way the grid's is: a frame that changes nothing is still
@@ -199,7 +199,7 @@ export class ArcView implements ArcTransport {
 
   // --- drawing ----------------------------------------------------------
   //
-  // E9-207 — ONE PAINT A FRAME, AND MOST OF IT FROM MEMORY.
+  // ONE PAINT A FRAME, AND MOST OF IT FROM MEMORY.
   //
   // This used to paint from inside `ledRingMap`: every ring, whole, with a
   // blurred shadow under each lit LED — and `refresh()` calls `ledRingMap`

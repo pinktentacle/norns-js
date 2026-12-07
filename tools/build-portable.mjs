@@ -1,23 +1,17 @@
-// Assemble the portable copy: a folder that runs norns-js on another machine
-// with nothing installed but Node.
+// Assemble the desktop application's payload: the built page, pruned, with
+// its source inside. electron-builder packs its `app/` folder.
 //
-//   node tools/build-portable.mjs            # -> build-portable/norns-js
-//
-// WHY A SCRIPT rather than a few copies by hand. The first archive was built
-// by hand, and the README that explains it ended up living only inside the
-// output folder -- which is gitignored, because it is a build product. One
-// clean and the document the user reads on the other machine would have been
-// gone. The canonical README is PORTABLE.md at the repository root; this
-// copies it in. AT THE ROOT and not under docs/, which is export-ignored:
-// this script is published, the desktop build needs it, and a build that
-// cannot run from the published source is not corresponding source (E9-129).
+//   node tools/build-portable.mjs desktop/payload    # npm run desktop:payload
+//   node tools/build-portable.mjs                    # -> build-portable/norns-js
 //
 // WHAT GOES IN, and why there are three parts:
 //
 //   app/      the built page. `vite build` output, which is the whole
 //             instrument: the wasm, the worklets, the fonts, the dust tree.
-//   serve.mjs the only way to run it. See its own header: cross-origin
-//             isolation is not optional, and file:// cannot grant it.
+//   serve.mjs beside it, with the two relays it imports, so that the folder
+//             can also be served on its own with `node serve.mjs`. See its
+//             header: cross-origin isolation is not optional, and file://
+//             cannot grant it.
 //   app/source/
 //             the corresponding source, because norns-js is AGPL and the
 //             page above is a conveying of it. INSIDE the served tree, not
@@ -25,11 +19,10 @@
 //             and a sibling folder outside the server's root is a link that
 //             404s. That was measured on the first archive, where it did.
 //             NOT the vendored upstream trees or the prebuilt wasm, which
-//             are large and come from their own projects -- the full working
-//             tree is the complete corresponding source, and the README
-//             says so.
+//             are large and come from their own projects: PINS.md names
+//             each one at its commit.
 
-import { chmod, cp, mkdir, readFile, rm, readdir, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, readdir, stat, writeFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -63,7 +56,7 @@ async function size(dir) {
 //
 // WHAT PRUNING MEANS. Everything under `/home/we/dust/code/` is somebody
 // else's script and goes; everything under `/home/we/dust/audio/` is the
-// stock sample library, which E9-41 SYNTHESISES (tools/kit-808.mjs) and
+// stock sample library, which this project SYNTHESISES (tools/kit-808.mjs) and
 // which is therefore ours to ship. It stays, and it has to: the archive
 // carries no scripts, so the scripts that reach it are installed from the
 // catalogue — and `bakeneko` reads that directory on its first tick and
@@ -120,21 +113,13 @@ await cp(join(ROOT, "dist"), join(OUT, "app"), { recursive: true });
 const pruned = await pruneScripts(join(OUT, "app"));
 await mkdir(SRC, { recursive: true });
 await cp(join(ROOT, "tools/serve.mjs"), join(OUT, "serve.mjs"));
-// E9-227 — serve.mjs imports the GitHub release relay from beside itself.
+// serve.mjs imports the GitHub release relay from beside itself.
 await cp(join(ROOT, "tools/gh-release.mjs"), join(OUT, "gh-release.mjs"));
 await cp(join(ROOT, "tools/info-relay.mjs"), join(OUT, "info-relay.mjs"));
-// Two servers, because two machines have different things installed: Node
-// on a desktop, Python on a Steam Deck (whose root filesystem is immutable,
-// so installing Node there does not survive an update). Both send the two
-// headers and nothing else does.
-await cp(join(ROOT, "tools/serve.py"), join(OUT, "serve.py"));
-await cp(join(ROOT, "tools/steamdeck/norns-js.sh"), join(OUT, "norns-js.sh"));
-await chmod(join(OUT, "norns-js.sh"), 0o755);
-await cp(join(ROOT, "PORTABLE.md"), join(OUT, "README.md"));
 
 // THE SAME SOURCE THE REPOSITORY PUBLISHES, cut the same way.
 //
-// E9-85. This used to copy a hand-kept list — src, tools, docs, four files —
+// This used to copy a hand-kept list — src, tools, docs, four files —
 // and that list was wrong in both directions. It carried `docs/`, which is
 // working material and is export-ignored from the published tree; and it
 // left out `patches/`, `PINS.md`, `LICENCES.md` and `package-lock.json`,

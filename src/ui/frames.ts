@@ -1,5 +1,5 @@
 /**
- * E9-162 — WHERE THE MAIN THREAD WENT WHEN IT WAS NOT JAVASCRIPT.
+ * WHERE THE MAIN THREAD WENT WHEN IT WAS NOT JAVASCRIPT.
  *
  * A `?profile=90` from a Pixel 9 Pro playing `kolor` closed one question
  * and opened a better one:

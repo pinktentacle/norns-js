@@ -1,4 +1,4 @@
-// norns-js E9-35: Fverb, linkable beside the other Faust plugins.
+// norns-js: Fverb, linkable beside the other Faust plugins.
 //
 // Same shape and same reason as JPverbRaw_static.cpp beside it, which
 // carries the full explanation. In short: PortedPlugins' Fverb is Faust

@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# E0-38a — build sclang for wasm WITHOUT the class-library preload.
+# build sclang for wasm WITHOUT the class-library preload.
 #
 # Same configure as tools/sclang/build.sh, with one flag changed:
 #
 #     -DSC_WASM_PRELOAD_CLASSLIB=OFF
 #
 # That option does not exist in SuperCollider upstream. It is added by
-# tools/sclang/classlib-preload-option.patch, which this script refuses to run
+# patches/supercollider.patch, which this script refuses to run
 # without. With the option OFF, lang/CMakeLists.txt swaps
 # `--preload-file SCClassLibrary@/sc/SCClassLibrary` for `-sFORCE_FILESYSTEM=1`,
 # so no sclang.data is emitted and the class library has to be unpacked into
-# MEMFS before bootInterpreter() — see tools/pack/classlib-loader.mjs and
-# research/class-library-packaging.md.
+# MEMFS before bootInterpreter() — see tools/pack/classlib-loader.mjs.
 #
 # Two deliberate differences from build.sh, both about not breaking the
 # artefact every other harness in this repo boots:
@@ -38,8 +37,8 @@ OUT="$SC/build-wasm/wasm-dist/sclang-nopreload"
 # has the preload — which looks like a pass and is not one.
 if ! grep -q "SC_WASM_PRELOAD_CLASSLIB" "$SC/lang/CMakeLists.txt"; then
   echo "lang/CMakeLists.txt has no SC_WASM_PRELOAD_CLASSLIB option."
-  echo "Apply it first:"
-  echo "  (cd $SC && git apply $ROOT/tools/sclang/classlib-preload-option.patch)"
+  echo "Apply patches/supercollider.patch first:"
+  echo "  .\tools\fetch-third-party.ps1 -PatchOnly"
   exit 1
 fi
 

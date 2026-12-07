@@ -1,4 +1,4 @@
-// E9-108 — two norns bodies, and a grid a thumb can hit.
+// two norns bodies, and a grid a thumb can hit.
 //
 // Reported from a Pixel 9 Pro (user, 2026-11-18): the official norns is a
 // bad shape for a phone. It is a wide box with its screen in the lower left

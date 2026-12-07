@@ -1,4 +1,4 @@
-// E9-149 — read a trace from `?profile` and say where the time went.
+// read a trace from `?profile` and say where the time went.
 //
 //     node tools/profile-report.mjs <trace.json>
 //

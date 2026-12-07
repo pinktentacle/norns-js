@@ -1,4 +1,4 @@
-// E6-11 — the community script index, read live.
+// the community script index, read live.
 //
 // norns.community is a catalogue of what people have written for norns. The
 // site at norns.community is BUILT from a single file, and its build script
@@ -35,8 +35,13 @@ export interface CatalogEntry {
   readonly tags: readonly string[];
   readonly discussion: string | null;
   readonly documentation: string | null;
-  /** E9-278 — the store's picture, when the entry says where it is (our own scripts). */
+  /** the store's picture, when the entry says where it is (our own scripts). */
   readonly cover?: string;
+  /**
+   * The catalogues that list it ("base", "community", "splines"), when it
+   * came out of `mergeCatalogs`. The first one is where its fields came from.
+   */
+  readonly catalogs?: readonly string[];
 }
 
 export interface Catalog {
@@ -118,6 +123,62 @@ export function parseCatalog(value: unknown): Catalog {
     name: str(root["catalog_name"]) || "norns.community",
     date: str(root["date"]) || null,
     entries,
+  };
+}
+
+/**
+ * The repository an entry points at, as one string to compare: `owner/repo`
+ * in lower case for GitHub (GitHub's own names ignore case, and `.git` or a
+ * trailing slash is the same repository), the whole url otherwise.
+ */
+export function repoKey(url: string): string {
+  const m = url.match(/github\.com\/([^/]+)\/([^/#?]+)/i);
+  if (m === null) return url.replace(/\/+$/, "").toLowerCase();
+  return `${m[1]}/${m[2]!.replace(/\.git$/i, "")}`.toLowerCase();
+}
+
+/**
+ * Several catalogues as one list, each script once.
+ *
+ * Two entries are the same script when they have the same name (case
+ * ignored) or point at the same repository. Both are needed, and both were
+ * measured on the real files (2026-12-07): splines.cc follows a repository
+ * that moved, so 15 of its entries have norns.community's name and another
+ * owner, and it renames 17 to the folder they install as, so those have
+ * norns.community's repository and another name.
+ *
+ * THE FIRST CATALOGUE THAT LISTS A SCRIPT GIVES IT ITS NAME, link and words;
+ * the later ones only add themselves to `catalogs`. The name is the folder
+ * an install writes, so a script installed from one catalogue keeps being
+ * recognised as installed whatever another one calls it.
+ */
+export function mergeCatalogs(parts: ReadonlyArray<{ readonly name: string; readonly catalog: Catalog }>): Catalog {
+  const out: Array<CatalogEntry & { catalogs: string[] }> = [];
+  const byName = new Map<string, number>();
+  const byRepo = new Map<string, number>();
+  for (const { name, catalog } of parts) {
+    for (const e of catalog.entries) {
+      const n = e.name.toLowerCase();
+      const r = repoKey(e.url);
+      const at = byName.get(n) ?? byRepo.get(r);
+      if (at !== undefined) {
+        const kept = out[at]!;
+        if (!kept.catalogs.includes(name)) kept.catalogs.push(name);
+        if (!byName.has(n)) byName.set(n, at);
+        if (!byRepo.has(r)) byRepo.set(r, at);
+        continue;
+      }
+      byName.set(n, out.length);
+      byRepo.set(r, out.length);
+      out.push({ ...e, catalogs: [name] });
+    }
+  }
+  out.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  const dates = parts.map((p) => p.catalog.date).filter((d): d is string => d !== null);
+  return {
+    name: parts.map((p) => p.catalog.name).join(" + "),
+    date: dates.sort().at(-1) ?? null,
+    entries: out,
   };
 }
 

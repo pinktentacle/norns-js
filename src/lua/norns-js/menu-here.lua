@@ -1,6 +1,6 @@
 -- norns-js: the menu pages that cannot do what they offer, saying so.
 --
--- ADR-08's rule applied to the menu instead of to the shell. A refused
+-- The loud-stub rule applied to the menu instead of to the shell. A refused
 -- command returns false and never calls its callback, which is exactly what
 -- norns does when a process will not start -- faithful, and on a 128x64
 -- screen indistinguishable from a page that has frozen:
@@ -216,15 +216,15 @@ end
 -- not read as "unknown", it reads as a measurement -- an idle machine
 -- running cold -- so they are a mark instead.
 --
--- E9-112: THE FIRST ONE IS REAL NOW. There is one main thread here rather
+-- THE FIRST ONE IS REAL NOW. There is one main thread here rather
 -- than four cores, and `main.ts` measures how much of each second it spends
 -- busy (`src/ui/cpu-meter.ts`: a timer that measures its own lateness). It
 -- arrives as `cpu1`. The other three stay a mark rather than repeating it,
 -- because four copies of one number would read as four cores at that load.
 --
 -- This is the reading that was missing when a script took a phone to its
--- knees and the instrument said nothing: `docs/13-CPU.md` measured that
--- script afterwards at 15-21% of a desktop core, which is 60-85% of a
+-- knees and the instrument said nothing: that script was measured
+-- afterwards at 15-21% of a desktop core, which is 60-85% of a
 -- phone's.
 --
 -- The percentage beside them is REAL and was not: it is

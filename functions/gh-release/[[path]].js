@@ -1,4 +1,4 @@
-// E9-227 — the relay, on Cloudflare Pages. See tools/gh-release.mjs.
+// the relay, on Cloudflare Pages. See tools/gh-release.mjs.
 //
 // A Pages Function: `wrangler pages deploy` compiles every file under
 // `functions/` at the root of the tree it is run from, and routes

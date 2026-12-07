@@ -1,4 +1,4 @@
-// E9-203 — an engine nobody publishes, because the study has you write it.
+// an engine nobody publishes, because the study has you write it.
 //
 // `streams` sets `engine.name = "Moonshine"`. Moonshine is the engine of
 // monome's two engine studies: the reader types it in, and no catalogue

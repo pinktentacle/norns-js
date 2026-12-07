@@ -1,4 +1,4 @@
-// maiden, phase 1: the activity rail, the file tree, and the editor.
+// maiden: the activity rail, the file tree, and the editor.
 //
 // WHAT THIS IS FOR. On a real norns, maiden is the only authoring surface
 // the instrument has — there is no screen to write Lua on and no keyboard
@@ -20,9 +20,10 @@
 // built-in theme is used and the gutter is darkened in our stylesheet: the
 // same face, with nothing lifted from a GPL repository into an AGPL one.
 //
-// WHAT PHASE 1 IS NOT. No run button, no REPL, no new/rename/delete, one
-// buffer at a time. Each of those is its own phase, and each of them is
-// easier against a thing that already opens and saves.
+// WHAT IS NOT HERE. The run button is in `src/editor/runner.ts`, the
+// consoles in `maiden-repl.ts` and the project activity in
+// `maiden-project.ts`: each was built against a panel that already opened
+// and saved, which made each of them easier.
 
 // THE PACKAGE ROOT, not `src-noconflict/ace`, and the difference is types
 // rather than code: `ace-builds`' main IS `src-noconflict/ace.js`, so this
@@ -115,7 +116,7 @@ export interface MaidenPanel {
   hide(): void;
   toggle(): void;
   /**
-   * E9-109 — fetch these catalogue scripts, saying who wants them.
+   * fetch these catalogue scripts, saying who wants them.
    *
    * Forwarded to the project activity, which owns the queue. Resolves to
    * the names it could not find. A panel built without a `project` has no
@@ -123,13 +124,16 @@ export interface MaidenPanel {
    * pretending to have queued them.
    */
   want(names: readonly string[], neededBy: string): Promise<string[]>;
-  /** E9-208 — the installer's queue, shared with the script store. Null with no installer. */
+  /** the installer's queue, shared with the script store. Null with no installer. */
   readonly library: CommunityLibrary | null;
   dispose(): void;
 }
 
 /** Lines come back from Lua however the host joined them. */
 const NEWLINE = /\r?\n/;
+
+/** The touch menu's eval: the command its button names. */
+const EVAL_LINES = "evalLines";
 
 /**
  * A handful of norns snippets, ours rather than maiden's.
@@ -401,7 +405,7 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
   const tools = document.createElement("div");
   tools.className = "mdn-tools";
   /**
-   * E9-110 — THE TREE'S OWN BUTTON, because Ctrl-B is not a gesture.
+   * THE TREE'S OWN BUTTON, because Ctrl-B is not a gesture.
    *
    * Under 720px the file tree is an overlay rather than a column (see the
    * stylesheet), and something has to open it again. maiden has had a
@@ -420,6 +424,20 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
   filesButton.title = "the dust tree";
   filesButton.textContent = "files";
   tools.append(filesButton);
+  /**
+   * SAVE, for a screen with no Ctrl-S. On a phone the only other way to
+   * write a file was `run`, which saves first, and that is refused for
+   * anything that is not a script: an edited `lib/*.lua` could not be kept
+   * at all. Shown where `files` is shown, and only usable when there is
+   * something to save.
+   */
+  const saveButton = document.createElement("button");
+  saveButton.className = "mdn-files mdn-save";
+  saveButton.type = "button";
+  saveButton.title = "save this file";
+  saveButton.textContent = "save";
+  saveButton.disabled = true;
+  tools.append(saveButton);
   const playButton = document.createElement("button");
   playButton.className = "mdn-play";
   playButton.type = "button";
@@ -671,6 +689,7 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
       tabs.append(tab);
     }
     tabs.append(tools);
+    saveButton.disabled = !dirty();
     // The button says why it is off rather than only being off: "files
     // under lib/ are not scripts" is an answer, a grey button is not.
     if (opts.runner === undefined) {
@@ -708,7 +727,12 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
     if (dirtyAt(path)) {
       // Unsaved work does not go without being asked about. The editor is
       // the only place some of this text has ever existed.
-      ask.confirm(`close ${path.split("/").pop()} without saving?`, "close", () => {
+      //
+      // IN THE MIDDLE OF THE SCREEN when the tree is not there: the tree's
+      // own question line is inside it, so on a phone (where the tree is put
+      // away as soon as a file is open) or with Ctrl-B, pressing × asked a
+      // question nobody could see, and the tab simply stayed.
+      (side.hidden ? exitAsk : ask).confirm(`close ${path.split("/").pop()} without saving?`, "close", () => {
         buffers.delete(path);
         afterClose(path);
       });
@@ -738,7 +762,7 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
 
   const openFile = (entry: EditorEntry): void => {
     note = null;
-    // E9-110 — ON A NARROW SCREEN THE TREE IS OVER THE EDITOR, so choosing
+    // ON A NARROW SCREEN THE TREE IS OVER THE EDITOR, so choosing
     // a file is also the moment to get out of the way. Asked of the
     // stylesheet rather than of the machine profile, because what matters
     // is whether the tree is covering anything and that is a width.
@@ -826,6 +850,7 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
   };
 
   playButton.addEventListener("click", () => void run(), { signal });
+  saveButton.addEventListener("click", () => save(), { signal });
 
   // --- the tree ---------------------------------------------------------
   function rowFor(entry: EditorEntry, depth: number): HTMLElement {
@@ -907,8 +932,8 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
   });
   // MAIDEN'S OWN BINDINGS, read from `web/src/services.js` rather than
   // chosen: play is Ctrl-P, eval is Ctrl-Enter AND Ctrl-8, the repl toggle
-  // is Ctrl-E and the sidebar is Ctrl-B. The first draft of phase 2 put run
-  // on Ctrl-Enter, which is eval's — the two would have fought, and the one
+  // is Ctrl-E and the sidebar is Ctrl-B. The first draft of the play button put
+  // run on Ctrl-Enter, which is eval's — the two would have fought, and the one
   // that lost would have been the one people use most.
   editor.commands.addCommand({
     name: "run",
@@ -920,6 +945,55 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
     bindKey: { win: "Ctrl-Enter|Ctrl-8", mac: "Command-Enter|Command-8" },
     exec: () => evalSelection(),
   });
+  // No key: this one is for the touch menu, below.
+  editor.commands.addCommand({ name: EVAL_LINES, exec: () => evalLines() });
+
+  /**
+   * EVAL ON A PHONE, in Ace's touch menu (a long press, then `...`): Copy,
+   * Cut, Paste, Undo, Find, Palette — and now first, `Eval line`. There is
+   * no Ctrl-Enter on a phone, and eval was only reachable through Palette.
+   *
+   * Ace builds that menu itself and offers no way to add to it, but it runs
+   * whatever command a button's `action` names. So the button is put in
+   * each time Ace rebuilds the open menu, and Ace does the rest: the press,
+   * closing the menu, giving the editor back its focus.
+   *
+   * WHOLE LINES, not the selection: a long press selects the word under the
+   * finger, and evaluating `print` alone is never what was meant. The label
+   * says which lines will go.
+   */
+  if (repl !== null) {
+    const addEval = (menu: Element): void => {
+      const items = menu.firstElementChild;
+      if (items === null || items.querySelector(".ace_mobile-button") === null) return;
+      if (items.querySelector(`[action="${EVAL_LINES}"]`) !== null) return;
+      const { first, last } = linesOf();
+      const n = last - first + 1;
+      const b = document.createElement("span");
+      b.className = "ace_mobile-button";
+      b.setAttribute("action", EVAL_LINES);
+      b.textContent = n === 1 ? "Eval line" : `Eval ${n} lines`;
+      items.prepend(b);
+    };
+    const menuWatch = new MutationObserver(() => {
+      const menu = editor.container.querySelector(":scope > .ace_mobile-menu");
+      if (menu !== null) addEval(menu);
+    });
+    // The menu is made on the first long press, as a child of the editor's
+    // box; after that, each opening replaces its first child.
+    const boxWatch = new MutationObserver(() => {
+      const menu = editor.container.querySelector(":scope > .ace_mobile-menu");
+      if (menu === null) return;
+      boxWatch.disconnect();
+      menuWatch.observe(menu, { childList: true });
+      addEval(menu);
+    });
+    boxWatch.observe(editor.container, { childList: true });
+    signal.addEventListener("abort", () => {
+      boxWatch.disconnect();
+      menuWatch.disconnect();
+    });
+  }
   editor.commands.addCommand({
     name: "toggle repl",
     bindKey: { win: "Ctrl-E", mac: "Command-E" },
@@ -1148,7 +1222,33 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
     else if (next === "edit") editor.focus();
   };
 
-  actButtons[0]?.addEventListener("click", () => setActivity("edit"), { signal });
+  /**
+   * ON A NARROW SCREEN, TWO WAYS OUT OF THE TREE that do not need a file.
+   *
+   * The tree is an overlay there, and it covers the `files` button that
+   * opened it: with nothing to choose (an empty tree, or a look before
+   * going back to the file already open) it could only be left by
+   * choosing a file. So the rail's own file button opens and closes it,
+   * as an activity bar's button does for its sidebar, and a touch on the
+   * editor beside it puts it away.
+   */
+  actButtons[0]?.addEventListener(
+    "click",
+    () => {
+      if (activity === "edit" && narrow()) showSide(side.hidden === true);
+      else setActivity("edit");
+    },
+    { signal },
+  );
+  main.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!narrow() || side.hidden || activity !== "edit") return;
+      if (e.target instanceof Node && filesButton.contains(e.target)) return;
+      showSide(false);
+    },
+    { signal },
+  );
   actButtons[1]?.addEventListener("click", () => setActivity("repl"), { signal });
   actButtons[2]?.addEventListener("click", () => setActivity("project"), { signal });
   actButtons[3]?.addEventListener("click", () => setActivity("config"), { signal });
@@ -1170,14 +1270,33 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
    * would make sense of an engine class.
    */
   const evalSelection = (): void => {
-    if (repl === null) return;
     const selected = editor.getSelectedText();
-    const code = selected.trim() === "" ? editor.session.getLine(editor.getCursorPosition().row) : selected;
-    if (code.trim() === "") return;
+    sendCode(selected.trim() === "" ? editor.session.getLine(editor.getCursorPosition().row) : selected);
+  };
+
+  /**
+   * The lines the selection touches, or the caret's line. A selection that
+   * ends at the very start of a line does not take that line: that is how
+   * dragging down over whole lines ends.
+   */
+  function linesOf(): { first: number; last: number } {
+    const r = editor.getSelectionRange();
+    const last = r.end.row > r.start.row && r.end.column === 0 ? r.end.row - 1 : r.end.row;
+    return { first: r.start.row, last };
+  }
+
+  /** `Eval line` in the touch menu: those lines, whole. */
+  const evalLines = (): void => {
+    const { first, last } = linesOf();
+    sendCode(editor.session.getLines(first, last).join("\n"));
+  };
+
+  function sendCode(code: string): void {
+    if (repl === null || code.trim() === "") return;
     const target = current !== null && current.endsWith(".sc") ? "sc" : "matron";
     const err = repl.send(target, code);
     say(err === null ? `sent to ${target}` : err.split(NEWLINE)[0] ?? err);
-  };
+  }
 
   let open = false;
 
@@ -1251,7 +1370,7 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
 
   host.hidden = true;
   host.dataset["activity"] = "edit";
-  // E9-110 — a narrow screen starts with the editor, not with the
+  // a narrow screen starts with the editor, not with the
   // tree over it. Wide screens are unchanged: three columns, tree shown.
   showSide(!narrow());
   if (repl !== null) repl.element.hidden = true;
@@ -1272,7 +1391,7 @@ export function createMaidenPanel(opts: MaidenPanelOptions): MaidenPanel {
       if (project === null) return [...names];
       return project.want(names, neededBy);
     },
-    // E9-208 — the installer's queue, for the script store to share.
+    // the installer's queue, for the script store to share.
     library: project?.library ?? null,
     dispose() {
       ac.abort();

@@ -1,5 +1,5 @@
-// E9-255 — the line at the top of the page while a script downloads.
-// E9-262 — one short line, a bar and a way out.
+// the line at the top of the page while a script downloads.
+// one short line, a bar and a way out.
 
 import { describe, expect, it } from "vitest";
 import { createScriptDownloads } from "../src/ui/script-downloads.js";

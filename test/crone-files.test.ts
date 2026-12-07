@@ -1,7 +1,7 @@
-// E4-11 — the twenty-four that touch a file.
+// the twenty-four that touch a file.
 //
-// The audio half is measured, not tested: `spike/crone/measure.mjs` runs the
-// real wasm and asserts that a buffer clear goes silent, that a file read
+// The audio half is measured, not tested: a separate measurement script runs
+// the real wasm and asserts that a buffer clear goes silent, that a file read
 // plays, and that a tape recording comes back. What a test can hold is the
 // JavaScript either side of that — the staging window, the encoder, and the
 // asynchronous gap — because all three fail by producing something plausible
@@ -162,7 +162,7 @@ describe("the operations that need no file", () => {
     });
   });
 
-  it("copy_mono passes eight, with reverse last, and its channels from 0 (E9-233)", () => {
+  it("copy_mono passes eight, with reverse last, and its channels from 0", () => {
     const h = harness();
     h.call("cut_buffer_copy_mono", 1, 2, 0, 2, 3, 0.01, 0, 1);
     expect(h.calls.at(-1)!.args).toEqual([0, 1, 0, 2, 3, 0.01, 0, 1]);

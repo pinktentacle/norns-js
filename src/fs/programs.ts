@@ -1,4 +1,4 @@
-// E9-267 — the programs some catalogue scripts install for themselves.
+// the programs some catalogue scripts install for themselves.
 //
 // None of these ships with norns. A script downloads or builds an aarch64
 // binary and runs it, and a browser can run no binary at all, so each one
@@ -46,7 +46,7 @@ import {
 /** What the page lends these programs. Set by main.ts; null in most tests. */
 export interface ProgramHost {
   /**
-   * One OSC message: "here" when a program on this norns took it (E9-239),
+   * One OSC message: "here" when a program on this norns took it,
    * "relay" when the OSC relay sent it on, false when it went nowhere —
    * which is what UDP to a port nothing listens on does.
    */
@@ -409,12 +409,12 @@ function audiowaveform(vfs: Vfs, argv: readonly string[], background: boolean): 
 // --- sox -----------------------------------------------------------------------
 
 /**
- * E9-275 — `sox` / `soxi`, the real program (src/fs/sox.ts). `mergeErr` is
+ * `sox` / `soxi`, the real program (src/fs/sox.ts). `mergeErr` is
  * a `2>&1` on the line: sox writes `stat` and its warnings to stderr, and
  * `sox f -n stat 2>&1 | grep Length` reads them from there.
  */
 export function soxCommand(vfs: Vfs, name: string, argv: readonly string[], mergeErr: boolean): ShellResult {
-  // E9-276: from a lua process, its working directory.
+  // from a lua process, its working directory.
   const r = runSox(vfs, argv, name, currentCwd() ?? "/home/we");
   if (r === null) return NO(`${name}: ${soxUnavailable()}`);
   const out = mergeErr ? r.stdout + r.stderr : r.stdout;
@@ -429,7 +429,7 @@ export function soxCommand(vfs: Vfs, name: string, argv: readonly string[], merg
 /** What `command -v` and `which` answer for the programs here. */
 export function programPath(name: string): string | null {
   if ((name === "sox" || name === "soxi") && soxReady()) return `/usr/bin/${name}`;
-  // E9-276: norns has Lua 5.3 on the command line; the scripts take it for granted.
+  // norns has Lua 5.3 on the command line; the scripts take it for granted.
   if ((name === "lua" || name === "lua5.3") && luaReady()) return `/usr/bin/${name}`;
   return null;
 }
@@ -453,7 +453,7 @@ const CD_PROGRAMS = new Set(["lua", "lua5.3", "sox", "soxi"]);
  */
 export function runProgram(vfs: Vfs, cmd: string, background: boolean): ShellResult | null {
   if (/^ps\s/.test(cmd) && /\|\s*xargs\b[^|]*\bkill\b/.test(cmd)) return psKill(cmd);
-  // E9-276 — `cd …/sampswap/lib/ && lua sampswap.lua …`: the program runs
+  // `cd …/sampswap/lib/ && lua sampswap.lua …`: the program runs
   // from there. Only for the programs here that read relative paths; any
   // other `cd X && …` is the shell's, as before.
   {

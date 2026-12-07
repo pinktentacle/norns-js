@@ -4,10 +4,8 @@ without. Standard library only.
 
     python3 serve.py [dir] [port]      # defaults: ./app 8080
 
-WHY THIS EXISTS BESIDE serve.mjs, which does the same job: SteamOS ships
-Python and does not ship Node, and its root filesystem is immutable -- a
-`pacman -S nodejs` does not survive a system update. Python is already
-there, so on a Steam Deck this is the whole install.
+WHY THIS EXISTS BESIDE serve.mjs, which does the same job: for a machine
+that has Python and not Node.
 
 WHY A SERVER AT ALL, since it is "just a web page": scsynth is compiled with
 pthreads and needs SharedArrayBuffer, which a page only gets when it is

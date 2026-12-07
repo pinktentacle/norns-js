@@ -1,7 +1,7 @@
-// E5-06 — a grid at the other end of a WebSocket.
+// a grid at the other end of a WebSocket.
 //
 // `GridTransport` is libmonome's narrow waist and nothing more: two calls
-// out, one event in (see research/grid-design.md §4). That is what makes
+// out, one event in. That is what makes
 // this file small — there is no protocol to invent, only a way to put three
 // things on a wire.
 //
@@ -9,8 +9,7 @@
 // is about 1.4 KB of encode and parse per frame, on the same main thread as
 // Fengari and the screen; as bytes it is 4 × 67. The levels are already a
 // `Uint8Array` on both sides, so the frame is a copy rather than a
-// transformation. §4 rejected serialosc-over-anything for the same reason
-// and names the cost.
+// transformation. serialosc-over-anything was rejected for the same reason.
 //
 // THE PAGE IS THE CLIENT, always. A browser cannot listen, so whatever is at
 // the other end — `../nornsoid`'s core on a phone, a relay in front of a real

@@ -1,7 +1,6 @@
 // How matron stores an LED level, and how libmonome puts it on the wire.
 //
-// These two steps are usually described as one, and they are not — which is
-// the whole of `research/arc-design.md` §5.
+// These two steps are usually described as one, and they are not.
 //
 // `dev_monome_grid_set_led` and `dev_monome_arc_set_led` both end with
 //

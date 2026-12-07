@@ -1,4 +1,4 @@
-// E0-38 / E4-02 — fetch the class-library archive and unpack it into MEMFS.
+// fetch the class-library archive and unpack it into MEMFS.
 //
 // This is how sclang gets its 373 class files when it is built WITHOUT
 // `--preload-file`. The preload bakes them into a 2 MB `sclang.data` that
@@ -9,8 +9,7 @@
 // Runs after the sclang module instantiates and BEFORE bootInterpreter().
 // That ordering is the whole mechanism, and it is already proven: the norns
 // classes have been written into MEMFS with FS.writeFile at exactly this
-// point since E0-18 (research/sclang-wasm-osc-proof.md §6, and
-// spike/audio/norns-host.mjs injectNorns()). This does the same thing for
+// point since the first sclang-in-wasm proof. This does the same thing for
 // the other 356 files instead of baking them into sclang.data.
 //
 //   import { loadClassLibrary } from "./classlib-loader.js";

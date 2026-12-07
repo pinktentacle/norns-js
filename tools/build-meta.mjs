@@ -1,4 +1,4 @@
-// E9-209 — how many stars each catalogue script has, and when it was
+// how many stars each catalogue script has, and when it was
 // first published and last pushed: the table the script store sorts by.
 //
 //   node tools/build-meta.mjs        writes public/community-meta.json

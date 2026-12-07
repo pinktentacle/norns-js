@@ -1,4 +1,4 @@
-// E9-70 — when an `include`/`require` of somebody else's folder is NOT a
+// when an `include`/`require` of somebody else's folder is NOT a
 // blocker.
 //
 // `build-blockers.mjs` reported ten of these and every one of them was

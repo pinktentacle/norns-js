@@ -1,4 +1,4 @@
-// E9-222 — a script that listens to an input that is off is said on the page.
+// a script that listens to an input that is off is said on the page.
 
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -80,7 +80,7 @@ describe("the page", () => {
   });
 });
 
-// E9-222 — the input reaches the engine. On a norns crone hands the ADC to
+// the input reaches the engine. On a norns crone hands the ADC to
 // SuperCollider over JACK (`crone:output_5` -> `SuperCollider:in_1`); here
 // nothing stood in for it, so `SoundIn` was silent with the microphone on.
 describe("the audio input, into the engine", () => {
@@ -88,7 +88,7 @@ describe("the audio input, into the engine", () => {
 
   it("is rendered by crone's mixer and exported", () => {
     const cpp = read("src/crone/worklet.cpp");
-    // E9-240 — through the cable matrix: the Ext sink is the default cable.
+    // through the cable matrix: the Ext sink is the default cable.
     expect(cpp).toMatch(/mixer->setSink\(MixerClient::SinkExt, extSinkL, extSinkR\)/);
     expect(cpp).toMatch(/float route\[4\]\[2\] = \{\{1\.f, 0\.f\}, \{0\.f, 1\.f\}, \{0\.f, 0\.f\}, \{0\.f, 0\.f\}\};/);
     expect(cpp).toMatch(/auxL\[i\] = route\[0\]\[0\] \* s0 \+ route\[1\]\[0\] \* s1 \+ route\[2\]\[0\] \* s2 \+ route\[3\]\[0\] \* s3;/);

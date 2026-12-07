@@ -11,7 +11,7 @@ const dec = new TextDecoder();
 const pad4 = (n) => (n + 3) & ~3;
 
 /**
- * E9-274 — a number that goes out as an OSC float even when it is whole.
+ * a number that goes out as an OSC float even when it is whole.
  * matron's `osc.send` writes every Lua number with `lo_message_add_float`
  * (weaver.cc `_osc_send`), so SuperCollider hears 1.0 where this encoder,
  * left to itself, would write the integer 1.
@@ -32,7 +32,7 @@ function encString(s) {
 /**
  * Encode an OSC message. Args are inferred: number->f unless Number.isInteger.
  *
- * E9-156 — ONE BUFFER AND ONE DataView, measured into existence.
+ * ONE BUFFER AND ONE DataView, measured into existence.
  *
  * A `?profile=90` from a Pixel 9 Pro, playing `kolor`:
  *
@@ -84,7 +84,7 @@ export function encodeMessage(address, args = []) {
       tags[i + 1] = "f";
       bodyLen += 4;
     } else if (a === true || a === false || a === null) {
-      // E9-274 — what matron sends for a Lua boolean and nil: the type tag
+      // what matron sends for a Lua boolean and nil: the type tag
       // alone (T, F, N), no bytes. They were dropped before the encoder
       // ever saw them, and hs010's voice got nil where its `forceslide`
       // false should be: "Non boolean in test" on every note.
@@ -165,7 +165,7 @@ export function decode(bytes) {
   if (o < bytes.length && bytes[o] === 0x2c /* ',' */) {
     let tags;
     [tags, o] = readString(view, bytes, o);
-    // E9-238 — every type matron's `w_handle_osc_event` hands Lua, as it
+    // every type matron's `w_handle_osc_event` hands Lua, as it
     // hands it. Only i, f, s and d were read, and anything else ended the
     // message with a string saying so: eterna's engine sends its waveform as
     // an Int8Array — a BLOB — followed by the buffer it belongs to, and the

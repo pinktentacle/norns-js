@@ -1,8 +1,8 @@
-// E6-03 / E6-05 / E6-06 — the four `_norns` functions that reach the filesystem.
+// the four `_norns` functions that reach the filesystem.
 //
 // `system_glob`, `execute`, `system_cmd` and `sound_file_inspect`. Three of
-// them are the "almost all of the browser-impossibility" group of
-// p1-api-plan §1.1, and the honesty is in the detail of what they return.
+// them are the group an early survey of the API called "almost all of the
+// browser-impossibility", and the honesty is in the detail of what they return.
 
 import type { NornsRegistry } from "../norns/registry.js";
 import { lua, lauxlib, pushValue, type LuaValue } from "../lua/lua.js";
@@ -23,9 +23,9 @@ export interface FsOptions {
   /** Called when a refused command is reached, for the compatibility page. */
   readonly onRefused?: (command: string, reason: string) => void;
   /**
-   * E9-69 — a `git clone`, `wget -O` or `curl -o` for the host to run.
+   * a `git clone`, `wget -O` or `curl -o` for the host to run.
    *
-   * THE SAME HOOK THE OTHER DOOR HAS HAD SINCE E9-37, and this one did not.
+   * THE SAME HOOK THE OTHER DOOR HAS HAD FOR A LONG TIME, and this one did not.
    * `runShell` recognises a download and hands it up; `lua-io.ts` started
    * it and these two implementations dropped it on the floor, so a command
    * that arrived through `_norns.execute` or `_norns.system_cmd` was
@@ -40,7 +40,7 @@ export interface FsOptions {
    */
   readonly onFetch?: (fetch: ShellFetch) => void;
   /**
-   * E9-203 — answers a `curl` whose output is being read.
+   * answers a `curl` whose output is being read.
    *
    * `_norns.execute` returns the token as a second value and the Lua
    * wrapper waits on it; `_norns.system_cmd` already answers later, so its
@@ -62,7 +62,7 @@ export interface FsOptions {
    * Injectable because a test must not reload the runner, and because a
    * host that embeds norns in a frame may want to restart only the frame.
    *
-   * IT ALSO OWNS GETTING THE STATE TO DISK (E9-135). `_norns.restart` has
+   * IT ALSO OWNS GETTING THE STATE TO DISK. `_norns.restart` has
    * just cleared the script and saved; whoever replaces the page is the
    * last one able to make sure that save survives it. The default cannot
    * — it has no mirror to flush — and is therefore only correct for a
@@ -160,7 +160,7 @@ export function registerFs(registry: NornsRegistry, vfs: Vfs, opts: FsOptions = 
   // sclang as one detached command; in a browser the page IS matron, sclang,
   // crone and the clock, so reloading it restarts all four.
   //
-  // E9-135 — AND IT COMES BACK WITH NO SCRIPT, which is what a norns does.
+  // AND IT COMES BACK WITH NO SCRIPT, which is what a norns does.
   // This comment used to claim the opposite — "the reload comes back into
   // the same script" — and gave the reason as the state having just been
   // saved. The state HAD just been saved; what it said was misread.
@@ -223,7 +223,7 @@ export function registerFs(registry: NornsRegistry, vfs: Vfs, opts: FsOptions = 
   });
 
   // `system_cmd(cmd, callback)` is one of the two functions in the 178 that
-  // take a LUA FUNCTION and hold it (p1-api-plan §4.4), so it works the stack
+  // take a LUA FUNCTION and hold it, so it works the stack
   // directly. `luaL_ref` is not optional: a closure that nothing on the stack
   // refers to is collectable, and norns' callback would vanish between the
   // call and the answer.
@@ -248,7 +248,7 @@ export function registerFs(registry: NornsRegistry, vfs: Vfs, opts: FsOptions = 
       lauxlib.luaL_unref(L, lua.LUA_REGISTRYINDEX, ref);
       opts.onChanged?.();
     };
-    // E9-203 — a `curl` whose output the callback is waiting for. This is
+    // a `curl` whose output the callback is waiting for. This is
     // the one door that was always asynchronous, so there is nothing to
     // work around: the callback runs when the reply is in.
     if (r.request !== undefined && opts.net !== undefined) {

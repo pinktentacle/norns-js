@@ -1,4 +1,4 @@
-// E4-07/08/09 — crone on the main thread: load it, wire it, hear it.
+// crone on the main thread: load it, wire it, hear it.
 //
 // The worklet is in src/crone/processor.js and the DSP is upstream's. This is
 // the side that has a DOM: it fetches the wasm (a worklet cannot), loads the
@@ -76,14 +76,14 @@ export interface CroneLoad {
   readonly budgetMs: number;
   /**
    * The audio thread had no `performance.now()` and fell back to `Date`
-   * (E9-183). `meanMs` is still sound — the truncation is unbiased over a
+   * `meanMs` is still sound — the truncation is unbiased over a
    * second of blocks — and `maxMs` is 0, because a 1 ms clock cannot
    * resolve one 2.67 ms block.
    */
   readonly coarse?: boolean;
   /**
    * How many blocks measured 0, 1, 2, 3 and 4+ whole milliseconds.
-   * E9-197 — the raw counts, with no verdict attached. A mean hides its
+   * the raw counts, with no verdict attached. A mean hides its
    * tail and `over` is a judgement this clock cannot reach; this is what
    * it can actually say, and the distribution reads straight off it.
    */
@@ -190,7 +190,7 @@ export async function startCrone(opts: CroneOptions): Promise<Crone> {
   const node = new AudioWorkletNode(opts.context, "crone", {
     // Two inputs because crone keeps adc and ext apart; see processor.js.
     numberOfInputs: 2,
-    // Two outputs: the speakers, and (E9-222) the ADC going back to the
+    // Two outputs: the speakers, and the ADC going back to the
     // engine, which is upstream's `crone:output_5/6` -> SuperCollider.
     numberOfOutputs: 2,
     outputChannelCount: [2, 2],
@@ -209,7 +209,7 @@ export async function startCrone(opts: CroneOptions): Promise<Crone> {
         if (m["timed"] !== true) {
           log("crone: the audio thread has no clock at all; its cost cannot be measured here");
         } else if (m["coarse"] === true) {
-          // E9-183. Said once, because it qualifies every reading that
+          // Said once, because it qualifies every reading that
           // follows: the mean is sound and the worst block is absent.
           log(
             "crone: the audio thread has no performance.now(), so its cost is timed with Date " +
@@ -274,11 +274,11 @@ export async function startCrone(opts: CroneOptions): Promise<Crone> {
     // A node whose processor never reports is indistinguishable from one that
     // is merely slow, and the failure mode without this is a page that waits
     // for ever with no message. matron gives its own startup a deadline for
-    // the same reason (E4-04).
+    // the same reason.
     setTimeout(() => reject(new Error("crone worklet did not report ready within 10 s")), 10_000);
   });
 
-  // E9-272 — the engine sent NaN or infinities and processor.js zeroed them.
+  // the engine sent NaN or infinities and processor.js zeroed them.
   // The first time says what and why; after that at most every 10 s.
   let nonFiniteTotal = 0;
   let nonFiniteLogged = -Infinity;
@@ -374,7 +374,7 @@ export async function startCrone(opts: CroneOptions): Promise<Crone> {
       // CHECKED HERE ON PURPOSE. crone resolves the name with `std::map::at`
       // inside a `try`, and this build compiles without exceptions, so the
       // catch is gone: a real name in the wrong family aborts the module with
-      // a bare number. research/crone-port.md §3.
+      // a bare number.
       const family = (CutParamFamily as Record<string, string>)[name];
       if (!family) throw new Error(`crone: no parameter "${name}"`);
       const spec = PARAM_ENTRY[family];

@@ -1,4 +1,4 @@
-// E9-55 — `f:read("*all")` is `f:read("a")`, and was reading one line.
+// `f:read("*all")` is `f:read("a")`, and was reading one line.
 //
 // Lua's liolib.c reads ONE character of a read format: `g_read` skips an
 // optional `*` and switches on the byte after it. So `"*a"`, `"a"` and the

@@ -9,14 +9,19 @@ import { mkdir, writeFile, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const HERE = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-// E9-203 — a repository the catalogue still points at and GitHub no longer
+// a repository the catalogue still points at and GitHub no longer
 // forwards. The installer reads the same file; the cache keeps the
 // catalogue's key, so everything downstream goes on finding it by name.
 const MOVED = JSON.parse(
   await readFile(new URL("../src/community/moved.json", import.meta.url), "utf8"),
 ).moved;
 const whereNow = (key) => MOVED[key]?.to ?? key;
-const CATALOG = "https://raw.githubusercontent.com/monome/norns-community/main/community.json";
+// the same file twice: GitHub's raw host first, then jsDelivr's copy of it,
+// for a network that cannot reach the first.
+const CATALOG = [
+  "https://raw.githubusercontent.com/monome/norns-community/main/community.json",
+  "https://cdn.jsdelivr.net/gh/monome/norns-community@main/community.json",
+];
 
 async function getJson(url) {
   const r = await fetch(url, { headers: { accept: "application/json" } });
@@ -52,7 +57,7 @@ function parseRepo(url) {
 /**
  * What a scan of this cache needs to be able to read.
  *
- * `.sh` was added in E9-45b, and its absence had cost real time: nine
+ * `.sh` was added later, and its absence had cost real time: nine
  * catalogue scripts run a shell script by name, and `amenbreak`'s endless
  * "please restart norns" could not be explained from the cache at all —
  * the `install.sh` that holds the answer had to be fetched from the CDN by
@@ -63,7 +68,16 @@ const WANT = /\.(lua|sc|scd|json|md|sh)$/i;
 async function main() {
   await mkdir(join(HERE, "files"), { recursive: true });
 
-  const cat = await getJson(CATALOG);
+  let cat;
+  for (const url of CATALOG) {
+    try {
+      cat = await getJson(url);
+      break;
+    } catch (e) {
+      console.log(`catalogue: ${url} failed (${e.message ?? e})`);
+    }
+  }
+  if (cat === undefined) throw new Error("no catalogue");
   const entries = cat.entries ?? cat;
   console.log(`catalogue: ${entries.length} entries`);
 
@@ -109,7 +123,7 @@ async function main() {
         /* try the next branch */
       }
     }
-    // E9-73 — ASK GITHUB BEFORE GIVING UP, which is what the INSTALLER
+    // ASK GITHUB BEFORE GIVING UP, which is what the INSTALLER
     // does and this sweep did not.
     //
     // `listFiles` tries GitHub's tree API first and falls through to

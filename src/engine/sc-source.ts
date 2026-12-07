@@ -1,4 +1,4 @@
-// E9-66 — the three community classes that stopped sclang from booting.
+// the three community classes that stopped sclang from booting.
 //
 // A `.sc` a script brings is compiled into the class library at startup, and
 // the class library compiles as ONE unit: a single bad file does not fail by
@@ -38,7 +38,7 @@
 // character for character, and `repairs` is empty.
 
 /**
- * E9-68 — ONE-LINE CORRECTIONS, and the bar for being in this list.
+ * ONE-LINE CORRECTIONS, and the bar for being in this list.
  *
  * Everything else in this file is LEXICAL: a stray character, a comment
  * nobody closed. This is the other kind, and it is deliberately a list of

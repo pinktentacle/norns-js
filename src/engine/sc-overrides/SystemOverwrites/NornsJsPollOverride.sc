@@ -4,7 +4,7 @@
 // which goes to scsynth's SHARED MEMORY interface. Here sclang and scsynth
 // are two wasm modules with two separate heaps, so there is no shared region
 // to map, and the call dies. The value itself is fine - asking scsynth
-// /c_get for the same bus returns it. See research/poll-transport.md.
+// /c_get for the same bus returns it.
 //
 // So the fix is to stop reading and start asking. Asking is a round trip,
 // which means the poll function can no longer RETURN the value. Everything
@@ -52,8 +52,8 @@
 		postln("AudioContext: initPolls [norns-js async /c_get transport]");
 
 		// Untouched: these never touch a bus. They are broken for an unrelated
-		// reason - the wasm driver never writes peakCPU/avgCPU. See
-		// research/cpu-metric.md; not this override's business.
+		// reason - the wasm driver never writes peakCPU/avgCPU - and that is
+		// not this override's business.
 		this.registerPoll(\cpu_peak, { server.peakCPU });
 		this.registerPoll(\cpu_avg, { server.avgCPU; });
 
@@ -84,9 +84,8 @@
 	}
 
 	// WHY getn: a pitch bus is 2 channels, [freq, clarity]. The clarity test
-	// is upstream's, integer -1 included - see research/poll-transport.md for
-	// why that -1 is worth a second look, and why changing it is not this
-	// override's job.
+	// is upstream's, integer -1 included. That -1 is worth a second look,
+	// and changing it is not this override's job.
 	prAsyncPitchPoll { arg pollName, bus;
 		^{
 			bus.getn(2, { arg vals;

@@ -1,4 +1,4 @@
-// E9-41 — the stock drum kit, which is generated rather than vendored.
+// the stock drum kit, which is generated rather than vendored.
 //
 // `bakeneko` dies in `init` on an empty `~/dust/audio/common/808`: it lists
 // the directory with `io.popen('ls -a …')` and then calls
@@ -32,7 +32,7 @@ describe("the synthesised 808 kit", () => {
     expect(KIT_README_PATH).toBe("/home/we/dust/audio/common/.808-README.txt");
   });
 
-  // E9-130, then E9-230. Undotted, `bakeneko` drew the note from the
+  // It took two fixes. Undotted, `bakeneko` drew the note from the
   // folder it picks at random, handed a text file to `decodeAudioData`,
   // and its engine compared the resulting nil against a number. Dotted,
   // it STILL drew it: it lists with `ls -a`. A norns' 808 folder holds
@@ -45,7 +45,7 @@ describe("the synthesised 808 kit", () => {
   it("writes WAVs the same parser the manifest uses can read", () => {
     // A file whose header does not parse reaches `audio.file_info` as
     // nothing, and a script computing a duration from it gets NaN all the
-    // way down — the failure E5-35 traced through `amen`.
+    // way down — the failure once traced through `amen`.
     for (const [name, data] of kit()) {
       if (!name.endsWith(".wav")) continue;
       const info = parseWavHeader(data);

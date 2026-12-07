@@ -1,4 +1,4 @@
-// E9-150 — the shell shim against the commands scripts actually write.
+// the shell shim against the commands scripts actually write.
 //
 // Asked for after `cp -r` and three `ls` faults turned up inside a week
 // (user, 2026-11-19): "reverifie les autres commandes shell". Guessing at
@@ -37,8 +37,8 @@ function tree(): Vfs {
 
 describe("the shapes the catalogue writes", () => {
   it("counts what is installed", () => {
-    // `ls ~/dust/code | wc -l`, verbatim from a script. It was refused
-    // until E9-150 — and before the pipe was handled at all, the listing
+    // `ls ~/dust/code | wc -l`, verbatim from a script. It used to be
+    // refused — and before the pipe was handled at all, the listing
     // branch took `-l` as the directory.
     expect(runShell(tree(), "ls /home/we/dust/code | wc -l").out).toBe("2\n");
   });
@@ -137,7 +137,7 @@ describe("the shapes the catalogue writes", () => {
   });
 });
 
-// E9-150 — the two that silently did nothing, kept apart from the rest.
+// the two that silently did nothing, kept apart from the rest.
 //
 // `cp -r` and `rm -rf` had the same fault for the same reason: sources
 // were expanded with a matcher that answers FILES, so a directory

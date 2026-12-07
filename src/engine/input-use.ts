@@ -1,11 +1,11 @@
-// E9-222 — does an engine listen to the audio input?
+// does an engine listen to the audio input?
 //
 // Reported from a Pixel as "no sound in leslie, but maybe I misunderstood".
 // leslie is a rotary-speaker EFFECT: its README asks for "a stereo (or
 // mono) source patched into the audio inputs", and it makes no sound of
 // its own. In a browser the input is off until somebody turns it on, so
 // leslie loaded, drew its rotors, answered every key and stayed silent —
-// and nothing said why. E9-173 says it for a looper, but only when SOFTCUT
+// and nothing said why. The page says it for a looper, but only when SOFTCUT
 // asks for the input; an engine reads it inside SuperCollider, where crone
 // never sees the question.
 //

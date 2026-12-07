@@ -1,4 +1,4 @@
-// E9-182 — the decision to stop the sound, which must not be able to misfire.
+// the decision to stop the sound, which must not be able to misfire.
 //
 // This path cannot be exercised from a browser pane: nothing there can make
 // `document.hidden` true, and the one consequence of getting it wrong is an

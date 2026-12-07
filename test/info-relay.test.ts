@@ -1,4 +1,4 @@
-// E9-277 — the info sheet's relay (tools/info-relay.mjs): a lines topic and
+// the info sheet's relay (tools/info-relay.mjs): a lines topic and
 // pictures from a short list, for the page this server serves, and nothing
 // else.
 

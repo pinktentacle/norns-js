@@ -1,11 +1,11 @@
-// E0-18 — the decisive experiment.
+// the decisive experiment.
 //
 // QUESTION: sclang-wasm's README says "Any kind of OSCFunc/OSCdef that goes
 // beyond the server is not implemented."  norns' entire matron<->sclang
 // protocol is built on OSCFunc.  Does an OSCFunc fire for a message injected
 // through the JS sendOsc() boundary?
 //
-// Source reading says yes (see research/sclang-wasm-osc-proof.md): sendOsc
+// Source reading says yes: sendOsc
 // lands in ProcessOSCPacket, the same entry point a real UDP packet uses.
 // This runs it.
 //

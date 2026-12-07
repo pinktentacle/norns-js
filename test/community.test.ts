@@ -1,10 +1,10 @@
-// E5-18 — every bundled community script, loaded.
+// every bundled community script, loaded.
 //
 // One row, one script, one question: does its Lua run to the end of
 // `init()` on this host? A failure names a file and a line in a real
 // script.
 //
-// E9-42 — AND IT HAS TO AGREE WITH THE BROWSER, or it is worse than
+// AND IT HAS TO AGREE WITH THE BROWSER, or it is worse than
 // nothing. Twenty-one of forty were red here while thirty-nine of forty
 // ran clean in the page, because this host has no audio server and
 // everything the SERVER reports was missing: engine commands, polls, and
@@ -12,7 +12,7 @@
 // list. They are stubbed in the harness now — see script-harness.ts for
 // what each stub can and cannot hide.
 //
-// E9-74 — FORTY OF FORTY. The last red was `cheat_codes_2`, whose own
+// FORTY OF FORTY. The last red was `cheat_codes_2`, whose own
 // `for i = 1, nil` crashes a norns with no MIDI attached just as surely.
 // The harness attaches a virtual MIDI device now, the same judgement the
 // virtual grid was given for the same reason, and the page agrees: with
@@ -30,7 +30,7 @@ import { HAS_CORPUS, corpusScripts } from "./support/corpus.js";
 const scripts = corpusScripts;
 
 /**
- * E9-134 — AN ADDRESS IS NOT A MEASUREMENT.
+ * AN ADDRESS IS NOT A MEASUREMENT.
  *
  * This file writes `docs/measurements/community-sweep.json` as it runs, so
  * the copy in the tree is whatever the last corpus run produced. Several
@@ -41,8 +41,8 @@ const scripts = corpusScripts;
  * So the file came up modified after every run, and every one of those
  * diffs was noise. That is worse than untidy: it is 2000 lines of churn
  * for a real regression to hide in, and it trains whoever sees it to
- * commit the file without reading it. E9-132 had to compare forty scripts
- * field by field to establish that a diff this size said nothing.
+ * commit the file without reading it. Somebody once had to compare forty
+ * scripts field by field to establish that a diff this size said nothing.
  *
  * Only the four types Lua prints with an address, so a hex number a script
  * computed is left alone.

@@ -3,7 +3,7 @@
 // Same job as `screen-node.ts`: tell emscripten where its own files are.
 // `new URL(..., import.meta.url)` resolves against this module rather than
 // against the page, which is the whole point — the page may be at any path,
-// and E0-19 lost an afternoon to exactly this with `sclang.data`.
+// and an afternoon was once lost to exactly this with `sclang.data`.
 
 export async function loadScreenModuleWeb(): Promise<any> {
   const { default: factory } = await import("./build/screen.mjs");

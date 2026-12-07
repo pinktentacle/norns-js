@@ -1,6 +1,6 @@
-// E9-228 — an archive, whatever it is: zip, tar, or tar.gz.
+// an archive, whatever it is: zip, tar, or tar.gz.
 //
-// E9-226 taught the shell `unzip`, and the relay (E9-227) brought GitHub
+// The shell was taught `unzip`, and the relay brought GitHub
 // release downloads within reach. The sample-pack sweep then found the
 // other half of the same habit: lorenzos-drums installs its samples with
 // `wget … .tar.gz && tar -xzvf …`, amenbreak with a `.tar` and a `.tar.gz`.

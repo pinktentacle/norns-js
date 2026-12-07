@@ -1,4 +1,4 @@
-// E9-183 — the audio thread's own cost, folded over a phase.
+// the audio thread's own cost, folded over a phase.
 //
 // The hole this fills: the first `_bench` baseline reported `metro 1 ms over
 // 80` for a phase running six softcut voices. That is the phase timer and
@@ -27,7 +27,7 @@ describe("folding crone's load", () => {
   it("starts empty and says so rather than saying zero", () => {
     const w = emptyAudioLoad();
     expect(w.reports).toBe(0);
-    // The whole of E9-180 was a reading of nothing being mistaken for a
+    // A whole earlier bug was a reading of nothing being mistaken for a
     // reading of silence. They must not print the same way.
     expect(describeAudioLoad(w)).toContain("crone has not reported");
     expect(describeAudioLoad(w)).toContain("scsynth has not answered");
@@ -114,7 +114,7 @@ describe("what a phase says it cost the audio thread", () => {
   });
 
   it("a coarse window withholds the worst block instead of printing a zero", () => {
-    // E9-183 — Chrome's AudioWorkletGlobalScope has no `performance.now()`,
+    // Chrome's AudioWorkletGlobalScope has no `performance.now()`,
     // so crone times itself with `Date`: 1 ms against a 2.67 ms budget.
     // The mean survives that (the truncation is unbiased over a second of
     // blocks); one block's worst cost does not, and a `0.00 ms worst`
@@ -145,7 +145,7 @@ describe("what a phase says it cost the audio thread", () => {
     expect(describeAudioLoad(w)).toContain("worst block not measurable");
   });
 
-  // E9-197 — the shape, which is the half a 1 ms clock can state without a
+  // the shape, which is the half a 1 ms clock can state without a
   // verdict. A mean hides its tail and `over` is a judgement this clock
   // cannot reach; raw counts per millisecond are neither.
   describe("the histogram", () => {
@@ -189,7 +189,7 @@ describe("what a phase says it cost the audio thread", () => {
   });
 });
 
-// E9-200 — a load with no count beside it cannot be divided. Thirty per
+// a load with no count beside it cannot be divided. Thirty per
 // cent for two voices and thirty per cent for thirty are different
 // problems, and scsynth was already saying which in every reply.
 describe("how much scsynth was running, beside how hard", () => {

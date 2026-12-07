@@ -1,7 +1,7 @@
-// E9-49 — `find`, because four scripts cannot see what this build has.
+// `find`, because four scripts cannot see what this build has.
 //
 // `graintopia` prints "[installer] missing Fverb" while `Fverb.sc` and
-// `Fverb_scsynth.so` sit in Extensions where E9-40 wrote them. Its
+// `Fverb_scsynth.so` sit in Extensions where this build wrote them. Its
 // installer enumerates that directory with
 //
 //     find <dir> -type f -printf '%p!'
@@ -42,7 +42,7 @@ interface Parsed {
   readonly prune: string[];
   readonly notEmpty: boolean;
   readonly format: string | null;
-  /** E9-248 — `-quit`: stop at the first match (grains asks if any folder is that deep). */
+  /** `-quit`: stop at the first match (grains asks if any folder is that deep). */
   readonly quit: boolean;
 }
 

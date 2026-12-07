@@ -1,4 +1,4 @@
-// E9-206 — crow as the clock source.
+// crow as the clock source.
 //
 // `clock/clock_crow.c`, transcribed. norns asks crow to say `^^change(1,1)`
 // on every rising edge at its first input (`norns.crow.clock_enable`), and

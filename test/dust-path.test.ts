@@ -1,4 +1,4 @@
-// E9-220 — a sample beside a script's class, asked for by the staged path.
+// a sample beside a script's class, asked for by the staged path.
 
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";

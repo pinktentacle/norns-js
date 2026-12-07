@@ -12,7 +12,7 @@
 // and `Engine.load` only clears `is_loading` when the load COMPLETES, so the
 // failure also jammed every later load.
 //
-// E9-271 — THE PAGE READS THE SERVER'S MEMORY. scsynth's heap is a
+// THE PAGE READS THE SERVER'S MEMORY. scsynth's heap is a
 // SharedArrayBuffer the page holds, and the page lays the control buses out as
 // a Float32Array over it; `_NornsJsControlBusGet` / `_NornsJsControlBusSet`
 // (SC_WasmClient.cpp) read and write it from the language thread, now, the way
@@ -22,7 +22,7 @@
 // warn and return 0. An engine that maps the bus right after (PolySub's
 // `start`) was saved by the map reaching the server before the first block;
 // one that does not kept the 0: PolySub's `solo` voice started at level 0
-// (measured: peak 0.087 before, 1.114 with E9-271), orgn's release time read
+// (measured: peak 0.087 before, 1.114 after), orgn's release time read
 // 0, turntable's position 0.
 //
 // THE OLD PATH STAYS as the fallback, for a page without the view (the node

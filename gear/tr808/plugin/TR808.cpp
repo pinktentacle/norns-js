@@ -110,6 +110,8 @@ void TR808_next(TR808* unit, int inNumSamples)
       for (int k = i + 1; k < i + len; k++)
         if (trig[k] > 0.f && trig[k - 1] <= 0.f) { len = k - i; break; }
     }
+    // read before rendering: scsynth may give trig and an output the same wire
+    if (audioTrig && len > 1) unit->lastTrig = trig[i + len - 1];
     b->setLines(unit->pulseLeft > 0, unit->holdLeft > 0 ? unit->data : uint16_t(0));
     if (withJacks)
       for (int v = 0; v < kVoices; v++) jacks[v] = OUT(1 + v) + i;
@@ -119,7 +121,6 @@ void TR808_next(TR808* unit, int inNumSamples)
       unit->holdLeft -= std::min(len, unit->holdLeft);
       if (unit->holdLeft == 0) unit->data = 0;
     }
-    if (audioTrig && len > 1) unit->lastTrig = trig[i + len - 1];
     i += len;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * E9-163 — HOW MANY PIXELS THE PLAYING SURFACES ARE WORTH.
+ * HOW MANY PIXELS THE PLAYING SURFACES ARE WORTH.
  *
  * A canvas backing store is sized in DEVICE pixels, so a surface laid out
  * at 390 CSS pixels wide on a Pixel 9 Pro — `devicePixelRatio` about 2.6 —

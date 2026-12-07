@@ -1,4 +1,4 @@
-// E5-07 — the two `_norns` MIDI functions.
+// the two `_norns` MIDI functions.
 //
 // Two, against the grid's nine, because MIDI's whole output surface is "send
 // these bytes": `core/midi.lua` builds every note, cc and clock message in

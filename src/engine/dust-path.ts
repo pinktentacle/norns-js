@@ -1,4 +1,4 @@
-// E9-220 — where a script's class is compiled from, read as where it lives.
+// where a script's class is compiled from, read as where it lives.
 //
 // norns compiles `~/dust/code` in place, so a class knows its own file as
 // `/home/we/dust/code/<script>/lib/Engine_X.sc`, and an engine that finds

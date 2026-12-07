@@ -38,7 +38,7 @@ index d41efd6365786f9185be8ae2823f47d321051415..317947a26f84362108f61662b1dfd43e
  	ft = inTable;
  
 diff --git a/source/NCAnalysisUGens/SMS.cpp b/source/NCAnalysisUGens/SMS.cpp
-index cf526bcb34566b4998aeda1983f55dbe668959d4..b96fe3640f61e249313d91d3a97050ae9400f53b 100644
+index cf526bcb34566b4998aeda1983f55dbe668959d4..a2ed169a556372502c84d628171215ecdc55dc50 100644
 --- a/source/NCAnalysisUGens/SMS.cpp
 +++ b/source/NCAnalysisUGens/SMS.cpp
 @@ -439,7 +439,13 @@ void SMS_Ctor(SMS* unit) {
@@ -46,7 +46,7 @@ index cf526bcb34566b4998aeda1983f55dbe668959d4..b96fe3640f61e249313d91d3a97050ae
  		int bufnum= (int)fbufnum;
  
 -	if(0<=bufnum<= world->mNumSndBufs) {
-+	// norns-js E9-29: was `if(0<=bufnum<= world->mNumSndBufs)`, which clang
++	// norns-js: was `if(0<=bufnum<= world->mNumSndBufs)`, which clang
 +	// refuses outright. It parses as `(0<=bufnum) <= mNumSndBufs` — a 0 or
 +	// a 1 compared against a buffer COUNT, so it is true for every bufnum
 +	// including the out-of-range ones this line exists to reject. The

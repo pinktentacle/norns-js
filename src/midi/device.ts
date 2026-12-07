@@ -1,4 +1,4 @@
-// E5-07 — the MIDI device: a port of `dev_midi` and `device_midi.cc`.
+// the MIDI device: a port of `dev_midi` and `device_midi.cc`.
 //
 // Web MIDI delivers one complete, well-formed message per event, which
 // removes most of what `device_midi.cc` does: its buffer, its running-status

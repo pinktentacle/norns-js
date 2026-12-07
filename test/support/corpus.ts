@@ -1,4 +1,4 @@
-// E9-103 — is the community corpus in this build, or is it not?
+// is the community corpus in this build, or is it not?
 //
 // There are TWO dust builds and both are correct. The development one packs
 // `community patches/` — thirty-five scripts — because the exerciser and

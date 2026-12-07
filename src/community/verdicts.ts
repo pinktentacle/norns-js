@@ -1,4 +1,4 @@
-// E9-209 — whether a script works here, said on its picture.
+// whether a script works here, said on its picture.
 //
 // The store used to keep a script with a note off its shelves: findable,
 // but not in the window. That hid the very thing somebody needs to know
@@ -10,7 +10,7 @@
 //   community-blockers.json   what a script is MISSING, worked out from
 //                             its source. Carries no opinion.
 //   verdicts.json             what that cost when the script was run,
-//                             from the campaigns in docs/11-MISSING.md.
+//                             in the campaigns that measured it.
 //
 // A script with no note has no standing at all, whatever `verdicts.json`
 // says: fix one, regenerate the table, and the band goes without anybody
@@ -18,7 +18,7 @@
 // plain mark — it is missing something, and nobody has measured what that
 // costs. The table fails open and so does this.
 //
-// E9-211 — AND ONE THING A PERSON CAN BRING. A row with `samples` is a
+// AND ONE THING A PERSON CAN BRING. A row with `samples` is a
 // script whose README has you download a pack of samples by hand, from a
 // GitHub release a page may not fetch. Once the folder it names has files
 // in it, the script has what it needs and nothing is said against it,

@@ -1,4 +1,4 @@
-// E9-277 — the info sheet's relay, on Cloudflare Pages. See tools/info-relay.mjs.
+// the info sheet's relay, on Cloudflare Pages. See tools/info-relay.mjs.
 //
 // A Pages Function, like `functions/gh-release/`: routes `/info-relay/*`
 // here and nothing else.

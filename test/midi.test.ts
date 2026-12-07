@@ -1,4 +1,4 @@
-// E5-07 — MIDI, where the interesting cases are matron's shape rather than
+// MIDI, where the interesting cases are matron's shape rather than
 // the MIDI specification's.
 
 import { describe, expect, it } from "vitest";

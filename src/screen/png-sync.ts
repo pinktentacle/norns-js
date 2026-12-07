@@ -1,4 +1,4 @@
-// E9-264 — A PNG DECODED ON THE SPOT, AS CAIRO DOES ON A NORNS.
+// A PNG DECODED ON THE SPOT, AS CAIRO DOES ON A NORNS.
 //
 // `screen.load_png` on a norns is `cairo_image_surface_create_from_png`:
 // the pixels are there when it returns. Ours went through the browser's

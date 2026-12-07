@@ -1,4 +1,4 @@
-// E9-277 — somebody else's HTML, made safe to show in this page.
+// somebody else's HTML, made safe to show in this page.
 //
 // The info sheet shows a README (Markdown, which may carry HTML) and posts
 // from lines (Discourse's own HTML). Both are written by people this page

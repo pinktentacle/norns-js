@@ -1,4 +1,4 @@
-/* E9-117 — the few things the binding layer cannot do from JavaScript.
+/* the few things the binding layer cannot do from JavaScript.
  *
  * Almost all of Lua's API is exported directly and the macros are rebuilt in
  * `src/lua/wasm53.ts`, where they are one line each and a reader can check

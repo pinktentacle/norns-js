@@ -4,7 +4,7 @@
   Fork every upstream norns-js is pinned to, and prove the pins survived.
 
 .DESCRIPTION
-  E9-86. The AGPL obliges an offer of the Corresponding Source, and
+  The AGPL obliges an offer of the Corresponding Source, and
   `third_party/` is not in this repository — PINS.md names commits in
   repositories nobody here controls. A pinned commit is only as durable as
   somebody else's decision, and this project watched four catalogue

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# E0-17a — Proxy A: isolate the FreeType version.
+# Proxy A: isolate the FreeType version.
 #
-# E0-17 established that emsdk 4.0.18 ships FreeType 2.13.3 while norns runs
+# It was established that emsdk 4.0.18 ships FreeType 2.13.3 while norns runs
 # 2.10.4 (Debian bullseye), and argued from the font binaries that the
 # difference cannot reach norns.ttf at 8px. This TESTS that argument by
 # building 2.10.4 to wasm and rendering the same fingerprint with it.

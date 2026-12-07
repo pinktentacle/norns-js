@@ -1,4 +1,4 @@
-// E9-27 — `include`, when the only thing wrong is the capitals.
+// `include`, when the only thing wrong is the capitals.
 //
 // `startup.lua:52` resolves an include against three directories with the
 // name exactly as written. Our installer lower-cases the folder it creates;
@@ -49,7 +49,7 @@ describe("include and the capitals", () => {
     expect(out(`print(include('capital/lib/thing'))`)).toContain("capital");
   });
 
-  // E9-55 moved the fold one layer DOWN, into the Vfs, because `include`
+  // The fold was moved one layer DOWN, into the Vfs, because `include`
   // was never the only door: `Ygg.lua:1172` reaches the same folder through
   // `screen.load_png`, and `io.open`, `util.file_exists` and `util.scandir`
   // all got the same miss. So the capitalised path now resolves in the
@@ -86,7 +86,7 @@ print(tostring(ok))`)).toContain("false");
   });
 });
 
-// E9-59 — norns' own Lua is on the filesystem, which is where `include`
+// norns' own Lua is on the filesystem, which is where `include`
 // looks. `require` reads a map of bundled sources; `include` does not —
 // startup.lua resolves a name against the script's path, `_path.code` and
 // `_path.extn`, with `util.file_exists`. `_path.extn` is

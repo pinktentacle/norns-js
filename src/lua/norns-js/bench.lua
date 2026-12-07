@@ -1,6 +1,6 @@
 -- norns-js profiling bench
 --
--- E9-176 — A SCRIPT WHOSE ONLY PURPOSE IS TO BE MEASURED.
+-- A SCRIPT WHOSE ONLY PURPOSE IS TO BE MEASURED.
 --
 -- Every profile taken so far has been of a community script driven by
 -- hand: `kolor` with somebody playing it, `molly_the_poly` with somebody
@@ -240,7 +240,7 @@ phases[#phases + 1] = {
 
 -- --- the run -------------------------------------------------------------
 --
--- E9-177 — THE PHASES ARE COUNTED IN TICKS, NOT SLEPT THROUGH.
+-- THE PHASES ARE COUNTED IN TICKS, NOT SLEPT THROUGH.
 --
 -- The first version advanced with `clock.sleep(PHASE_SEC)`, which on a
 -- page the browser is not painting arrives about half a second late —

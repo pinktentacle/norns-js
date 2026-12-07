@@ -1,4 +1,4 @@
-// E9-240 — the JACK cables into SuperCollider's inputs that a script can move.
+// the JACK cables into SuperCollider's inputs that a script can move.
 //
 // On a norns, `crone:output_5/6` (the ADC, after `level_adc`) are connected
 // to `SuperCollider:in_1/2`, and a script may change that with

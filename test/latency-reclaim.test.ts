@@ -1,4 +1,4 @@
-// E9-202 — taking back the latency an underrun left behind.
+// taking back the latency an underrun left behind.
 //
 // The one consequence of getting this wrong is an instrument that stops its
 // own sound and does not start it again, so it is a state machine with the

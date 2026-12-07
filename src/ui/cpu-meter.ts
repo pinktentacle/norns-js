@@ -1,10 +1,10 @@
-// E9-112 — how busy the main thread is, cheaply enough to leave running.
+// how busy the main thread is, cheaply enough to leave running.
 //
 // A phone was brought to a crawl by a script and the page said nothing: the
 // instrument draws three CPU readings on its home overlay and all three
 // were dead here — `_norns.stat` was sent four zeros and the two
 // `audio_get_*` calls are stubs. So norns reported a machine at rest while
-// it was at eighty-five per cent of a core. See `docs/13-CPU.md`.
+// it was at eighty-five per cent of a core.
 //
 // A TIMER THAT MEASURES ITS OWN LATENESS is the whole of it. A 5 ms
 // interval that fires 9 ms after the last one spent 4 ms not running,
@@ -39,7 +39,7 @@ export interface CpuMeter {
   /**
    * The worst completed window since this was last called, and forget it.
    *
-   * E9-162 — BECAUSE A READER THAT SAMPLES CAN MISS A WINDOW. `percent`
+   * BECAUSE A READER THAT SAMPLES CAN MISS A WINDOW. `percent`
    * is the LAST window, and the log polls it once a second. Those two
    * clocks are not the same clock: a single blocking task stretches the
    * meter's own interval, two windows then close between one poll and
@@ -57,7 +57,7 @@ export interface CpuMeter {
    */
   peakSince(): number;
   stop(): void;
-  /** Be told how late each tick was, while the window is visible. E9-200. */
+  /** Be told how late each tick was, while the window is visible. */
   watch(fn: ((lateMs: number) => void) | null): void;
 }
 
@@ -145,13 +145,13 @@ export function startCpuMeter(opts: CpuMeterOptions = {}): CpuMeter {
     elapsed += gap;
     const over = gap - period - slack;
     if (over > 0) late += over;
-    // E9-200 — every tick, late or not, to whoever is drawing the shape
+    // every tick, late or not, to whoever is drawing the shape
     // of it. The percentage above is one number a second; a profile wants
     // to know whether that was a hundred ticks a little late or one tick
     // very late, because only the second is a note that arrives wrong.
     onTick?.(Math.max(0, gap - period));
     /**
-     * E9-162 — ONE TASK LONGER THAN A WINDOW IS NOT A SHARE OF ONE.
+     * ONE TASK LONGER THAN A WINDOW IS NOT A SHARE OF ONE.
      *
      * A window does not close on a clock, it closes when `elapsed`
      * reaches the window length — so a block that arrives mid-window is

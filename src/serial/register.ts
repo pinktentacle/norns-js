@@ -1,4 +1,4 @@
-// E5-10 — crow and serial, failing honestly.
+// crow and serial, failing honestly.
 //
 // Neither is implemented, and this is what that should look like.
 //
@@ -35,7 +35,7 @@ import type { NornsRegistry } from "../norns/registry.js";
 export interface SerialRegisterOptions {
   readonly log?: (line: string) => void;
   /**
-   * E9-204 — the crow on a serial port, when there is one.
+   * the crow on a serial port, when there is one.
    *
    * Asked at every send and not captured: a crow is plugged in and pulled
    * out while a script runs, and the answer has to be today's.
@@ -50,7 +50,7 @@ export interface SerialStats {
 
 const CROW_WHY = "crow is not attached — plug it in and use `usb` under devices";
 const SERIAL_WHY =
-  "no serial device is attached (Web Serial could carry one — E5-10 explains what that needs)";
+  "no serial device is attached: norns-js connects grids, arcs and crow, not other serial devices";
 
 export function registerSerial(
   registry: NornsRegistry,

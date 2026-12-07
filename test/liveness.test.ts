@@ -1,4 +1,4 @@
-// E9-219 — a dead audio server is found, said once, and never mistaken for
+// a dead audio server is found, said once, and never mistaken for
 // a page that is merely asleep.
 
 import { describe, expect, it } from "vitest";

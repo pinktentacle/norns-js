@@ -1,4 +1,4 @@
-// E9-109 — a script that cannot load because another script is not here.
+// a script that cannot load because another script is not here.
 //
 // Reported from a phone (user, 2026-11-18). `tmi` would not run, and the
 // whole of what the page said was:
@@ -13,8 +13,8 @@
 // from ANOTHER catalogue script, and that script is not installed. Nothing
 // on screen says so, and nothing says that installing `kolor` is the cure.
 //
-// IT IS SUPPOSED TO BE INSTALLED FOR YOU, and usually is: E9-32 reads a
-// freshly installed script's includes and E9-34 fetches what they name,
+// IT IS SUPPOSED TO BE INSTALLED FOR YOU, and usually is: the install reads
+// a freshly installed script's includes and fetches what they name,
 // which is why installing `tmi` here queues `kolor` behind it. But that
 // happens ONCE, in the minute after the install, and it is the only time
 // anybody asks. `kolor` is 446 files; a phone that backgrounds the tab, or

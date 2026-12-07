@@ -1,4 +1,4 @@
-// E9-138 — the instrument that names the slow callback.
+// the instrument that names the slow callback.
 //
 // `cpu-meter.ts` says in its own comment that it is "the wrong instrument
 // entirely" for which function is slow. This is the right one, and the
@@ -121,7 +121,7 @@ describe("the running account", () => {
   });
 });
 
-// E9-160 — these nest now, so the account is SELF time.
+// these nest now, so the account is SELF time.
 //
 // `osc:to-server` is called from inside a `metro` callback and
 // `draw:grid` from inside a refresh a callback asked for. Counting the

@@ -1,4 +1,4 @@
-// E5-01/E5-03/E5-05 — the on-screen grid, and the one bug it is easy to ship.
+// the on-screen grid, and the one bug it is easy to ship.
 //
 // There is no jsdom here on purpose: the project has four runtime
 // environments already (node, worklet, worker, browser) and a fifth that
@@ -193,10 +193,10 @@ describe("listener lifetime", () => {
   });
 });
 
-// E9-162 — the two things that made a refresh cost what it did.
+// the two things that made a refresh cost what it did.
 //
 // A Pixel playing `kolor` spent a quarter of the page's JavaScript in
-// `drawNow`. Two reasons, both measured on `spike/grid-bench.html`
+// `drawNow`. Two reasons, both measured on a benchmark page
 // before anything was changed: a 16x8 grid is TWO quads and
 // `GridDevice.refresh()` sends one `ledLevelMap` for each, so every
 // refresh redrew all 128 keys twice (`drawsPerRefresh: 2`); and every
@@ -357,13 +357,13 @@ describe("what a refresh costs", () => {
   });
 });
 
-// E9-168 — every cell, every draw.
+// every cell, every draw.
 //
-// E9-163 repainted only the cells whose appearance had changed and was
-// verified against a from-scratch paint that never exercised a small
-// region: thirteen of sixteen single-cell steps differed, by 20,254
-// pixels at up to 253 of 255. `spike/grid-steps.html` is the harness
-// that found it and reads 0 on all sixteen now. What is left is safe by
+// An earlier version repainted only the cells whose appearance had
+// changed and was verified against a from-scratch paint that never
+// exercised a small region: thirteen of sixteen single-cell steps
+// differed, by 20,254 pixels at up to 253 of 255. The harness that
+// found it reads 0 on all sixteen now. What is left is safe by
 // construction — clear the whole canvas, paint every cell, once a frame
 // — and that is what these assert.
 describe("what one draw covers", () => {
@@ -407,7 +407,7 @@ describe("what one draw covers", () => {
     };
     canvas.getContext = (k: string) => (k === "2d" ? ctx() : null);
     // A clock the test owns, because one of the things under test is how
-    // long an unchanged picture may go unpainted. E9-199.
+    // long an unchanged picture may go unpainted.
     let at = 0;
     const v = new GridView({
       canvas: canvas as unknown as HTMLCanvasElement,
@@ -449,7 +449,7 @@ describe("what one draw covers", () => {
     expect(c.blits()).toBe(128);
   });
 
-  // E9-199 — this used to assert the opposite: 128 blits for a refresh
+  // this used to assert the opposite: 128 blits for a refresh
   // that changed nothing, "because there is no record of what was there
   // and deliberately so". The record it refused was the per-cell one the
   // partial repaint needed. What is kept now is the levels the view
@@ -468,7 +468,7 @@ describe("what one draw covers", () => {
     });
 
     it("is all or nothing: one changed key repaints all 128", () => {
-      // The partial repaint shipped broken (E9-163, E9-168) and this is
+      // The partial repaint shipped broken and this is
       // the assertion that it has not come back by another door.
       const c = counting();
       c.present(() => 4);

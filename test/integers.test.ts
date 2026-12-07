@@ -1,4 +1,4 @@
-// E9-64 — the integers are 64-bit, as norns' are.
+// the integers are 64-bit, as norns' are.
 //
 // They were 32-bit until this epic, and that was not a detail:
 // `1000000 * 1000000` came back as -727379968 with nothing in the log to
@@ -8,10 +8,9 @@
 //
 // That was fengari, and the fix was `patches/fengari.patch`: BigInt
 // integers inside the VM, JS numbers across the C API.
-// `spike/lua64/README.md` has the measurements and the five things that
-// bit on the way. Since E9-117 the interpreter is PUC Lua 5.3, whose
+// Now the interpreter is PUC Lua 5.3, whose
 // integers are 64-bit because they are a C `long long`, and the tree and
-// the patch are both gone (E9-118). THE FILE DID NOT CHANGE, which is the
+// the patch are both gone. THE FILE DID NOT CHANGE, which is the
 // point of it: it is a contract, not a regression test for one runtime.
 // Four of these caught a real bug in the port — `luaL_tolstring` popping
 // the value it is required to leave on the stack, so `print(nil)` came out

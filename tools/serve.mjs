@@ -31,7 +31,7 @@
 // listing is what makes it real.
 
 // IT IS ALSO A MODULE, because the desktop shell needs the same server
-// (D-01): a native window cannot load the page from `file://` either, for
+// a native window cannot load the page from `file://` either, for
 // all three reasons above. `serve({ root, port, host })` is the same handler
 // with nothing printed and nothing assumed about `process.argv`, and the CLI
 // below is one call to it — so the thing the shell runs is the thing that
@@ -121,7 +121,7 @@ export function serve({ root = "app", port = 8080, host } = {}) {
  * TRANSPORT-AGNOSTIC ON PURPOSE. The desktop shell does not use a socket at
  * all — a loopback port has to be random, a random port is a different
  * ORIGIN every launch, and the dust tree lives in that origin's OPFS, so an
- * application on a random port forgets everything it was given (D-06). It
+ * application on a random port forgets everything it was given. It
  * serves a custom scheme instead, and a custom scheme needs exactly this:
  * what to send for a path, with what headers. The HTTP server below is one
  * caller and `protocol.handle` in `desktop/main.js` is the other, so there
@@ -190,7 +190,7 @@ const TEXT = "text/plain; charset=utf-8";
 
 const handler = (ROOT) => async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
-  // E9-227 — a GitHub release file the page cannot fetch itself, fetched
+  // a GitHub release file the page cannot fetch itself, fetched
   // here and streamed through. See gh-release.mjs.
   if (url.pathname.startsWith(RELAY_PREFIX)) {
     const r = await relayRelease(url.pathname, {
@@ -203,7 +203,7 @@ const handler = (ROOT) => async (req, res) => {
     else Readable.fromWeb(r.body).on("error", () => res.destroy()).pipe(res);
     return;
   }
-  // E9-277 — the info sheet's lines thread and README pictures, the same
+  // the info sheet's lines thread and README pictures, the same
   // way. See info-relay.mjs.
   if (url.pathname.startsWith(INFO_PREFIX)) {
     const r = await relayInfo(url.pathname, {

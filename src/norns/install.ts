@@ -1,11 +1,11 @@
-// E1-03 / E1-04 / E1-05 — build the `_norns` table in a Lua state.
+// build the `_norns` table in a Lua state.
 //
 // All 178 functions exist from the first instant, because norns checks for
 // none of them: `lua/core` calls `_norns.screen_move(...)` directly, and a
 // missing field is "attempt to call a nil value" at an arbitrary depth rather
 // than a clear message. Existing-but-honest beats absent.
 //
-// E1-05: `_norns` is a PLAIN WRITABLE LUA TABLE. Not a userdata, not a proxy
+// `_norns` is a PLAIN WRITABLE LUA TABLE. Not a userdata, not a proxy
 // with a throwing __newindex, not frozen. `lua/core/screen.lua:375-395` adds
 // three Lua polyfills to it (`screen_text_rotate`, `screen_text_center_rotate`,
 // `screen_circle`) and `startup.lua` assigns `tape_status`, `tape_play_file`,
@@ -36,7 +36,7 @@ export interface SurfaceEntry {
 
 export const SURFACE: SurfaceEntry[] = surface.functions as SurfaceEntry[];
 
-/** The 14 nested callback namespaces (`p1-api-plan` §2.1). */
+/** The 14 nested callback namespaces. */
 export const CALLBACK_FIELDS = [
   "monome",
   "grid",
@@ -67,7 +67,7 @@ export interface InstallResult {
  *      which for 149 of the 178 is nothing at all.
  */
 /**
- * E9-176 — THE ONE FUNCTION THIS PORT HAS THAT A NORNS DOES NOT.
+ * THE ONE FUNCTION THIS PORT HAS THAT A NORNS DOES NOT.
  *
  * `surface.json` is derived from norns' C and must stay derived: it is
  * what makes "178 functions" a count rather than an opinion, and
@@ -83,7 +83,7 @@ export interface InstallResult {
  */
 export const EXTRAS: SurfaceEntry[] = [
   { name: "profile_mark", symbol: "(norns-js)", line: 0, via: "norns-js", returns: [0] },
-  // E9-200 — and a second, for the same script and the same reason: a
+  // and a second, for the same script and the same reason: a
   // probe that has to ask the PAGE to do something a script cannot, such
   // as time the SuperCollider interpreter from outside it. Named by a
   // string so that the next probe is not a third entry here.
@@ -116,7 +116,7 @@ export function installNorns(L: LuaState, registry = new NornsRegistry()): Insta
 
     lua.lua_pushcfunction(L, (S: LuaState) => {
       registry.noteCall(name);
-      // E9-200 — one call in eight is timed, and only under `?profile`.
+      // one call in eight is timed, and only under `?profile`.
       // See `NornsRegistry.timing`.
       // The FIRST of every eight, not the last: a function called three
       // times in a phase would otherwise never be timed at all, and a cost
@@ -153,7 +153,7 @@ export function installNorns(L: LuaState, registry = new NornsRegistry()): Insta
 }
 
 /**
- * Build the image object the two image functions must return (§4.3).
+ * Build the image object the two image functions must return.
  *
  * Kept here rather than in stubs.ts because it needs to push Lua functions,
  * which needs a state. `Screen.draw_to` calls `_context_focus` /

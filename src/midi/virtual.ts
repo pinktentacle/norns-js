@@ -1,4 +1,4 @@
-// E5-08 — a virtual MIDI device: a loopback cable, and nothing more.
+// a virtual MIDI device: a loopback cable, and nothing more.
 //
 // WHY ONE EXISTS AT ALL. The browser pane here refuses Web MIDI outright,
 // and plenty of machines have no MIDI hardware plugged in. That is not a
@@ -55,7 +55,7 @@ export function createVirtualMidiPort(opts: { name?: string; id?: string } = {})
 }
 
 /**
- * E9-231 — MATRON'S OWN "virtual" DEVICE, which is not the loopback above.
+ * MATRON'S OWN "virtual" DEVICE, which is not the loopback above.
  *
  * Every norns has it: `main.cc` adds `dev_list_add(DEV_TYPE_MIDI_VIRTUAL,
  * NULL, "virtual", NULL)` at startup, before any hardware, so `midi.devices`

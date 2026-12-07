@@ -1,11 +1,10 @@
-// E9-90 — the release notes, generated from PINS.md.
+// the release notes, generated from PINS.md.
 //
 //   node tools/release-notes.mjs <account> > ..\release-notes.md
 //
 // The release is where the AGPL offer actually lands: the tarball of the
-// nine upstream trees that are not git clones, the two Windows binaries,
-// and — the part that is only words — WHICH COMMIT of each forked tree the
-// binaries were built from.
+// nine upstream trees that are not git clones and — the part that is only
+// words — WHICH COMMIT of each forked tree the binaries were built from.
 //
 // Generated, because that last part is a table that already exists and has
 // already gone stale once by being retyped. `PINS.md` is written by
@@ -13,7 +12,7 @@
 // and nothing else, so a tree added or repinned reaches the notes without
 // anybody remembering.
 //
-// FULL COMMITS, as PINS.md carries them since E9-78: `git fetch <url> <sha>`
+// FULL COMMITS, as PINS.md now carries them: `git fetch <url> <sha>`
 // refuses an abbreviation, and a pin nobody can fetch only documents.
 
 import { readFileSync } from "node:fs";
@@ -21,7 +20,7 @@ import { readFileSync } from "node:fs";
 const ROOT = new URL("../", import.meta.url);
 const account = process.argv[2];
 if (!account) {
-  console.error("usage: node tools/release-notes.mjs <github-account> [--emsdk] [--no-desktop]");
+  console.error("usage: node tools/release-notes.mjs <github-account> [--emsdk] [--desktop]");
   process.exit(1);
 }
 // emsdk is opt-in in `fork-upstreams.ps1`, so it is opt-in here: the notes
@@ -29,15 +28,10 @@ if (!account) {
 // Corresponding Source, which is why it is a choice in the first place.
 const forkedEmsdk = process.argv.includes("--emsdk");
 
-// E9-104 — THE WINDOWS APP IS A SEPARATE DECISION FROM THE WEB BUILD, and
-// the notes must not advertise a file that is not attached. The two are one
-// version; they do not have to SHIP as one, and a release whose first
-// section lists two .exe files that 404 is worse than one that does not
-// mention them.
-//
-// `--no-desktop` leaves that section out. Attach the binaries later with
-// `gh release upload` and regenerate these notes without the flag.
-const withDesktop = !process.argv.includes("--no-desktop");
+// THE WINDOWS APP IS NOT PROVIDED (since 0.1.18), and the notes must not
+// advertise a file that is not attached. `--desktop` lists the two .exe,
+// for a release that does carry them.
+const withDesktop = process.argv.includes("--desktop");
 
 const pins = readFileSync(new URL("PINS.md", ROOT), "utf8");
 const version = JSON.parse(readFileSync(new URL("package.json", ROOT), "utf8")).version;
@@ -75,8 +69,8 @@ out.push("");
 out.push("**A [monome norns](https://monome.org/docs/norns/) in a browser tab**:");
 out.push("the upstream norns Lua unmodified, on real SuperCollider — `sclang`");
 out.push("*and* `scsynth` — compiled to WebAssembly. Scripts install from");
-out.push("[norns.community](https://norns.community/) at the click of a button,");
-out.push("from their authors' own repositories.");
+out.push("[norns.community](https://norns.community/) and [splines.cc](https://splines.cc/)");
+out.push("at the click of a button, from their authors' own repositories.");
 out.push("");
 out.push("Try it in a browser: **https://norns-js.pages.dev/**");
 out.push("");
@@ -99,12 +93,11 @@ if (withDesktop) {
   // cannot find it should learn why in one line instead of wondering.
   out.push("## The Windows app");
   out.push("");
-  out.push("Not in this release. The browser build is the whole of it for now;");
-  out.push("the desktop shell is the same page in an Electron window, and it will");
-  out.push("be attached here when it is built. Its source is in this repository");
-  out.push("either way — `desktop/` and `electron-builder.yml` — because a");
-  out.push("conveyed binary is \u00a76 of the AGPL rather than \u00a713, and the source");
-  out.push("goes WITH it.");
+  out.push("Not provided: the browser build is the whole of it. The desktop");
+  out.push("shell, the same page in an Electron window, is in this repository —");
+  out.push("`desktop/` and `electron-builder.yml` — so whoever has the source can");
+  out.push("build it (`npm run desktop:dist`); a binary passed on is \u00a76 of the");
+  out.push("AGPL rather than \u00a713, and its source goes WITH it.");
   out.push("");
 }
 

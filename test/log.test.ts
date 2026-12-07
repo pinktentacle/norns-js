@@ -1,4 +1,4 @@
-// E9-130 — the console's timestamp column.
+// the console's timestamp column.
 //
 // The DOM half of `src/ui/log.ts` is two calls and needs a browser; it is
 // verified in the page. Everything that decides what a line LOOKS like is

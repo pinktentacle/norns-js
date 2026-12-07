@@ -23,20 +23,20 @@
 // for every audio asset already, because the page needs them too.
 //
 // WHAT IS NOT PROVIDED. `writeData`, `openWrite` and the rest still do
-// nothing. `seek` and `readData` are served since E9-251, inside a Routine
+// nothing. `seek` and `readData` are served now, inside a Routine
 // (see below); the samples otherwise reach the server through `Buffer.read`.
 //
 // A FILE THE MANIFEST HAS NEVER HEARD OF returns nil, which is exactly what
 // libsndfile does for a file that is not there. A script that loads a sample
 // the user added after the build gets "Could not open file", and that is an
-// honest answer to give until E6-08 can rebuild the manifest at run time.
+// honest answer to give until the manifest can be rebuilt at run time.
 
 + SoundFile {
 
 	*nornsJsTable {
 		var table = Library.at(\nornsJs, \soundFiles);
 		var path = "/sc/soundfiles.txt";
-		// E9-234 — THE TABLE MOVES DURING A SESSION. A WAV written after boot
+		// THE TABLE MOVES DURING A SESSION. A WAV written after boot
 		// (rpmate records into /dev/shm and has its engine read the file
 		// back; a sample a script downloads) was "Could not open file" for
 		// the rest of the session. The host bumps this generation each time
@@ -79,7 +79,7 @@
 	// and is playable the moment it opens on hardware -- arrived silent,
 	// with "Could not open file" and nothing to say why.
 	//
-	// E9-220 — AND `..` IS FOLLOWED, and the staged class library is read as
+	// AND `..` IS FOLLOWED, and the staged class library is read as
 	// the dust tree. A script's class is compiled from
 	// `/sc/SCClassLibrary/dust/<script>/...`, so an engine that finds its
 	// samples beside itself (`filenameSymbol.pathOnly ++ "../waves/"`) asks
@@ -134,13 +134,13 @@
 		if (info.isNil) { ^false };
 		path = pathName.asString;
 		this.nornsJsSetInfo(info[0], info[1], info[2]);
-		// E9-251: the read position, in frames, where libsndfile keeps its
+		// the read position, in frames, where libsndfile keeps its
 		// FILE*. Non-nil is also what `isOpen` asks, as on hardware.
 		fileptr = 0;
 		^true
 	}
 
-	// E9-251 — SEEK AND READDATA, WITH THE SAMPLES.
+	// SEEK AND READDATA, WITH THE SAMPLES.
 	//
 	// grains reads a file's samples to draw its waveform before playing it,
 	// and gave the whole load up when `readData` failed: no voice ever
@@ -222,7 +222,7 @@
 	// right thing.
 	close {
 		var key = this.nornsJsRaw.asSymbol;
-		// E9-251: the samples go with the file.
+		// the samples go with the file.
 		if (Library.at(\nornsJs, \sfRaw, key).notNil) {
 			Library.put(\nornsJs, \sfRaw, key, nil);
 			Server.default.addr.nornsJsSendMsgDirect('/norns-js/soundfile/close', this.nornsJsRaw);

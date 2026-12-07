@@ -1,4 +1,4 @@
-// E5-12 … E5-17 — the arc.
+// The arc.
 //
 // The interesting cases are the ones where an arc is NOT a grid: it folds
 // out-of-range coordinates instead of discarding them, its `all` is

@@ -1,4 +1,4 @@
-// E3-04 / E3-05 / E3-06 / E3-08 — norns' metro table and clock scheduler.
+// norns' metro table and clock scheduler.
 //
 // Plain JavaScript with no imports, because this file runs in TWO places: the
 // AudioWorkletGlobalScope, where `addModule` loads a CLASSIC script and an
@@ -7,7 +7,7 @@
 // both places — the same argument that kept a single Fengari.
 //
 // Everything here is a transcription of matron, with the line numbers to diff
-// against. Two of them are the whole of E0-39b:
+// against. Two of them are subtleties a naive port loses:
 //
 //   * a repeating `clock.sync` computes its next target from the **stored**
 //     beat, not from the current one (clock_scheduler.cc:171-173). Measured:

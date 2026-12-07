@@ -1,9 +1,9 @@
-// E9-217 — ask the browser to keep what is installed, when something is.
+// ask the browser to keep what is installed, when something is.
 //
 // An origin that has not called `navigator.storage.persist()` is
 // BEST-EFFORT: the browser may clear all of it when the device runs short of
 // space, and Android does — a script collection gone between two sessions,
-// with nothing said (E9-137). The boot only REPORTS which of the two kinds
+// with nothing said. The boot only REPORTS which of the two kinds
 // of storage the page stands on, because Firefox answers `persist()` with a
 // prompt and a prompt on page load is not ours to spend.
 //

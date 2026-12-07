@@ -1,4 +1,4 @@
-// E9-275 — the sox command: the real SoX 14.4.2, compiled to wasm, run by
+// the sox command: the real SoX 14.4.2, compiled to wasm, run by
 // the shell one instance per command (src/fs/sox.ts).
 //
 // These run the module tools/sox/build.sh puts in public/sox/ — release-kit
@@ -116,7 +116,7 @@ describe.skipIf(!HAVE)("sox, the program", () => {
     expect(seconds(vfs.read(`${D}/my sample.aif.wav`)!)).toBeCloseTo(2, 3);
   });
 
-  it("reads relative names from where it runs: /home/we, or a cd before it (E9-276)", () => {
+  it("reads relative names from where it runs: /home/we, or a cd before it", () => {
     const vfs = setup();
     vfs.write("/home/we/b.wav", wav(1, 440));
     runShell(vfs, "sox b.wav b2.wav trim 0 0.5");

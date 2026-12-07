@@ -1,4 +1,4 @@
-// E9-33 — the SuperCollider Extensions tree, as a statement of fact.
+// the SuperCollider Extensions tree, as a statement of fact.
 //
 // Thirteen catalogue scripts decide whether a UGen is available BY LOOKING
 // FOR A FILE:
@@ -21,8 +21,8 @@
 //
 // WHEN THIS WAS WRITTEN only `pedalboard` asked about something the build
 // had; the other twelve asked for the PortedPlugins family, `ByteBeat`,
-// `Fverb` and the three `*PTR` oscillators, and were told no. E9-35,
-// E9-36 and E9-40 built all of those in, and not a line here had to
+// `Fverb` and the three `*PTR` oscillators, and were told no. All of
+// those were built in later, and not a line here had to
 // change to make the answer yes — which is what driving this from the
 // server's own report buys. What is added below is only the SHAPES the
 // newly-true answers have to be written in, because each pack installs
@@ -54,11 +54,11 @@ const PER_PACKAGE: readonly (readonly [string, string])[] = [
   ["MiOmi", "mi"],
   ["MiRipples", "mi"],
   ["MiVerb", "mi"],
-  // E9-58 — the last three of the pack, built in rather than left out.
+  // the last three of the pack, built in rather than left out.
   ["MiTides", "mi"],
   ["MiWarps", "mi"],
   ["MiGrids", "mi"],
-  // E9-36: the same shape, and the one `bitters` tests by name --
+  // the same shape, and the one `bitters` tests by name --
   // `util.file_exists(ext.."/PulsePTR/PulsePTR.sc")`.
   ["PulsePTR", "extra"],
   ["TrianglePTR", "extra"],
@@ -119,14 +119,14 @@ export async function declareExtensions(vfs: Vfs, opts: DeclareOptions = {}): Pr
   };
 
   /**
-   * E9-141 — ASKED FOR AT ONCE, not one after another.
+   * ASKED FOR AT ONCE, not one after another.
    *
    * This was a `for` with an `await` in it: sixteen network round trips in
    * single file, on the boot path, before anything else can happen. They
    * are independent static files and nothing between them depends on the
    * one before.
    *
-   * FOUND BY THE TIMESTAMPS E9-130 ADDED, in the first log that had them:
+   * FOUND BY THE LOG'S TIMESTAMPS, in the first log that had them:
    *
    *     3.845 storage: 69.6 MB used of 10309.6 MB, best-effort
    *    14.764 extensions: 166 declared in …
@@ -134,8 +134,8 @@ export async function declareExtensions(vfs: Vfs, opts: DeclareOptions = {}): Pr
    * Eleven seconds, on a phone, with nothing between the two lines but
    * this function. How much of it is these requests is not something this
    * machine can measure — it is one round trip on a LAN — but sixteen in
-   * series on the boot path is wrong whatever the latency, and E9-106
-   * made exactly this change for the dust tree for exactly this reason.
+   * series on the boot path is wrong whatever the latency, and the dust
+   * tree got exactly this change earlier, for exactly this reason.
    *
    * The writes stay in PER_PACKAGE order so the set this call vouches for
    * does not depend on which request answered first.
@@ -154,7 +154,7 @@ export async function declareExtensions(vfs: Vfs, opts: DeclareOptions = {}): Pr
     declared++;
   }
 
-  // E9-57 — what the mi set IS, for a script that asks rather than looks.
+  // what the mi set IS, for a script that asks rather than looks.
   //
   // `terrarium/lib/needs.lua` finds all seven classes it needs — its own
   // `find` lists them — and still will not play, because the question it
@@ -165,8 +165,8 @@ export async function declareExtensions(vfs: Vfs, opts: DeclareOptions = {}): Pr
   //
   // It wants a set carrying Beads, which is pull request 24, and one built
   // no earlier than the one it pins. Both are true here and neither is a
-  // claim about anybody's tarball: MiBeads IS that pull request (E9-38,
-  // curled as pull/24.diff, applied as patches/mi-UGens.patch), and
+  // claim about anybody's tarball: MiBeads IS that pull request (curled
+  // as pull/24.diff, applied as patches/mi-UGens.patch), and
   // `built:` is the mtime of the scsynth it is compiled into.
   //
   // Written only when the server reports the set, like everything else in
@@ -179,7 +179,7 @@ export async function declareExtensions(vfs: Vfs, opts: DeclareOptions = {}): Pr
     }
   }
 
-  // E9-40 — ByteBeat, in the shape `bitebeet` tests, which is its own.
+  // ByteBeat, in the shape `bitebeet` tests, which is its own.
   // `lib/install.lua` builds a three-file manifest and opens every one
   // of them before it will run:
   //
@@ -204,7 +204,7 @@ export async function declareExtensions(vfs: Vfs, opts: DeclareOptions = {}): Pr
     }
   }
 
-  // E9-35 — the PortedPlugins classes, flat, under the name that pack
+  // the PortedPlugins classes, flat, under the name that pack
   // installs itself as. `twins` asks with `find … -name 'AnalogChew.sc'`
   // and `amenbreak` with `find … -name AnalogTape_scsynth.so`, so the
   // depth does not matter and the two spellings both have to exist.

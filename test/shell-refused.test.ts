@@ -1,4 +1,4 @@
-// E9-12 — a refused shell command has to be REPORTED, not only refused.
+// a refused shell command has to be REPORTED, not only refused.
 //
 // There are two doors into the shell recogniser and only one of them talked.
 // `_norns.execute` — what norns core calls — has always reported through
@@ -41,9 +41,9 @@ beforeAll(() => {
 
 describe("a script's own os.execute", () => {
   it("reports the command it would not run, and the reason", () => {
-    // E9-228: this used to be amenbreak's `test -n "$(find …)"`, which the
+    // this used to be amenbreak's `test -n "$(find …)"`, which the
     // shell now answers (test/tar-shell.test.ts), and then its
-    // `pkill -f oscnotify`, which E9-267 answers from the page's own
+    // `pkill -f oscnotify`, which it now answers from the page's own
     // process table (test/programs.test.ts). paracosms' sudo it cannot.
     const cmd = "sudo apt-get install -y sox";
     refusals.length = 0;
@@ -82,10 +82,11 @@ describe("a script's own os.execute", () => {
 });
 
 
-// E9-69 — and the SAME two doors, for a download.
+// and the SAME two doors, for a download.
 //
 // `runShell` recognises `git clone`, `wget -O` and `curl -o`, says no for
-// this run and hands the work up. `_vfs_shell` has started it since E9-37.
+// this run and hands the work up. `_vfs_shell` has started it for a long
+// time.
 // `_norns.execute` and `_norns.system_cmd` — the ones norns' OWN Lua uses,
 // and `util.os_capture` is `_norns.execute` — dropped it, so the log said
 // "it will be in place next run" and no request was ever made.
@@ -116,13 +117,13 @@ describe("a download handed up through each door", () => {
     registerFs(h.registry, v, { onFetch: (f) => fetches.push(f) });
     const e = h.run(`local util = require('util') _CAPTURED = util.os_capture(${JSON.stringify(clone)})`);
     expect(e, "util.os_capture has to actually run").toBeNull();
-    expect(fetches, "dropped on the floor before E9-69").toEqual([
+    expect(fetches, "dropped on the floor before the fix").toEqual([
       { kind: "repo", url: "https://github.com/monome/awake", dest: "/home/we/dust/code/awake" },
     ]);
   });
 
   it("still tells this run that the files are not there yet", () => {
-    // The contract E9-37 set: `ok` is false on purpose, because a script
+    // The standing contract: `ok` is false on purpose, because a script
     // told otherwise would read the files and find nothing.
     const refused: string[] = [];
     const v = new Vfs();

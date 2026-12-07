@@ -1,4 +1,4 @@
-// E5-27 — filling a curve used to kill the screen module.
+// filling a curve used to kill the screen module.
 //
 // The worst defect this project has found in its own build, and it took an
 // exerciser to find it. **Filling any path that contains a curve traps**,
@@ -127,7 +127,7 @@ describe("filling a curve", () => {
   });
 });
 
-describe("E5-29 — a flattened stroke is not thicker than the curve it replaces", () => {
+describe("a flattened stroke is not thicker than the curve it replaces", () => {
   // THE ROW THIS CLOSES CLAIMED THE OPPOSITE, on two numbers — "312 pixels
   // as a polygon and 151 as a true cairo_arc" — that turn out to have been
   // measured under different settings and compared as one experiment. 312 is

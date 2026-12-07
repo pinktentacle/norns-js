@@ -11,7 +11,6 @@
  *
  * Keeping the two files otherwise identical is the point of the experiment:
  * the ONLY variable between the two builds is the pixman source tree.
- * See research/pixman-divergence.md (E0-17c).
  */
 #ifndef PIXMAN_WASM_CONFIG_H
 #define PIXMAN_WASM_CONFIG_H

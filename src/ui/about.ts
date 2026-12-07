@@ -1,4 +1,4 @@
-// E7-08 — what this is, who wrote the parts, and where the source is.
+// what this is, who wrote the parts, and where the source is.
 //
 // Not decoration and not a courtesy. norns-js is **AGPL-3.0-or-later**, and
 // §13 is the clause that makes this file exist: when the software is
@@ -43,12 +43,12 @@ export const COMPONENTS: readonly Component[] = [
   { what: "FFTW", who: "Matteo Frigo and Steven G. Johnson, MIT", licence: "GPL-2.0-or-later" },
   { what: "ByteBeat, PulsePTR, TrianglePTR, FormantTriPTR", who: "their authors", licence: "GPL-3.0-or-later" },
   { what: "softcut-lib", who: "monome", licence: "GPL-3.0" },
-  // E9-284 — sc-gear's UGens, built from gear/ into scsynth.
+  // sc-gear's UGens, built from gear/ into scsynth.
   { what: "sc-gear", who: "the sc-gear contributors", licence: "MIT" },
   { what: "Ultramaster KR-106", who: "kayrockscreenprinting and contributors", licence: "GPL-3.0" },
   { what: "Lemus", who: "the Lemus contributors", licence: "AGPL-3.0" },
   { what: "dirty630", who: "minusro", licence: "GPL-3.0" },
-  // E9-117 — the interpreter is PUC Lua now, compiled from source by
+  // the interpreter is PUC Lua now, compiled from source by
   // `tools/lua53/build.sh`. It IS distributed: 232 KB of wasm in the
   // bundle, which is what puts it on this list.
   { what: "Lua", who: "Lua.org, PUC-Rio", licence: "MIT" },
@@ -59,7 +59,7 @@ export const COMPONENTS: readonly Component[] = [
 ];
 
 /**
- * E9-75 — NINE OF THESE NINETEEN WERE NOT HERE, and that is the reason to
+ * NINE OF THESE NINETEEN WERE NOT HERE, and that is the reason to
  * generate the list rather than keep it.
  *
  * `tools/build-notices.mjs` walks what the build actually links and reads

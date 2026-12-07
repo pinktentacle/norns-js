@@ -1,9 +1,9 @@
-// E9-112 — the list of pass-throughs, checked against the thing it describes.
+// the list of pass-throughs, checked against the thing it describes.
 //
 // `src/lua/norns-js/screen-direct.lua` replaces 31 of norns' `Screen.*`
 // functions with the `_norns` entry point they call, because in fengari
 // that wrapper is half the call — 563 ns becomes 309 for `screen.level`,
-// measured in the page (`docs/13-CPU.md`).
+// measured in the page.
 //
 // A hand-written list of other people's function names is exactly the kind
 // of thing that goes quietly wrong: upstream gives one of them a body, the

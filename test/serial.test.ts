@@ -1,4 +1,4 @@
-// E5-10 — crow and serial say what is wrong, once.
+// crow and serial say what is wrong, once.
 
 import { describe, expect, it } from "vitest";
 import { registerSerial } from "../src/serial/register.js";
@@ -19,7 +19,7 @@ describe("crow and serial", () => {
     const { call, lines, stats } = wired();
     for (let i = 0; i < 50; i++) call("crow_send", [1, "output[1].volts = 5"]);
     expect(lines.length).toBe(1);
-    // E9-204: it used to say Web Serial "could carry it". It does now, so
+    // it used to say Web Serial "could carry it". It does now, so
     // the line says what to do.
     expect(lines[0]).toContain("crow is not attached");
     expect(lines[0]).toContain("usb");
@@ -27,7 +27,7 @@ describe("crow and serial", () => {
   });
 
   it("sends to the crow that is plugged in, and says nothing", () => {
-    // E9-204. Asked at every send: a crow comes and goes while a script runs.
+    // Asked at every send: a crow comes and goes while a script runs.
     const lines: string[] = [];
     const sent: string[] = [];
     let crow: { send(c: string): void } | null = { send: (c) => sent.push(c) };

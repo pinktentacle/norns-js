@@ -1,18 +1,23 @@
-// E9-69 — the two files maiden leaves in the dust tree.
+// the files maiden leaves in the dust tree, and the one list made of them.
 //
 // `folio` reads the script library off the disk, from
 // `~/dust/data/catalogs/base.json` and `community.json`. Those are
 // maiden's: `sources/base.json` and `sources/community.json` name the two
 // urls, and `pkg/dust/layout.go` names the directory. Writing them is this
 // build's half of "refresh the library in maiden", which is the sentence
-// folio prints when they are not there.
+// folio prints when they are not there. splines.cc is a third source, of
+// the same format, that maiden would write beside them.
 
 import { describe, expect, it } from "vitest";
+import { mergeCatalogs, parseCatalog, repoKey } from "../src/community/catalog.js";
 import {
   CATALOGS_DIR,
   CATALOG_SOURCES,
   fetchAndStoreCatalogs,
+  keptCatalogs,
+  mergeSummary,
 } from "../src/community/maiden-catalogs.js";
+import { withOwn } from "../src/community/own-scripts.js";
 import { Vfs } from "../src/fs/vfs.js";
 
 const base = JSON.stringify({
@@ -37,10 +42,32 @@ const community = JSON.stringify({
       tags: ["grid"],
       home_page: "https://example.invalid/zed",
     },
+    { project_name: "carter's delay", project_url: "https://github.com/w/carters-delay-norns", author: "w" },
+    { project_name: "bitters", project_url: "https://github.com/ryleelyman/bitters", author: "alanza" },
+  ],
+});
+
+// The shapes measured on the real files: a repository that moved (same
+// name, another owner), an entry renamed to its folder (same repository,
+// another name, another case), and one only splines.cc has.
+const splines = JSON.stringify({
+  file_info: { version: 1, kind: "script_catalog" },
+  catalog_name: "splines",
+  date: "2026-12-07T05:29:59.701Z",
+  entries: [
+    { project_name: "bitters", project_url: "https://github.com/robbielyman/bitters", author: "alanza" },
+    { project_name: "carter-s-delay", project_url: "https://github.com/W/Carters-Delay-Norns", author: "w" },
+    {
+      project_name: "nullcast",
+      project_url: "https://github.com/vehka/nullcast",
+      author: "vehka",
+      documentation_url: "https://splines.cc/scripts/nullcast/",
+    },
   ],
 });
 
 const urlOf = (name: string): string => CATALOG_SOURCES.find((s) => s.name === name)!.url;
+const all = { [urlOf("base")]: base, [urlOf("community")]: community, [urlOf("splines")]: splines };
 
 /** A `fetch` that answers from a table, and 404s for anything else. */
 const fakeFetch = (bodies: Record<string, string | number>): typeof fetch =>
@@ -55,22 +82,19 @@ const fakeFetch = (bodies: Record<string, string | number>): typeof fetch =>
   }) as unknown as typeof fetch;
 
 describe("the catalogs maiden writes", () => {
-  it("writes both, where maiden writes them", async () => {
+  it("writes all three, where maiden writes them", async () => {
     const vfs = new Vfs();
-    const cat = await fetchAndStoreCatalogs(vfs, {
-      fetchImpl: fakeFetch({ [urlOf("base")]: base, [urlOf("community")]: community }),
-    });
+    await fetchAndStoreCatalogs(vfs, { fetchImpl: fakeFetch(all) });
     expect(vfs.readText(`${CATALOGS_DIR}/base.json`)).toBe(base);
     expect(vfs.readText(`${CATALOGS_DIR}/community.json`)).toBe(community);
+    expect(vfs.readText(`${CATALOGS_DIR}/splines.json`)).toBe(splines);
     expect(CATALOGS_DIR).toBe("/home/we/dust/data/catalogs");
-    expect(cat.entries.map((e) => e.name)).toEqual(["zed"]);
+    expect(urlOf("splines")).toBe("https://splines.cc/catalog.json");
   });
 
   it("writes the bytes that arrived, not a re-serialisation of our shape", async () => {
     const vfs = new Vfs();
-    await fetchAndStoreCatalogs(vfs, {
-      fetchImpl: fakeFetch({ [urlOf("base")]: base, [urlOf("community")]: community }),
-    });
+    await fetchAndStoreCatalogs(vfs, { fetchImpl: fakeFetch(all) });
     // `parseCatalog` keeps seven fields and `home_page` is not one of them.
     // A script reading these files must still find it.
     const onDisk = vfs.readText(`${CATALOGS_DIR}/community.json`) ?? "";
@@ -83,19 +107,41 @@ describe("the catalogs maiden writes", () => {
     const lines: string[] = [];
     const cat = await fetchAndStoreCatalogs(vfs, {
       log: (l) => lines.push(l),
-      fetchImpl: fakeFetch({ [urlOf("base")]: 404, [urlOf("community")]: community }),
+      fetchImpl: fakeFetch({ ...all, [urlOf("base")]: 404 }),
     });
-    expect(cat.entries.length).toBe(1);
+    expect(cat.entries.map((e) => e.name)).toEqual(["bitters", "carter's delay", "nullcast", "zed"]);
     expect(vfs.readText(`${CATALOGS_DIR}/community.json`)).toBe(community);
     expect(vfs.readText(`${CATALOGS_DIR}/base.json`)).toBeNull();
-    expect(lines.some((l) => l.includes("base.json did not arrive"))).toBe(true);
+    expect(lines.some((l) => l.includes("base.json did not arrive") && l.includes("folio reads it"))).toBe(true);
   });
 
-  it("raises when the community catalogue does not arrive, as the panel always did", async () => {
+  it("carries on without splines.cc, as before it was added", async () => {
+    const vfs = new Vfs();
+    const lines: string[] = [];
+    const cat = await fetchAndStoreCatalogs(vfs, {
+      log: (l) => lines.push(l),
+      fetchImpl: fakeFetch({ ...all, [urlOf("splines")]: 503 }),
+    });
+    expect(cat.entries.map((e) => e.name)).toEqual(["bitters", "carter's delay", "firstlight", "zed"]);
+    expect(vfs.readText(`${CATALOGS_DIR}/splines.json`)).toBeNull();
+    const said = lines.find((l) => l.includes("splines.json did not arrive"));
+    expect(said).toBeDefined();
+    // folio does not read that one, so nothing says it does.
+    expect(said).not.toContain("folio");
+  });
+
+  it("opens on splines.cc alone when norns.community does not answer", async () => {
+    const vfs = new Vfs();
+    const cat = await fetchAndStoreCatalogs(vfs, { fetchImpl: fakeFetch({ ...all, [urlOf("community")]: 500 }) });
+    expect(cat.entries.map((e) => e.name)).toEqual(["bitters", "carter-s-delay", "firstlight", "nullcast"]);
+    expect(vfs.readText(`${CATALOGS_DIR}/community.json`)).toBeNull();
+  });
+
+  it("raises when neither list of scripts arrives, as the panel always did", async () => {
     const vfs = new Vfs();
     await expect(
       fetchAndStoreCatalogs(vfs, {
-        fetchImpl: fakeFetch({ [urlOf("base")]: base, [urlOf("community")]: 500 }),
+        fetchImpl: fakeFetch({ ...all, [urlOf("community")]: 500, [urlOf("splines")]: 404 }),
       }),
     ).rejects.toThrow(/500/);
   });
@@ -108,22 +154,89 @@ describe("the catalogs maiden writes", () => {
     await expect(
       fetchAndStoreCatalogs(vfs, {
         log: (l) => lines.push(l),
-        fetchImpl: fakeFetch({ [urlOf("base")]: "<html>sign in</html>", [urlOf("community")]: "{}" }),
+        fetchImpl: fakeFetch({
+          [urlOf("base")]: "<html>sign in</html>",
+          [urlOf("community")]: "{}",
+          [urlOf("splines")]: "<html>sign in</html>",
+        }),
       }),
     ).rejects.toThrow();
     expect(vfs.readText(`${CATALOGS_DIR}/base.json`)).toBeNull();
+    expect(vfs.readText(`${CATALOGS_DIR}/splines.json`)).toBeNull();
   });
 
   it("does not rewrite bytes that are already there", async () => {
     const vfs = new Vfs();
-    const f = fakeFetch({ [urlOf("base")]: base, [urlOf("community")]: community });
+    const f = fakeFetch(all);
     await fetchAndStoreCatalogs(vfs, { fetchImpl: f });
     // Stamped back to an hour the clock cannot produce twice, so "it was
     // not written again" is a fact and not a same-millisecond coincidence.
     vfs.setMtime(`${CATALOGS_DIR}/community.json`, 1);
+    vfs.setMtime(`${CATALOGS_DIR}/splines.json`, 1);
     const lines: string[] = [];
     await fetchAndStoreCatalogs(vfs, { fetchImpl: f, log: (l) => lines.push(l) });
     expect(lines).toEqual([]);
     expect(vfs.mtimeOf(`${CATALOGS_DIR}/community.json`)).toBe(1);
+    expect(vfs.mtimeOf(`${CATALOGS_DIR}/splines.json`)).toBe(1);
+  });
+});
+
+describe("one list, each script once", () => {
+  it("merges by name and by repository, and keeps the first catalogue's entry", async () => {
+    const cat = await fetchAndStoreCatalogs(new Vfs(), { fetchImpl: fakeFetch(all) });
+    expect(cat.entries.map((e) => e.name)).toEqual(["bitters", "carter's delay", "firstlight", "nullcast", "zed"]);
+    const by = (n: string) => cat.entries.find((e) => e.name === n)!;
+    // moved: norns.community's name and its link, splines.cc noted.
+    expect(by("bitters").url).toBe("https://github.com/ryleelyman/bitters");
+    expect(by("bitters").catalogs).toEqual(["community", "splines"]);
+    // renamed to its folder: one entry, norns.community's name.
+    expect(by("carter's delay").catalogs).toEqual(["community", "splines"]);
+    expect(by("firstlight").catalogs).toEqual(["base"]);
+    expect(by("nullcast").catalogs).toEqual(["splines"]);
+    expect(by("nullcast").documentation).toBe("https://splines.cc/scripts/nullcast/");
+    expect(by("zed").catalogs).toEqual(["community"]);
+    expect(cat.date).toBe("2026-12-07T05:29:59.701Z");
+  });
+
+  it("says what the list is made of, with our own scripts as a fourth", async () => {
+    const cat = await fetchAndStoreCatalogs(new Vfs(), { fetchImpl: fakeFetch(all) });
+    expect(mergeSummary(cat.entries)).toBe("norns.community 3 · splines.cc +1 · base +1");
+    const own = withOwn(cat, [
+      { name: "poche", url: "https://github.com/pinktentacle/poche", author: "", description: "", tags: ["norns-js"], discussion: null, documentation: null },
+    ]);
+    expect(mergeSummary(own.entries)).toBe("norns.community 3 · splines.cc +1 · base +1 · norns-js +1");
+  });
+
+  it("compares repositories the way GitHub does", () => {
+    expect(repoKey("https://github.com/W/Carters-Delay-Norns")).toBe("w/carters-delay-norns");
+    expect(repoKey("https://github.com/w/carters-delay-norns.git")).toBe("w/carters-delay-norns");
+    expect(repoKey("https://github.com/w/carters-delay-norns/")).toBe("w/carters-delay-norns");
+    expect(repoKey("https://gitlab.com/x/y/")).toBe("https://gitlab.com/x/y");
+  });
+
+  it("lists a script once even when one catalogue names it twice", () => {
+    const twice = parseCatalog({
+      entries: [
+        { project_name: "a", project_url: "https://github.com/o/a" },
+        { project_name: "A", project_url: "https://github.com/o/a" },
+      ],
+    });
+    expect(mergeCatalogs([{ name: "community", catalog: twice }]).entries).toHaveLength(1);
+  });
+
+  it("reads what the last fetch left on disk, merged the same way", async () => {
+    const vfs = new Vfs();
+    expect(keptCatalogs(vfs)).toBeNull();
+    await fetchAndStoreCatalogs(vfs, { fetchImpl: fakeFetch(all) });
+    const kept = keptCatalogs(vfs)!;
+    expect(kept.entries.map((e) => e.name)).toEqual(["bitters", "carter's delay", "firstlight", "nullcast", "zed"]);
+    // a file that is not a catalogue is left out, not fatal.
+    vfs.write(`${CATALOGS_DIR}/splines.json`, "<html>");
+    expect(keptCatalogs(vfs)!.entries.map((e) => e.name)).toEqual(["bitters", "carter's delay", "firstlight", "zed"]);
+    // the four studies alone are not a list of scripts.
+    const onlyBase = new Vfs();
+    onlyBase.mkdir(CATALOGS_DIR);
+    onlyBase.write(`${CATALOGS_DIR}/base.json`, base);
+    expect(keptCatalogs(onlyBase)).toBeNull();
   });
 });

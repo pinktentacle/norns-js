@@ -1,4 +1,4 @@
-// E9-208 — what the script store shows, worked out away from the page.
+// what the script store shows, worked out away from the page.
 //
 // It is laid out like an application store because that is the gesture
 // people already know: a front page of shelves to wander along, categories,
@@ -11,7 +11,7 @@
 // in `code/` the catalogue has never heard of.
 //
 // THE CATALOGUE HAS NO CHARTS OF ITS OWN. An entry is a name, an author, a
-// sentence and some tags. E9-209: what is popular, what is new and what was
+// sentence and some tags. What is popular, what is new and what was
 // touched last are read off the repository each entry points at
 // (`community/meta.ts`) — stars and two dates — and everything here takes
 // them as a question it may get no answer to: a script with no row sorts
@@ -265,7 +265,7 @@ export interface FrontPage {
  * Today's front page.
  *
  * `avoid` keeps a script that cannot run here from being TODAY'S PICK, and
- * from nothing else. E9-209: it used to keep them off the shelves too,
+ * from nothing else. It used to keep them off the shelves too,
  * which hid from somebody browsing the one thing worth knowing before
  * pressing `get`. They are on the shelves now, marked.
  */

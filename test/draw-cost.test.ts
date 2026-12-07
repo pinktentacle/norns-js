@@ -1,4 +1,4 @@
-// E2-06 — is batching draw calls into wasm worth doing?
+// is batching draw calls into wasm worth doing?
 //
 // The story was downgraded from mandatory when E0 settled that cairo-wasm is
 // fast enough, which answered a different question: whether CAIRO is fast
@@ -95,7 +95,7 @@ describe("what a redraw costs", () => {
   });
 
   it("the whole 128-call boot sequence costs less than a frame", () => {
-    // The number E0-05 measured: 128 calls to put norns on screen from cold.
+    // The number that was measured: 128 calls to put norns on screen from cold.
     const fresh = createHost({ sources: loadNornsLua() });
     screen.register(fresh.registry);
     const t0 = performance.now();

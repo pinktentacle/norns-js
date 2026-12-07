@@ -1,4 +1,4 @@
-# E9-269 — LAME's encoder library for wasm, for libsndfile's mp3 writing.
+# LAME's encoder library for wasm, for libsndfile's mp3 writing.
 #
 # LAME ships autotools only, and `./configure` under MSYS with a cross
 # compiler is the argument build-fftw.sh avoided. The library is twenty C

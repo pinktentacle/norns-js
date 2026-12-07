@@ -1,4 +1,4 @@
-// E6-11 — the community catalogue, and installing from it.
+// the community catalogue, and installing from it.
 //
 // The network half is measured in the page (it is the whole point that it
 // reaches norns.community). What is tested here is everything that decides:
@@ -127,7 +127,7 @@ describe("which repository a link means", () => {
     expect(parseRepoUrl("not a url")).toBeNull();
   });
 
-  // E9-203 — the catalogue still says jaseknighter/semiconductor, which is a
+  // the catalogue still says jaseknighter/semiconductor, which is a
   // 404; the author deleted it and published the script again as
   // norns_semiconductor, so GitHub forwards nothing. Listed and read on
   // 2026-11-23: its own includes say 'semiconductor/lib/…'.
@@ -188,7 +188,7 @@ describe("which of a repository's files belong in a dust tree", () => {
   });
 
   it("stops at a running total of audio, the one in SETTINGS > FILES", () => {
-    // E9-261 — nc01-drone's three drones, which the old 16 MB a file and
+    // nc01-drone's three drones, which the old 16 MB a file and
     // 64 MB an install both refused: the script loaded and played nothing.
     const drones = [
       { path: "/lib/bc.wav", size: 31_991_684 },
@@ -213,7 +213,7 @@ describe("which of a repository's files belong in a dust tree", () => {
   });
 
   it("ALWAYS takes the licence, which is how a tidy filter infringes", () => {
-    // E7-13 found exactly this in our own build: the dust packer dropped
+    // We found exactly this in our own build: the dust packer dropped
     // every LICENSE because they have no extension.
     const { take } = wanted([{ path: "/deep/inside/LICENSE.md", size: 500 }]);
     expect(take.map((f) => f.path)).toEqual(["deep/inside/LICENSE.md"]);
@@ -230,7 +230,7 @@ describe("which of a repository's files belong in a dust tree", () => {
   });
 });
 
-// E9-55 — three scripts of the twelve unattributed ones failed because of
+// three scripts of the twelve unattributed ones failed because of
 // this function, and in all three cases the file they needed was sitting in
 // the repository being filtered out by name.
 describe("the files a script needs that the filter used to refuse", () => {
@@ -271,7 +271,7 @@ describe("the files a script needs that the filter used to refuse", () => {
   });
 
   it("refuses an image EDITOR's document, which is not an image", () => {
-    // E9-67 — `splnkr` keeps `images/logo/splnkr.xcf`, 2.96 MB of GIMP.
+    // `splnkr` keeps `images/logo/splnkr.xcf`, 2.96 MB of GIMP.
     // An unknown extension counts as a script's data, so it was fetched,
     // and the one source that would serve it was never reached. No norns
     // script reads a .xcf, and the `.psd` beside it was already refused.
@@ -316,8 +316,8 @@ describe("installing", () => {
     };
     const r = await listFiles({ owner: "a", repo: "b" }, fetchJson);
     expect(r.branch).toBe("master");
-    // Six, not two: for each branch E9-221 asks GitHub which commit it is
-    // at, E9-56 asks GitHub for the tree, and only then jsDelivr. This fake
+    // Six, not two: for each branch the lister asks GitHub which commit it is
+    // at, then asks GitHub for the tree, and only then jsDelivr. This fake
     // answers in jsDelivr's shape, which is how a GitHub reply that is
     // neither a ref nor a tree falls through.
     expect(asked.length).toBe(6);
@@ -375,7 +375,7 @@ describe("installing", () => {
     await expect(listFiles({ owner: "a", repo: "b" }, fetchJson)).rejects.toThrow(/a\/b/);
   });
 
-  // E9-221 — one install, one version. Reported from a Pixel: grains.lua
+  // one install, one version. Reported from a Pixel: grains.lua
   // from one week and engine_grains.sc from the next, because jsDelivr
   // caches a branch file by file.
   it("lists and fetches every file at the commit the branch is at", async () => {
@@ -474,7 +474,7 @@ describe("installing", () => {
   });
 
   it("refuses a repository over the limit it was given", async () => {
-    // E9-72 — the limit is a SETTING now, so the test passes one rather
+    // the limit is a SETTING now, so the test passes one rather
     // than relying on a constant. It was 400 and the comment above it
     // called anything bigger "a sample library wearing a script's hat";
     // measured over the catalogue, 400 refused exactly one script in 355,
@@ -497,7 +497,7 @@ describe("installing", () => {
   });
 });
 
-// E9-19 — an install is not visible until it is whole, and it can be stopped.
+// an install is not visible until it is whole, and it can be stopped.
 //
 // Writing straight into `code/<name>` made the script EXIST from its first
 // file: the folder was there, so the project activity listed it as installed
@@ -551,7 +551,7 @@ describe("installing without showing half a script", () => {
 
   it("leaves nothing behind when a file fails half way", async () => {
     const vfs = new Vfs();
-    // ONE PATH, EVERY TIME. A single failure is retried now (E9-27), so a
+    // ONE PATH, EVERY TIME. A single failure is retried now, so a
     // test that throws on the second CALL proves the retry and not the
     // sweep. What has to fail is one FILE, for good.
     const p = installFromRepo(vfs, { owner: "a", repo: "thing" }, {
@@ -565,7 +565,7 @@ describe("installing without showing half a script", () => {
     expect(vfs.list("/home/we/dust/code").map((e) => e.name)).toEqual([]);
   });
 
-  // E9-27 — a CDN that disagrees with its own listing.
+  // a CDN that disagrees with its own listing.
   //
   // `juhavaaraniemi/giro` is four files, and one run of its install died on
   // `giro.png: 404` for a file the listing had just declared and which has
@@ -629,7 +629,7 @@ describe("installing without showing half a script", () => {
       expect(vfs.list("/home/we/dust/code").map((e) => e.name)).toEqual([]);
     });
 
-    // E9-67 — a source that answers nothing is not a reason to lose the script.
+    // a source that answers nothing is not a reason to lose the script.
   //
   // Measured on `splnkr`: `images/logo/splnkr.xcf` got a 404 from jsDelivr
   // after 17.7 seconds, twice, and then the URL without a ref never
@@ -707,7 +707,7 @@ describe("installing without showing half a script", () => {
   });
 });
 
-// E9-27 — a submodule is a pointer, and a listing does not follow pointers.
+// a submodule is a pointer, and a listing does not follow pointers.
 //
 // MEASURED, against the live CDN, before any of this was written:
 // installing `schollz/pitter-patter` wrote 54 files, reported success with

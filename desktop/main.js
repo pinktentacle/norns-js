@@ -1,4 +1,4 @@
-// D-02/D-03 — norns-js as an application.
+// norns-js as an application.
 //
 //   npm run desktop            # run it from this checkout
 //   npm run desktop:probe      # run it, self-check, print a report, exit
@@ -93,7 +93,7 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-/** Self-check and quit: the D-01 spike, kept as a mode of the real shell. */
+/** Self-check and quit: the desktop spike, kept as a mode of the real shell. */
 const PROBE = process.argv.includes("--probe");
 /** Open the dev tools on start. */
 const DEBUG = process.argv.includes("--debug");
@@ -134,7 +134,7 @@ const TONE = process.argv.includes("--tone");
 const SOFTCUT = process.argv.includes("--softcut");
 /** Fill a buffer in scsynth with a constant and read it back. See probe.js. */
 const BUFFERS = process.argv.includes("--buffers");
-/** Ask the GitHub release relay for one file and report only that (E9-227). See probe.js. */
+/** Ask the GitHub release relay for one file and report only that. See probe.js. */
 const RELAY = process.argv.includes("--relay");
 /**
  * Queue several scripts through the real panel: `--install a,b,c`.
@@ -193,7 +193,7 @@ async function saveBounds(win) {
 // ---------------------------------------------------------------------------
 
 /**
- * BOTH HANDLERS, and D-01 is why.
+ * BOTH HANDLERS, and the desktop spike is why.
  *
  * Electron asks `setPermissionRequestHandler` for `midiSysex` and asks
  * `setPermissionCheckHandler` for BOTH `midi` and `midiSysex`. A shell with
@@ -213,7 +213,7 @@ async function saveBounds(win) {
  * `setSinkId` could be given; granted, three of each with real names. The
  * native picker that would avoid this, `selectAudioOutput()`, is undefined
  * in Chromium 156. So the choice is a microphone permission or no choice of
- * speaker at all, and E9-15 took the permission.
+ * speaker at all, and the permission was taken.
  *
  * WHAT MAKES THAT ACCEPTABLE HERE AND NOT IN A TAB: this window loads one
  * origin, `norns://app`, which is this application's own page. There is no
@@ -230,7 +230,7 @@ async function saveBounds(win) {
 const ALLOWED = new Set(["midi", "midiSysex", "media", "audioCapture", "serial"]);
 
 // ---------------------------------------------------------------------------
-// E9-205 — a serial port, which is how a real grid, arc or crow is reached.
+// a serial port, which is how a real grid, arc or crow is reached.
 //
 // ELECTRON HAS NO PORT PICKER. Chrome answers `navigator.serial.requestPort()`
 // with a window of its own; here `select-serial-port` is raised instead and
@@ -363,7 +363,7 @@ function lockDown(ses, origin, asked = new Set()) {
     asked.add(`check:${permission}`);
     return ALLOWED.has(permission);
   });
-  // This handler gates USB, serial and HID. E9-205: a SERIAL port the user
+  // This handler gates USB, serial and HID. A SERIAL port the user
   // has chosen from the list is allowed — that is a grid, an arc or a crow
   // — and that is the only way in; USB and HID are still refused whole.
   ses.setDevicePermissionHandler(
@@ -405,12 +405,14 @@ function lockDown(ses, origin, asked = new Set()) {
     [
       "connect-src 'self' blob: data:",
       "https://norns.community",
+      // the third catalogue, beside norns.community's two.
+      "https://splines.cc",
       "https://api.github.com",
       "https://codeload.github.com",
       "https://raw.githubusercontent.com",
       "https://cdn.jsdelivr.net",
       "https://data.jsdelivr.com",
-      // E9-203 — the three services a catalogue script reads with `curl`
+      // the three services a catalogue script reads with `curl`
       // and that answer a page: avonlea's weather, ppm_norns' CO2 reading,
       // ufo's space station. STILL A LIST. A script bringing some other
       // URL is refused here and the log says it was this policy that did.
@@ -463,6 +465,7 @@ function printReport(report, asked, packaged) {
     audioWithoutGesture: report.audio?.state === "running" && report.audio?.gate !== "gesture",
     playsAScript: report.script?.ok === true && (report.script?.peak ?? 0) > 0,
     catalogueReachable: report.catalog?.ok === true,
+    splinesReachable: report.splines?.ok === true,
     // THE ONE-RUN TEST FOR THE BUG THAT LOST A USER THEIR SCRIPTS. Whether
     // anything survived is a two-run question and is reported above; whether
     // it CAN survive is decidable here, because a loopback port can never
@@ -559,6 +562,7 @@ function printReport(report, asked, packaged) {
     line("");
   }
   line(`  catalogue               ${report.catalog?.ok} — ${report.catalog?.entries ?? report.catalog?.why} entries through the CSP`);
+  line(`  splines.cc              ${report.splines?.ok} — ${report.splines?.entries ?? report.splines?.why} scripts through the CSP`);
   line(`  source offer            ${report.source?.ok} — ./source/ answers ${report.source?.status ?? report.source?.why}${packaged ? "" : " (a checkout serves dist/, which has none)"}`);
   if (!report.load) {
     line(`  audio thread            not measurable — Chromium has no performance.now() in an`);
@@ -594,7 +598,7 @@ async function main() {
     // different origin with a different store, and answering it would be
     // quietly handing out a second instrument.
     if (url.host !== "app") return new Response("forbidden", { status: 403 });
-    // E9-227 — a GitHub release file the page cannot fetch itself (no CORS
+    // a GitHub release file the page cannot fetch itself (no CORS
     // on github.com's answer), fetched here through Chromium's own network
     // stack, so a proxy the machine is set up for is used. The CSP's
     // `connect-src` does not have to name GitHub: to the page this is its
@@ -606,7 +610,7 @@ async function main() {
         site: request.headers.get("sec-fetch-site"),
       });
     }
-    // E9-277 — the info sheet's lines thread and README pictures, the same
+    // the info sheet's lines thread and README pictures, the same
     // way: this policy allows no outside image, and lines sends no CORS.
     if (url.pathname.startsWith(INFO_PREFIX)) {
       return relayInfo(url.pathname, {
@@ -640,8 +644,8 @@ async function main() {
       sandbox: true,
       spellcheck: false,
       // A tab will not start an AudioContext before a click, which is what
-      // the veil in the page exists to explain (E7-21). An application
-      // should not have to ask, and D-01 measured that it does not.
+      // the veil in the page exists to explain. An application
+      // should not have to ask, and the desktop spike measured that it does not.
       autoplayPolicy: "no-user-gesture-required",
     },
   });
@@ -737,7 +741,7 @@ async function main() {
     app.exit(r.ok ? 0 : 1);
     return;
   }
-  // E9-208 — the script store, opened the way its button opens it. What
+  // the script store, opened the way its button opens it. What
   // this application could break and a browser could not: the pictures are
   // another site's, fetched under this window's policy and shown from a
   // blob, and they are kept in a cache that has to exist on `norns://`.
@@ -757,7 +761,7 @@ async function main() {
           button: true,
           cards: document.querySelectorAll(".st-card").length,
           covers,
-          // E9-209 — the stars and dates are a file shipped beside the
+          // the stars and dates are a file shipped beside the
           // page: a card with a number in its corner is that file read
           // under this application's own address.
           charted: document.querySelectorAll(".st-meta").length,
@@ -771,7 +775,7 @@ async function main() {
   } catch (e) {
     report.store = { button: false, cards: 0, covers: 0, charted: 0, kept: false, why: String(e?.message ?? e) };
   }
-  // E9-205 — the port list, asked for the way the `usb` button asks, in a
+  // the port list, asked for the way the `usb` button asks, in a
   // call of its own because the picker needs a gesture and this carries
   // one. Nothing is chosen: the list is looked at and closed, so no port
   // is opened and nothing is sent to anybody's device.

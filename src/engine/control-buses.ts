@@ -1,4 +1,4 @@
-// E9-271 — the server's control buses, as a Float32Array the language can read.
+// the server's control buses, as a Float32Array the language can read.
 //
 // On a norns `Bus:getSynchronous` reads scsynth's shared memory segment. Here
 // scsynth's heap is a SharedArrayBuffer this page holds, and the world keeps

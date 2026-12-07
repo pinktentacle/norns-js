@@ -1,4 +1,4 @@
-// E5-06 — a grid at the other end of a WebSocket.
+// a grid at the other end of a WebSocket.
 //
 // The fake socket below is a real one in the only sense that matters here:
 // it has a `readyState` that is not OPEN until it opens, it delivers what it

@@ -1,4 +1,4 @@
-// E9-166 — where the sound stops, from inside the audio thread.
+// where the sound stops, from inside the audio thread.
 //
 // Three rounds of "there is no sound" were spent narrowing by hand what
 // this answers in one line, using a measurement that had been arriving
@@ -120,7 +120,7 @@ describe("the line it prints for a person", () => {
   });
 });
 
-// E9-172 — the kind is what a caller rate-limits on.
+// the kind is what a caller rate-limits on.
 //
 // The sentence carries an elapsed time, so two readings of the same
 // finding three seconds apart are never equal as strings. A caller that

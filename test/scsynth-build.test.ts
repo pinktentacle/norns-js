@@ -1,4 +1,4 @@
-// E9-242 — two ways scsynth, as norns-js builds it, differed from a norns.
+// two ways scsynth, as norns-js builds it, differed from a norns.
 //
 // A SynthDef the server refused killed it: `GraphDef_Recv` catches the throw
 // upstream, but without -fexceptions the catch is dropped and the thread that
@@ -24,7 +24,7 @@ describe("a SynthDef the server refuses", () => {
     );
   });
 
-  it("and a file the server cannot read answers /fail (E9-247)", () => {
+  it("and a file the server cannot read answers /fail", () => {
     expect(read("server/scsynth/SC_SequencedCommand.cpp")).toMatch(
       /bool LoadSynthDefDirCmd::Stage2\(\) \{\s*try \{[\s\S]*?\} catch \(const std::exception& e\) \{\s*SendFailure\("\/d_loadDir"/,
     );
@@ -64,11 +64,11 @@ describe("the core plugins", () => {
 });
 
 describe("sclang", () => {
-  it("lives in /home/we, as on a norns (E9-249)", () => {
+  it("lives in /home/we, as on a norns", () => {
     expect(read("platform/wasm/sclang.pre.js")).toMatch(/ENV\['HOME'\] = '\/home\/we';/);
   });
 
-  it("turns a primitive that throws into a failed primitive, as upstream does (E9-250)", () => {
+  it("turns a primitive that throws into a failed primitive, as upstream does", () => {
     expect(read("lang/LangPrimSource/PyrPrimitive.cpp")).toMatch(
       /try \{[\s\S]{0,120}err = \(\*def->func\)\(g, numArgsNeeded\);[\s\S]{0,120}\} catch \(std::exception& ex\) \{/,
     );

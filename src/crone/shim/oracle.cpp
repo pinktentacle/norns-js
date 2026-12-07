@@ -19,12 +19,12 @@
 // because it is what makes the plain `int` indices here correct rather than
 // merely lucky: the JS that drains this ring runs in the worklet's `process`,
 // on the audio thread, between two `crone_process` calls. Nothing else ever
-// touches these indices. (The clock's ring in E3-03 is a genuine SPSC ring
+// touches these indices. (The clock's ring is a genuine SPSC ring
 // across two threads and uses Atomics for exactly that reason; this one is
 // not, and pretending otherwise would be cargo cult.)
 //
 // The cross-thread hop happens afterwards, in JS, as one batched postMessage.
-// That satisfies the rule E3 paid for in research/clock-worklet-pull.md §9 —
+// That satisfies the rule the clock paid for —
 // *anything the audio thread produces needs a delivery path that is not a
 // frame* — because a worklet message is delivered to the main thread whether
 // or not the tab is drawing. A hidden tab still gets its VU meters.

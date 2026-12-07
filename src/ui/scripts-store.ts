@@ -1,4 +1,4 @@
-// E9-208 — the script store.
+// the script store.
 //
 // What maiden's project panel does — install, update, remove, several at
 // once — in the shape people already know how to use: a front page of
@@ -16,7 +16,7 @@
 // step with what it is showing. What does NOT get rebuilt is what changes
 // while you watch — a button counting files — which is repainted in place.
 //
-// E9-209 — THREE THINGS IT DID NOT HAVE.
+// THREE THINGS IT DID NOT HAVE.
 //
 //   charts     popular, new and recently updated, as shelves and as the
 //              order of any list. From `MetaStore`; without one, or with
@@ -30,6 +30,7 @@
 
 import type { CatalogEntry } from "../community/catalog.js";
 import { OWN_TAG, ownPage } from "../community/own-scripts.js";
+import { catalogLabel } from "../community/maiden-catalogs.js";
 import type { CoverStore } from "../community/covers.js";
 import type { MetaStore, ScriptMeta } from "../community/meta.js";
 import { standing, type Standing } from "../community/verdicts.js";
@@ -69,12 +70,12 @@ export interface ScriptsStoreOptions {
   /** False to fetch only the pictures that are looked at. */
   readonly ahead?: () => boolean;
   /**
-   * E9-211 — put a sample pack the person downloaded into `~/dust/audio`.
+   * put a sample pack the person downloaded into `~/dust/audio`.
    * Resolves true when something was written.
    */
   readonly addSamples?: (bytes: Uint8Array, name: string) => Promise<boolean>;
   /**
-   * E9-227 — fetch a sample pack for the person: through the page's own
+   * fetch a sample pack for the person: through the page's own
    * server when it is a GitHub release. Null when it could not be fetched
    * here, and the by-hand steps are what is left.
    */
@@ -512,7 +513,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       page.append(section);
     };
 
-    // E9-213 — the scripts made for norns-js, first: they are on no chart,
+    // the scripts made for norns-js, first: they are on no chart,
     // having no stars to rank by, and nowhere else would they be found.
     const own = all.filter((e) => e.tags.includes(OWN_TAG));
     if (own.length > 0) {
@@ -876,8 +877,13 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       parts.push(chips);
     }
 
+    // which of the merged catalogues list it.
+    if (e.catalogs !== undefined && e.catalogs.length > 0) {
+      parts.push(note(`listed by ${e.catalogs.map(catalogLabel).join(", ")}`, "st-d-from"));
+    }
+
     const links = h("div", "st-d-links");
-    // E9-213 — one of the scripts made for norns-js has no repository yet:
+    // one of the scripts made for norns-js has no repository yet:
     // its folder on this page has no index, so the link is its README.
     const own = e.tags.includes(OWN_TAG);
     for (const l of [
@@ -894,7 +900,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
   };
 
   /**
-   * E9-211 — the two things a person does that a page may not: download the
+   * the two things a person does that a page may not: download the
    * pack from where its README says, and hand it over. The second is the
    * `unzip` into `~/dust/audio`; when it lands, the script has what it
    * needs, and its band and this box go.
@@ -903,7 +909,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
     const box = h("div", "st-samples");
     // Decimal, as the note and a download manager say it.
     const mb = s.bytes > 0 ? `${Math.round(s.bytes / 1e6)} MB` : "";
-    // E9-227 — and when this page's server can fetch it, one button does both.
+    // and when this page's server can fetch it, one button does both.
     if (opts.fetchSamples !== undefined) {
       const fetchSamples = opts.fetchSamples;
       const auto = h("div", "st-step");

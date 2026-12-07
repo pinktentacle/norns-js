@@ -1,4 +1,4 @@
-// norns-js E9-232: String:pathMatch, for the tree that is not in sclang's
+// norns-js: String:pathMatch, for the tree that is not in sclang's
 // filesystem.
 //
 // `File.exists` and `SoundFile.openRead` already answer from the sound-file

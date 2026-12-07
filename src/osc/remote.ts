@@ -1,4 +1,4 @@
-// E5-24 — `osc_send`, the last one, and the only one that needs something
+// `osc_send`, the last one, and the only one that needs something
 // outside the browser.
 //
 // A page cannot open a UDP socket. Not "not yet": there is no API, by design,

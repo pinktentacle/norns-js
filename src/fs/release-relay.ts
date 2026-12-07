@@ -1,8 +1,8 @@
-// E9-227 — a GitHub release file, asked of the page's own server.
+// a GitHub release file, asked of the page's own server.
 //
 // github.com answers a page's fetch of a release download with a redirect
-// and no CORS header, so the browser refuses it (E9-226 then asks a person
-// for the file). The server this page came from has no such rule: it
+// and no CORS header, so the browser refuses it (the page then asks a
+// person for the file). The server this page came from has no such rule: it
 // relays `/gh-release/<owner>/<repo>/releases/…` (tools/gh-release.mjs —
 // Cloudflare, the portable copy, the desktop shell and the dev server all
 // answer it). Here is the page's half: which URLs go that way, and the

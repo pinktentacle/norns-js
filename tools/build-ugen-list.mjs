@@ -41,6 +41,7 @@ const GEAR = !GEAR_DIR ? [] : [
   ["tr808/plugin", "TR808.cpp"],
   ["tr909/plugin", "TR909.cpp"],
   ["a3630/plugin", "A3630.cpp"],
+  ["tb303/plugin", "TB303.cpp"],
 ].filter(([dir, file], i) => i === 0 || fs.existsSync(path.join(GEAR_DIR, dir, file))).map(([dir]) => dir);
 
 /**
@@ -53,7 +54,7 @@ const GEAR = !GEAR_DIR ? [] : [
 const SOURCES = [
   { dir: "third_party/supercollider/server/plugins", required: true },
   // sc-gear's UGens, from the checkout the build was given (SC_GEAR_DIR, see
-  // tools/sclang/build.sh) or, unset, the copy in gear/ (E9-284) — the same
+  // tools/sclang/build.sh) or, unset, the copy in gear/ — the same
   // rule as build.sh, so the list says what the link line has. KR106 always,
   // the others when the checkout has them.
   ...GEAR.map((g) => ({ dir: path.relative(ROOT, path.join(GEAR_DIR, g)), required: true })),
@@ -67,7 +68,7 @@ const SOURCES = [
   { dir: "third_party/sc3-plugins/source/MdaUGens", required: false },
   { dir: "third_party/sc3-plugins/source/BatUGens", required: false },
   { dir: "third_party/sc3-plugins/source/SLUGens", required: false },
-  // E9-28 — the sets added to reach what norns has. Keep in step with
+  // the sets added to reach what norns has. Keep in step with
   // `sc3_plugin_targets` in server/plugins/CMakeLists.txt, as above.
   { dir: "third_party/sc3-plugins/source/AntiAliasingOscillators", required: false },
   { dir: "third_party/sc3-plugins/source/MCLDUGens", required: false },
@@ -135,7 +136,7 @@ const SOURCES = [
  * exists to prevent, arrived at from the other side.
  */
 const BUILD_DEFINES = new Set(["NO_X11"]);
-// E9-268 — and NO_LIBSNDFILE only when the build really set it: scsynth
+// and NO_LIBSNDFILE only when the build really set it: scsynth
 // links libsndfile once tools/sclang/build-sndfile.sh has run, and then
 // DiskIn, VDiskIn and DiskOut ARE in the binary. Read from the build's own
 // CMake cache; no cache, no claim — the define stays, as it always did.
@@ -224,7 +225,7 @@ const skipped = [];
 let files = 0;
 
 /**
- * E9-242 — AND A FILE THAT ONLY HAS AN `initX(InterfaceTable*)` BELONGS TO
+ * AND A FILE THAT ONLY HAS AN `initX(InterfaceTable*)` BELONGS TO
  * THE LOAD THAT CALLS IT. `Convolution` is defined in `Convolution.cpp`
  * inside `initConvolution`, which `PluginLoad(PV_ThirdParty)` in
  * `FFT2InterfaceTable.cpp` calls. With that load never called, the rule
@@ -275,7 +276,7 @@ function scan(dir) {
     if (!/\.(cpp|cc|c|h|hpp)$/.test(e.name)) continue;
     const src = fs.readFileSync(full, "utf8");
     // Names in comments are not registrations: `//DefineDtorUnit(MIDelay);`
-    // put five UGens on the list that no server has (E9-242).
+    // put five UGens on the list that no server has.
     const live = uncomment(src);
     const load = PLUGIN_LOAD.exec(src);
     // SKIP a file that OWNS a load nobody calls; scan everything else.
@@ -325,7 +326,7 @@ if (fs.existsSync(path.join(ROOT, "tools/sclang/sc3-faust/JPverbRaw_static.cpp")
   names.add("JPverbRaw");
   names.add("GreyholeRaw");
 }
-// E9-35: PortedPlugins' two Faust reverbs, the same way and for the same
+// PortedPlugins' two Faust reverbs, the same way and for the same
 // reason. Left out, the SynthDef guard in NornsJsSynthDefOverride.sc
 // refuses every def that uses them — which is how this was noticed:
 //   norns-js: NOT sending SynthDef pp_fverb -- it uses Fverb, which this
@@ -347,7 +348,7 @@ if (sorted.length < 300) {
 }
 
 /**
- * E9-57 — what the mi-UGens set in this build IS, in its own words.
+ * what the mi-UGens set in this build IS, in its own words.
  *
  * `terrarium/lib/needs.lua` will not play until it can tell WHICH mi-UGens
  * are installed: not the count, not the class names — those it already
@@ -357,7 +358,7 @@ if (sorted.length < 300) {
  *
  * Both are things this build can say and have them be true. MiBeads IS
  * pull request 24 of v7b1/mi-UGens, curled as `pull/24.diff` and applied
- * as `patches/mi-UGens.patch` (E9-38, 43 files); `built:` is the mtime of
+ * as `patches/mi-UGens.patch` (43 files); `built:` is the mtime of
  * the scsynth these UGens are compiled into, read here rather than
  * written down, so it cannot drift from the binary.
  *

@@ -1,4 +1,4 @@
-// E2-03 — put the 128x64 screen on a canvas, crisply.
+// put the 128x64 screen on a canvas, crisply.
 //
 // The whole difficulty is that 128x64 is tiny and everything a browser does by
 // default to make a small image bigger is wrong for it. Three rules:
@@ -47,7 +47,7 @@ export function fitScale(availW: number, availH: number, maxScale = 0): number {
 /**
  * The CSS size, in layout pixels, for a backing store of `SCREEN_* × scale`.
  *
- * E9-61. A layout pixel under `zoom: 1.5` is one and a half of the pixels
+ * A layout pixel under `zoom: 1.5` is one and a half of the pixels
  * the compositor draws, so the zoom divides out here or the browser
  * resamples 128x64 pixel art — the one thing this file exists to prevent.
  * Exported because it is the whole of the arithmetic and a canvas is a
@@ -68,7 +68,7 @@ export interface CanvasOptions {
   /** Maximum integer scale. 0 or undefined means "as large as it fits". */
   maxScale?: number;
   /**
-   * E9-61 — the page's own zoom, read fresh.
+   * the page's own zoom, read fresh.
    *
    * The CSS size below is in LAYOUT pixels, and a layout pixel under
    * `zoom: 1.5` is one and a half of the pixels the compositor draws. The

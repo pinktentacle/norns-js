@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E9-29 — fftw3, single precision, for wasm.
+# fftw3, single precision, for wasm.
 #
 # WHY AT ALL. `sc3-plugins/source/PitchDetection` is the one set this build
 # could not have, and it carries `Tartini` — the pitch tracker three

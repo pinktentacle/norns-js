@@ -1,8 +1,8 @@
-// E9-204 — the serial protocol of a monome grid or arc, as libmonome speaks it.
+// the serial protocol of a monome grid or arc, as libmonome speaks it.
 //
 // A real norns has no serialosc: matron links libmonome and talks to the
 // device over its serial port, and its whole device-facing surface is two
-// output calls and a handful of input events (research/grid-design.md §1.4).
+// output calls and a handful of input events.
 // This file is those, transcribed from `libmonome/src/proto/mext.c`, `mext.h`
 // and `rotation.c`, so that what reaches the wire is what a norns would send.
 //

@@ -1,12 +1,12 @@
-// E2-01 — bind the wasm screen to the `_norns` boundary.
+// bind the wasm screen to the `_norns` boundary.
 //
 // 45 of the 178 functions are `screen_*` and they are 36 of the 128 calls norns
 // makes while booting, so this is the first subsystem that turns loud stubs
 // into real behaviour. Each name registered here disappears from the
-// compatibility page on its own (E1-06), with nothing to delete from a list.
+// compatibility page on its own, with nothing to delete from a list.
 //
-// Nine of the 45 are deliberately NOT implemented here and stay stubbed; the
-// reason is on each one in `UNIMPLEMENTED` below. Claiming a function and then
+// Eight of the 45 are listed in `UNIMPLEMENTED` below: seven are implemented
+// in images.ts, and screen_update is a JS-side callback. Claiming a function and then
 // doing nothing is worse than leaving it stubbed, because the registry stops
 // reporting it.
 
@@ -44,7 +44,7 @@ export interface Screen {
   /** Write a region of 0..15 grey. The inverse of `peek`. */
   poke(x: number, y: number, w: number, h: number, bytes: Uint8Array): void;
   /**
-   * E9-280 — the surface's own bytes, flushed: ARGB32 premultiplied, so
+   * the surface's own bytes, flushed: ARGB32 premultiplied, so
    * B, G, R, A in memory, 128 * 4 bytes a row. For compositing in eight
    * bits as cairo does, where `peek` would round every pixel to a level --
    * and misread one that is not a whole level (see images.ts `blit`).
@@ -64,20 +64,20 @@ export const SCREEN_W = 128;
 export const SCREEN_H = 64;
 
 /**
- * The nine that stay stubbed after this file, and why.
+ * The ones this file does not implement, and where they are.
  *
  * Kept as data rather than as absence so the reason is visible next to the
  * name, and so a test can assert that the set of implemented plus the set of
  * deliberately-skipped is exactly the 45.
  */
 export const UNIMPLEMENTED: Readonly<Record<string, string>> = {
-  screen_load_png: "needs the image object of p1-api-plan §4.3 and a fetch; later in E2-01",
-  screen_create_image: "same image object",
-  screen_display_image: "same image object",
-  screen_display_image_region: "same image object",
-  screen_display_png: "needs a virtual filesystem to read the png from (E6-01)",
-  screen_export_png: "needs somewhere to write; E6-01",
-  screen_export_screenshot: "needs somewhere to write; E6-01",
+  screen_load_png: "in images.ts: an image object, read from the filesystem",
+  screen_create_image: "in images.ts, with the other image objects",
+  screen_display_image: "in images.ts, with the other image objects",
+  screen_display_image_region: "in images.ts, with the other image objects",
+  screen_display_png: "in images.ts: reads the png from the filesystem",
+  screen_export_png: "in images.ts: writes to the filesystem",
+  screen_export_screenshot: "in images.ts: writes to the filesystem",
   screen_update: "implemented, but as a JS-side callback rather than a wasm call — see below",
 };
 
@@ -271,7 +271,7 @@ export async function createScreen(
   const touched = (): void => void call.poke(0, 0, 0, 0, 0);
 
   const greyscale = (out?: Uint8Array): Uint8Array => {
-    // E2-07. `ssd1322.cc:283-305` has two paths and picks by a flag: when
+    // `ssd1322.cc:283-305` has two paths and picks by a flag: when
     // nothing that could carry colour has been drawn, it takes the GREEN
     // channel alone, justified by "RGB are all equal"; otherwise it applies
     // a luminance weighting with the integer coefficients below. Doing only
@@ -523,7 +523,7 @@ export async function createScreen(
         call.textExtents(String(s ?? ""), extentsBuf);
         const i = extentsBuf / 8;
         // Two values, not six. weaver.cc:1142 returns 2; the 6-value branch
-        // is dead upstream (p1-api-plan §4.1).
+        // is dead upstream.
         return [module.HEAPF64[i]!, module.HEAPF64[i + 1]!];
       });
 

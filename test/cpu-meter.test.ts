@@ -1,4 +1,4 @@
-// E9-112 — the meter that was missing when a phone went under.
+// the meter that was missing when a phone went under.
 //
 // `src/ui/cpu-meter.ts` is a timer that measures its own lateness, and the
 // whole of its behaviour is arithmetic on two clocks. Driven here by a fake
@@ -139,7 +139,7 @@ describe("the main-thread busy meter", () => {
   });
 });
 
-// E9-162 — the window a once-a-second reader loses.
+// the window a once-a-second reader loses.
 //
 // `percent` is the LAST completed window and the log polls it once a
 // second. A single blocking task stretches the meter's own interval, two
@@ -182,7 +182,7 @@ describe("the worst window since somebody last looked", () => {
   });
 });
 
-// E9-162 — and a block longer than a window is not a share of one.
+// and a block longer than a window is not a share of one.
 describe("one task that held the thread longer than a whole window", () => {
   it("reports the window it swallowed, wherever in one it landed", () => {
     // 900 ms of an honest window, then a single 2600 ms block. Added to
@@ -213,7 +213,7 @@ describe("one task that held the thread longer than a whole window", () => {
   });
 });
 
-// E9-200 — the percentage is one number a second. A profile wants every
+// the percentage is one number a second. A profile wants every
 // tick, because a hundred ticks a little late and one tick very late are
 // the same percentage and not the same page.
 describe("each tick, to whoever is watching", () => {

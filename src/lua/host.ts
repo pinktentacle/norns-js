@@ -1,14 +1,15 @@
-// E1-02 — the Lua host: a state with norns' own `lua/core` in it, unmodified.
+// the Lua host: a state with norns' own `lua/core` in it, unmodified.
 //
-// R-01 is "upstream `lua/core/*` runs **unmodified**", so nothing here patches
-// a norns file. Everything norns expects from its environment is supplied
-// around it instead: a module searcher, the `_norns` table, and the few pieces
-// of the standard library that a browser cannot have.
+// The first requirement is "upstream `lua/core/*` runs **unmodified**", so
+// nothing here patches a norns file. Everything norns expects from its
+// environment is supplied around it instead: a module searcher, the `_norns`
+// table, and the few pieces of the standard library that a browser cannot
+// have.
 //
-// E9-118 — READ THE FENGARI NOTES BELOW AS HISTORY. Several of the shims
+// READ THE FENGARI NOTES BELOW AS HISTORY. Several of the shims
 // here were written against gaps in fengari rather than gaps in the
-// browser: `lua_gc`, `os.clock`, `os.tmpname`, parts of `io`. Since E9-117
-// the interpreter is PUC Lua 5.3 compiled to wasm and has all of them —
+// browser: `lua_gc`, `os.clock`, `os.tmpname`, parts of `io`. Now the
+// interpreter is PUC Lua 5.3 compiled to wasm and has all of them —
 // but a browser still has no filesystem, no processes and no monotonic
 // clock of norns' kind, so each shim has to be re-asked one at a time.
 // None of that re-asking has been done. What IS measured is that every
@@ -50,7 +51,7 @@ export interface HostOptions {
   /**
    * The dust tree. Without one, `io.open` reports that nothing exists, which
    * norns handles as a first boot. With one, Lua gets a real `io` and
-   * `loadfile` over it (E6-02).
+   * `loadfile` over it.
    */
   readonly vfs?: Vfs;
   /**
@@ -61,9 +62,9 @@ export interface HostOptions {
    * script's own `os.execute` and `io.popen` — and it used to be silent.
    */
   readonly onShellRefused?: (command: string, reason: string) => void;
-  /** E9-37 — a `git clone`, `wget -O` or `curl -o` for the host to run. */
+  /** a `git clone`, `wget -O` or `curl -o` for the host to run. */
   readonly onShellFetch?: (fetch: ShellFetch) => void;
-  /** E9-203 — answers a `curl` whose output a script reads. */
+  /** answers a `curl` whose output a script reads. */
   readonly net?: NetReplies;
 }
 
@@ -233,7 +234,7 @@ end
     L,
     `
 _NORNS_GC_CALLS = 0
--- E9-200: the interpreter's own collector, kept reachable for ONE question,
+-- the interpreter's own collector, kept reachable for ONE question,
 -- how big the heap is, which a profile asks and nothing else may. The
 -- stand-in below still answers every script exactly as it did.
 local njs_real_gc = collectgarbage
@@ -270,7 +271,7 @@ end
 
   // ---- os.clock, os.tmpname --------------------------------------------
   //
-  // E9-27. FENGARI'S `os.clock` IS `process.uptime()`, and a browser has no
+  // FENGARI'S `os.clock` IS `process.uptime()`, and a browser has no
   // `process`. It does not return a wrong number — it raises
   // `TypeError: process.uptime is not a function`, through Lua, as a crash:
   //
@@ -324,7 +325,7 @@ end
   // but **no open/read/lines**, and its `loadfile` reads through a Node `fs`
   // that is a shim here. Both are replaced.
   //
-  // With a VFS, Lua gets a real `io.open` and `loadfile` over it (E6-02).
+  // With a VFS, Lua gets a real `io.open` and `loadfile` over it.
   // Without one, the old stub stands: every open reports "no such file",
   // which norns handles exactly as it handles a first boot on real hardware,
   // and `_NORNS_IO_STUBBED` counts how often that was reached.
@@ -347,7 +348,7 @@ end
 table.insert(package.searchers, 3, function(name)
   local n = name:gsub('%.', '/')
   local base = (_path and _path.code) or '/home/we/dust/code/'
-  -- E9-46: AN ABSOLUTE MODULE NAME IS A PATH, not something to hang off
+  -- AN ABSOLUTE MODULE NAME IS A PATH, not something to hang off
   -- the dust directory. \`bline/lib/classes/class_channel.lua:19\` does
   -- \`require\` on a full path, and every template in \`package.path\` then
   -- prefixes it -- \`/home/we/dust/code//home/we/dust/code/bline/...\` --
@@ -372,7 +373,7 @@ end)
       "=(norns-js dust searcher)",
     );
     if (err) throw new Error(`dust searcher failed: ${err}`);
-    // E9-203 — A LIBRARY ASKED FOR AS THE SCRIPT'S OWN FILE, AND NOT SHIPPED.
+    // A LIBRARY ASKED FOR AS THE SCRIPT'S OWN FILE, AND NOT SHIPPED.
     //
     // `metronome.lua:24` is `require "metronome/lib/nb"`, and its repository
     // has no `lib/` on any branch: it cannot start on a norns either. The
@@ -409,7 +410,7 @@ end)
       `
 _NORNS_IO_STUBBED = 0
 io = io or {}
-io.open = function() _NORNS_IO_STUBBED = _NORNS_IO_STUBBED + 1 return nil, 'no filesystem (E6-01)' end
+io.open = function() _NORNS_IO_STUBBED = _NORNS_IO_STUBBED + 1 return nil, 'no filesystem' end
 io.read = function() return nil end
 io.lines = function() return function() return nil end end
 io.close = io.close or function() end
@@ -421,7 +422,7 @@ io.close = io.close or function() end
 
   // ---- _norns ----------------------------------------------------------
   installNorns(L, registry);
-  // E9-203 — after `_norns` exists, and only where the io shim is: the
+  // after `_norns` exists, and only where the io shim is: the
   // wrapper leans on `_njs_await_reply`, which that shim defines.
   if (opts.vfs) {
     const netErr = doString(L, LUA_NET_PRELUDE, "=(norns-js net)");
@@ -443,7 +444,7 @@ io.close = io.close or function() end
  * failed rather than a stack from somewhere inside `require`.
  */
 /**
- * E9-27 — `include` gets a case-insensitive last try, in `~/dust/code` only.
+ * `include` gets a case-insensitive last try, in `~/dust/code` only.
  *
  * `startup.lua:52` resolves an include against three directories with the
  * name exactly as written. Our installer lower-cases the folder it creates
@@ -494,7 +495,7 @@ end
 `;
 
 /**
- * E9-55 — `norns.try` keeps its own `debug.traceback`, so that ONE script
+ * `norns.try` keeps its own `debug.traceback`, so that ONE script
  * cannot silence every error reported after it.
  *
  * `core/norns.lua:153` writes the message handler as
@@ -548,7 +549,7 @@ end
 `;
 
 /**
- * E9-55 — `Script.clear` gives the next script its libraries back.
+ * `Script.clear` gives the next script its libraries back.
  *
  * The sandbox cannot hold a name that `_G` already has: `__newindex` fires
  * only for a key that is absent, so `debug = false` in one script's `init`

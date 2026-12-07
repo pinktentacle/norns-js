@@ -1,4 +1,4 @@
-// E9-276 — `lua`, the command (src/fs/lua-cli.ts): a standalone Lua 5.3 as
+// `lua`, the command (src/fs/lua-cli.ts): a standalone Lua 5.3 as
 // a process, in its own state, that makebreakbeat and sampswap start with
 //
 //   lua /home/we/dust/code/makebreakbeat/lib/dnb.lua … &

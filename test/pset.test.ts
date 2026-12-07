@@ -1,4 +1,4 @@
-// E6-04 — PARAMS > PSET, end to end.
+// PARAMS > PSET, end to end.
 //
 // A pset is the only thing a norns script writes that a user is expected to
 // care about keeping, and the path it takes is wider than it looks: Lua

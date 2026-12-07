@@ -1,4 +1,4 @@
-// E9-55 — one script must not be able to silence every error after it.
+// one script must not be able to silence every error after it.
 //
 // `core/norns.lua:153` builds its message handler out of the GLOBAL `debug`:
 //

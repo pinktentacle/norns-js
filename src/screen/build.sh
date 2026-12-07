@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# E2-01 — link the product screen module against the cairo built in E0-16.
+# link the product screen module against the cairo tools/screen/build-cairo.sh builds.
 #
 # This does NOT rebuild cairo or pixman. `tools/screen/build-cairo.sh` compiles
 # 118 cairo translation units and 30 of pixman and takes minutes; its output in
 # tools/screen/build/lib is what we link here. Run that first if the archives
 # are missing.
 #
-# Emscripten's own FreeType and libpng ports are used, as in E0-16. That is a
-# deliberate difference from norns, which links Debian bullseye's FreeType
-# 2.10.4 — E0-17a built 2.10.4 to wasm and swapped it in, and for norns.ttf at
+# Emscripten's own FreeType and libpng ports are used, as in the cairo build.
+# That is a deliberate difference from norns, which links Debian bullseye's
+# FreeType 2.10.4 — 2.10.4 was built to wasm and swapped in, and for norns.ttf at
 # 8 px every scene hash was identical, so the difference provably cannot change
-# a default-font pixel. research/screen-fidelity.md §0.
+# a default-font pixel.
 #
 #   bash src/screen/build.sh
 #
@@ -62,7 +62,7 @@ if [ -z "$EMCC" ] && [ -d "$ROOT/third_party/emsdk" ]; then
 fi
 
 if [ -z "$EMCC" ]; then
-  echo "no emcc. Expected emsdk 4.0.18 (research/toolchain.md) on PATH or in third_party/emsdk."
+  echo "no emcc. Expected emsdk 4.0.18 on PATH or in third_party/emsdk."
   exit 1
 fi
 echo "emcc: $EMCC"
@@ -91,7 +91,7 @@ mkdir -p "$OUT"
 # than something that installs itself on a global.
 #
 # ALLOW_MEMORY_GROWTH is ON here and that is safe: unlike the softcut and clock
-# worklets (ADR-04e), this module never runs inside an audio callback, so a
+# worklets, this module never runs inside an audio callback, so a
 # growth that detaches views cannot tear a block of audio.
 echo "--- linking screen ---"
 "$EMCC" -O2 \

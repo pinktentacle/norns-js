@@ -1,4 +1,4 @@
-// E9-277 — what the `info` sheet shows about a script, fetched by the
+// what the `info` sheet shows about a script, fetched by the
 // server the page came from.
 //
 // The sheet shows a script's README and its discussion on lines. The README

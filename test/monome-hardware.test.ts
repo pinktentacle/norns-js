@@ -1,4 +1,4 @@
-// E9-204 — a real grid, arc or crow on a serial port.
+// a real grid, arc or crow on a serial port.
 //
 // Against simulated devices (`fake-monome.ts`): the handshake libmonome
 // does, a port another program holds, a device unplugged, and the whole

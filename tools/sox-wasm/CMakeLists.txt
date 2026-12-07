@@ -1,4 +1,4 @@
-# E9-275 — SoX 14.4.2 for wasm: the `sox` command the scripts run.
+# SoX 14.4.2 for wasm: the `sox` command the scripts run.
 #
 # SoX ships a CMakeLists.txt, but it asks for CMake 2.4 and calls
 # install_files(), which CMake 3.31 refuses under any policy level that

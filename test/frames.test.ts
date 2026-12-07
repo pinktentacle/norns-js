@@ -1,4 +1,4 @@
-// E9-162 — the instrument for the cost that is not JavaScript.
+// the instrument for the cost that is not JavaScript.
 //
 // A Pixel log had the CPU meter at 92% and the sampling profiler finding
 // JS on the stack in 6.3% of its samples. Both were right, and nothing

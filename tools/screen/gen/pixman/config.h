@@ -5,7 +5,7 @@
  * and pixman's configuration surface is small enough to pin explicitly.
  *
  * Source: pixman-0.42.2/config.h.in (its full #undef list was enumerated and
- * each entry decided below). See research/screen.md.
+ * each entry decided below).
  */
 #ifndef PIXMAN_WASM_CONFIG_H
 #define PIXMAN_WASM_CONFIG_H

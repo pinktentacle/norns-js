@@ -1,4 +1,4 @@
-// E9-235 — channels, frames and rate from a FLAC or an AIFF header, as
+// channels, frames and rate from a FLAC or an AIFF header, as
 // libsndfile gives them to `audio.file_info` on a norns.
 
 import { describe, expect, it } from "vitest";

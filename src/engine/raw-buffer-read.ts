@@ -1,4 +1,4 @@
-// E9-260 — `/b_read` and friends, sent to the server by hand.
+// `/b_read` and friends, sent to the server by hand.
 //
 // sclang's `Buffer.read` family is redirected to the page (NornsJsBuffer-
 // Override.sc → buffers.ts), because scsynth here has no libsndfile and its

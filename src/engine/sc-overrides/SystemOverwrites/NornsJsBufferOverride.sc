@@ -6,8 +6,8 @@
 // ship a second decoder to do a worse job than the one already in the page:
 // `AudioContext.decodeAudioData` reads WAV, AIFF, FLAC, mp3, ogg and m4a,
 // which is MORE than libsndfile gives you, and it resamples to the context's
-// rate on the way. E4-11 built exactly this seam for softcut's buffers; this
-// is the same seam for scsynth's.
+// rate on the way. Softcut's buffers already go through exactly this seam;
+// this is the same seam for scsynth's.
 //
 // AND THERE IS A SECOND REASON, which libsndfile would not have solved:
 // scsynth is a separate wasm module with its own MEMFS. A script's sound
@@ -59,7 +59,7 @@
 		^buf;
 	}
 
-	// E9-237 — THE INSTANCE METHODS, on a Buffer that already has its number.
+	// THE INSTANCE METHODS, on a Buffer that already has its number.
 	//
 	// Only `*read` and `*readChannel` were taken over, and `Ack` does neither:
 	// it allocates its eight one-frame buffers at start and loads a sample

@@ -23,7 +23,7 @@ export const BIT32_LUA = `
 local M = {}
 local MASK = 0xFFFFFFFF
 
--- E9-64 — THIS GOT SIMPLER WHEN THE INTEGERS GOT WIDER.
+-- THIS GOT SIMPLER WHEN THE INTEGERS GOT WIDER.
 --
 -- 'bit32' is unsigned 32-bit; Lua 5.3's integers are signed 64-bit. That is
 -- the whole of it, and on a 64-bit interpreter the masking says so directly:
@@ -332,7 +332,7 @@ return M
 /**
  * Both, as a chunk that installs them — and `bit32` is also a GLOBAL.
  *
- * E9-27. Preload alone was half the job, and the half that is missing is
+ * Preload alone was half the job, and the half that is missing is
  * the one scripts actually use. `bit32` is part of the `LUA_COMPAT_5_2`
  * layer norns' interpreter is built with, and a compat library is opened by
  * `luaL_openlibs`: on hardware it is a global **and** `package.loaded`

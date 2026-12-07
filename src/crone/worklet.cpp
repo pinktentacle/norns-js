@@ -1,10 +1,10 @@
-// E4-07 / E4-08 / E4-09 — crone, as an AudioWorklet.
+// crone, as an AudioWorklet.
 //
 // crone is norns' audio engine: a JACK client holding the mixer (with its own
 // reverb and compressor), six softcut voices, the tape, and a lock-free
-// command queue that matron posts into. p1-api-plan §0.3 established that at
-// this revision crone is compiled INTO matron, so `level_*`, `cut_*`, `rev_*`
-// and `comp_*` are an in-process queue and not OSC at all — 62 of the 178.
+// command queue that matron posts into. At this revision crone is compiled
+// INTO matron, so `level_*`, `cut_*`, `rev_*` and `comp_*` are an in-process
+// queue and not OSC at all — 62 of the 178.
 //
 // This file is the only new code in the port. Everything that makes a sound
 // is upstream's, compiled unchanged; the shim/ directory replaces JACK and
@@ -52,7 +52,7 @@ float cutInL[MAX_FRAMES], cutInR[MAX_FRAMES];
 float cutOutL[MAX_FRAMES], cutOutR[MAX_FRAMES];
 float auxL[MAX_FRAMES], auxR[MAX_FRAMES];
 
-// E9-240 — WHAT IS PLUGGED INTO SUPERCOLLIDER'S TWO INPUTS, as JACK
+// WHAT IS PLUGGED INTO SUPERCOLLIDER'S TWO INPUTS, as JACK
 // connections. On a norns those are cables in the JACK graph that a script
 // can move: the default is `crone:output_5/6` (the Ext sink, the ADC after
 // `level_adc`) into `SuperCollider:in_1/2`, and splnkr, otis, combos and
@@ -94,7 +94,7 @@ EMSCRIPTEN_KEEPALIVE float *crone_dac_right() { return dacR; }
 EMSCRIPTEN_KEEPALIVE float *crone_ext_left() { return extL; }
 EMSCRIPTEN_KEEPALIVE float *crone_ext_right() { return extR; }
 /**
- * E9-222 — and what goes BACK to the engine: the mixer's Ext sink, which
+ * and what goes BACK to the engine: the mixer's Ext sink, which
  * upstream fills with the ADC (`bus.ext_sink.copyFrom(bus.adc_source)`,
  * after `level_adc`) and JACK carries to SuperCollider's inputs
  * (`crone:output_5` -> `SuperCollider:in_1`). It was rendered here every
@@ -104,7 +104,7 @@ EMSCRIPTEN_KEEPALIVE float *crone_ext_right() { return extR; }
 EMSCRIPTEN_KEEPALIVE float *crone_aux_left() { return auxL; }
 EMSCRIPTEN_KEEPALIVE float *crone_aux_right() { return auxR; }
 
-/** E9-240 — connect (1) or disconnect (0) a source to one of SuperCollider's inputs. */
+/** connect (1) or disconnect (0) a source to one of SuperCollider's inputs. */
 EMSCRIPTEN_KEEPALIVE void crone_route(int source, int input, float on) {
     if (source < 0 || source > 3 || input < 0 || input > 1) return;
     route[source][input] = on > 0.f ? 1.f : 0.f;
@@ -169,7 +169,7 @@ EMSCRIPTEN_KEEPALIVE void crone_process(int numFrames) {
     mixer->setSink(MixerClient::SinkExt, extSinkL, extSinkR);
     mixer->render(n);
 
-    // E9-240 — the cables into SuperCollider, summed as JACK sums them.
+    // the cables into SuperCollider, summed as JACK sums them.
     // softcut's output is THIS block's (it rendered first), which is what a
     // JACK connection from softcut's ports would carry too.
     for (jack_nframes_t i = 0; i < n; ++i) {
@@ -214,7 +214,7 @@ EMSCRIPTEN_KEEPALIVE void cronejs_cut_query_position(int voice) {
     crone_cut_query_position(voice);
 }
 
-// --- the buffer operations (E4-11) -----------------------------------
+// --- the buffer operations -----------------------------------
 //
 // crone.cpp has the bodies and they are not inline, so each needs a
 // KEEPALIVE wrapper to survive the link rather than a reimplementation.
@@ -269,7 +269,7 @@ EMSCRIPTEN_KEEPALIVE void cronejs_cut_buffer_render(int ch, float start, float d
 }
 EMSCRIPTEN_KEEPALIVE void cronejs_cut_reset() { crone_cut_reset(); }
 
-// --- the tape (E4-11) -------------------------------------------------
+// --- the tape -------------------------------------------------
 //
 // The twelve transport calls go through crone.cpp unchanged. What is new is
 // the SEAM: upstream's tape streams to and from a disk on its own thread,
@@ -361,7 +361,7 @@ EMSCRIPTEN_KEEPALIVE int cronejs_disk_pending() {
 // --- the command surface ---------------------------------------------
 //
 // Named dispatch, exactly as matron does it: `crone_param_dispatch.cpp` maps
-// a NAME to a setter, and §4.8's lesson applies here too — a caller that
+// a NAME to a setter, and the engine layer's lesson applies here too — a caller that
 // guesses the type sends a float where an int is meant and the failure lands
 // somewhere else. The name comes across the boundary as a string so the one
 // table upstream maintains stays the only table.

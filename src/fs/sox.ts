@@ -1,4 +1,4 @@
-// E9-275 — `sox`, the program, compiled as it is.
+// `sox`, the program, compiled as it is.
 //
 // sampswap, makebreakbeat, zxcvbn, norman and paracosms apt-get sox and
 // run it from os.execute: trim, splice, tempo, pitch, stretch, reverse,
@@ -105,7 +105,7 @@ function pathsIn(argv: readonly string[], cwd: string): string[] {
     if (!w.includes("/") && !/\.[A-Za-z0-9]{1,5}$/.test(w)) continue;
     if (/^-?\d*\.?\d+%?$/.test(w)) continue;
     // Relative to the directory sox runs in: normalise's second argument is
-    // only what `~` means (E9-276 — relative names used to land in /).
+    // only what `~` means (relative names used to land in /).
     out.add(normalise(w.startsWith("/") || w.startsWith("~") ? w : `${cwd}/${w}`));
   }
   return [...out];

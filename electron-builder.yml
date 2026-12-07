@@ -1,4 +1,4 @@
-# D-03 — the Windows artefacts.
+# the Windows artefacts.
 #
 #   npm run desktop:dist      # -> desktop/out
 #
@@ -6,15 +6,15 @@
 # installer: a Start-menu entry, an uninstaller, and a settled place on the
 # disk. `portable` is one .exe that runs from anywhere, including a stick —
 # which is how the rest of this project has always been handed to another
-# machine (E7-14), and how it gets tried without being installed.
+# machine, and how it gets tried without being installed.
 #
 # WHAT GOES IN THE PACKAGE IS NOT THIS CHECKOUT. `files` starts by excluding
 # everything and names the few things the shell needs, so the 300 MB of
 # node_modules and the sources of the page do not travel: the page is already
 # BUILT, and it travels as `extraResources` instead.
 #
-# `desktop/payload/app` IS THE PORTABLE COPY'S OWN FOLDER, assembled by
-# tools/build-portable.mjs. That matters for two reasons and neither is
+# `desktop/payload/app` IS ASSEMBLED BY tools/build-portable.mjs, from the
+# built page. That matters for two reasons and neither is
 # convenience:
 #
 #   * it is PRUNED — `build-portable` strips the dust tree of everything
@@ -26,7 +26,7 @@
 #     offered with it. The running app serves it at `/source/`, which is
 #     where the gear's "about" panel points, and that link only works if the
 #     tree is inside the served root — a folder beside it is a 404, which is
-#     what the first portable archive shipped (E7-18).
+#     what the first portable archive shipped.
 #
 # NOT SIGNED. An unsigned .exe gets a SmartScreen warning on first run on
 # Windows, and the alternative is a certificate. `signExecutable: false` and
@@ -75,10 +75,10 @@ nsis:
 portable:
   artifactName: ${productName}-${version}-portable.${ext}
 
-# E9-121 — THE STEAM DECK, which is Linux and therefore almost nothing new:
+# THE STEAM DECK, which is Linux and therefore almost nothing new:
 # `desktop/main.js` and `tools/serve.mjs` contain no `process.platform` at
 # all, so the shell that runs on Windows is the shell that runs there.
-# `docs/14-STEAM-DECK.md` is the study; what is here is only the packaging.
+# What is here is only the packaging.
 #
 # TWO TARGETS AGAIN, and for the same kind of reason as on Windows.
 # `AppImage` is one file you mark executable and add as a non-Steam game,

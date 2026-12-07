@@ -1,4 +1,4 @@
-// E2-02 — generate the font table from norns' own source.
+// generate the font table from norns' own source.
 //
 // `screen.font_face(i)` is an INDEX into this list, so one wrong or missing
 // entry silently shifts every font after it. Typing the list out produced

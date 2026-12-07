@@ -33,7 +33,7 @@
 //
 // So the barrier stayed and `/sync` is exempt from it. See
 // `src/engine/host.ts`. What is left here is the other half: never the
-// `/d_load` fallback.
+// `/d_load` fallback, a big def included.
 
 + SynthDef {
 
@@ -101,6 +101,7 @@
 
 	doSend { arg server, completionMsg;
 		var missing = this.nornsJsMissingUGens;
+		var bytes, raw, addr;
 		if (missing.notNil) {
 			"".postln;
 			("norns-js: NOT sending SynthDef " ++ name.asString ++ " -- it uses "
@@ -110,16 +111,60 @@
 				++ "poll and sound with it.").postln;
 			^this
 		};
-		// Always `/d_recv`, never the `/d_load` fallback: that writes a file
-		// and tells the server to read it, and scsynth is a separate wasm
-		// module with its own MEMFS, so the path does not exist there and
-		// the failure is silent. Our channel is not UDP and has no size
-		// limit — sclang's OSC goes straight into `scsynth.sendOsc` in the
-		// same process.
-		server.sendMsg("/d_recv", this.asBytes, completionMsg);
+		// Always `/d_recv`, never upstream's `/d_load` fallback for a big
+		// def: the page holds what follows a `/d_recv` until the server has
+		// it (host.ts), and not what follows a `/d_load`, so the `Synth`
+		// after it would get there first.
+		bytes = this.asBytes;
+		raw = SynthDef.nornsJsBigRecv(bytes, completionMsg);
+		if (raw.isNil) {
+			server.sendMsg("/d_recv", bytes, completionMsg);
+		} {
+			// Not into a bundle being made (`bind`, `makeBundle`): it would
+			// overflow there too. Now, ahead of it, which is where a def goes.
+			addr = server.addr;
+			while { addr.isKindOf(BundleNetAddr) } { addr = addr.saveAddr };
+			addr.sendRaw(raw);
+		};
 	}
 
-	// E9-215 — `load` is the same hole by its front door. Upstream writes
+	// --- a def too big for sclang's OSC buffer --------------------------
+	//
+	// sclang builds what it sends in a fixed buffer of 65504 bytes
+	// (`big_scpacket`, common/scsynthsend.h, the largest UDP payload), and
+	// a message that does not fit fails in the primitive: "buffer
+	// overflow". A `/d_recv` with no completion message is 20 bytes and
+	// the def padded to four, so 65484 bytes is the largest def that goes;
+	// MT2's are 115 KB.
+	//
+	// Nothing after the primitive has a limit: `sendRaw` copies what it is
+	// given, and so do the page and scsynth. So the same message is built
+	// here, byte for byte, and nil is answered when the buffer holds it.
+	*nornsJsBigRecv { arg bytes, completionMsg;
+		var max = 65504, shell, size, raw;
+		if (completionMsg.isNil and: { 20 + bytes.size.roundUp(4) <= max }) { ^nil };
+		// The message with a four-byte def, from the primitive itself, so
+		// the tags and the completion message are what it would have made.
+		// Not an empty one: `addb` with no bytes writes before its start.
+		shell = ["/d_recv", Int8Array[0, 0, 0, 0], completionMsg].asRawOSC;
+		size = shell.size - 4 + bytes.size.roundUp(4);
+		if (size <= max) { ^nil };
+		raw = Int8Array.new(size);
+		// the address and the tags
+		raw = raw.addAll(shell.copyRange(0, 11));
+		// the def: its size, big-endian, then itself, padded to four
+		raw = raw.addAll([24, 16, 8, 0].collect { arg s;
+			var b = (bytes.size >> s) & 255;
+			if (b > 127) { b - 256 } { b }
+		});
+		raw = raw.addAll(bytes);
+		(bytes.size.roundUp(4) - bytes.size).do { raw = raw.add(0) };
+		// then what followed the four-byte def
+		raw = raw.addAll(shell.copyRange(20, shell.size - 1));
+		^raw
+	}
+
+	// `load` is the same hole by its front door. Upstream writes
 	// the def file and sends `/d_load` with its path, which scsynth cannot
 	// open, and says nothing: dronecaster built all thirty-seven drones,
 	// and the first `Synth` answered "SynthDef Apparatus not found".

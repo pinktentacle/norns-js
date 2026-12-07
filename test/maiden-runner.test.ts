@@ -73,7 +73,7 @@ describe("reading the outcome out of what norns printed", () => {
     // Not a detail: `Script.init` ends in an unconditional `screen_save()`
     // and the matching restore only happens when the menu is showing, so
     // loading from play mode pushes a cairo gstate per load and never pops
-    // it. Twenty of those and the module traps (E5-27).
+    // it. Twenty of those and the module traps.
     const host = fakeHost([`# script load: ${AWAKE}`, "# script init"]);
     await createRunner(host, quick).run(AWAKE);
     const modes = host.ran.filter((c) => c.includes("set_mode"));

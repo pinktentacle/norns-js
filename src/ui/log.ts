@@ -1,5 +1,5 @@
 /**
- * E9-130 — THE CONSOLE SAYS WHEN, because a log that does not cannot answer
+ * THE CONSOLE SAYS WHEN, because a log that does not cannot answer
  * the only question anybody ever asks of it.
  *
  * "Certain scripts are slow" is a description. A log off a Pixel showed
@@ -72,7 +72,7 @@ export function createLog(el: HTMLElement, now: () => number = () => performance
   el.append(text);
 
   /**
-   * E9-145 — ONE SCROLL PER FRAME, NOT ONE PER LINE.
+   * ONE SCROLL PER FRAME, NOT ONE PER LINE.
    *
    * `el.scrollTop = el.scrollHeight` reads a layout property and then
    * writes one, which forces the browser to lay the element out there

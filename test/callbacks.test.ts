@@ -1,4 +1,4 @@
-// E1-07 — calling into Lua, and the 1-based conversions that come with it.
+// calling into Lua, and the 1-based conversions that come with it.
 
 import { beforeAll, describe, expect, it } from "vitest";
 import { createHost, boot, type Host } from "../src/lua/host.js";

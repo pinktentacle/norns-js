@@ -16,7 +16,7 @@
 //                      have never been fetched. `vfs.read` answers null,
 //                      which an editor would show as an empty buffer and
 //                      save back as an empty file. That is 9.7 MB of amen
-//                      break destroyed by Ctrl-S. (E5-38, E5-40.)
+//                      break destroyed by Ctrl-S.
 //   a BINARY file    — a .wav that IS here decodes to replacement
 //                      characters, and saving those writes mangled UTF-8
 //                      over the sample. Same loss, different route.

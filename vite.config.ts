@@ -2,18 +2,19 @@ import { defineConfig } from "vitest/config";
 
 // Cross-origin isolation is not optional and never will be: scsynth is built
 // with pthreads and needs SharedArrayBuffer, which needs the document to be
-// cross-origin isolated (E0-13, E0-19). Setting the headers here means the dev
+// cross-origin isolated. Setting the headers here means the dev
 // server behaves like the deployment target rather than like a friendlier
 // environment that hides the constraint until the first deploy.
 //
-// E0-37 proved a service worker can supply these headers where a host cannot
+// A service worker was proven to supply these headers where a host cannot
 // set them, with one condition: `sw.js` must sit at the ROOT of the deployed
 // site, because a dedicated worker is scope-matched on its own script URL and
-// sclang's pthreads load from a different directory. That is E7-05.
+// sclang's pthreads load from a different directory. That is the condition a
+// GitHub Pages mirror has to meet.
 const COI_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
-  // E9-149 — so `?profile` works on localhost too. It permits the
+  // so `?profile` works on localhost too. It permits the
   // browser's sampling profiler to be reached from script and starts
   // nothing; `public/_headers` carries the same line to Cloudflare.
   "Document-Policy": "js-profiling",
@@ -27,14 +28,14 @@ import { RELAY_PREFIX, relayRelease } from "./tools/gh-release.mjs";
 import { INFO_PREFIX, relayInfo } from "./tools/info-relay.mjs";
 
 /**
- * E9-227 — the GitHub release relay on the dev and preview servers, so
+ * the GitHub release relay on the dev and preview servers, so
  * `localhost` behaves like the deployment: the same module answers here as
  * on Cloudflare and in the desktop shell. See tools/gh-release.mjs.
  */
 const releaseRelay = () => {
   const handle = (req: IncomingMessage, res: ServerResponse, next: () => void): void => {
     const path = new URL(req.url ?? "/", "http://localhost").pathname;
-    // E9-277 — and the info sheet's relay (tools/info-relay.mjs), the same way.
+    // and the info sheet's relay (tools/info-relay.mjs), the same way.
     const relay = path.startsWith(RELAY_PREFIX) ? relayRelease : path.startsWith(INFO_PREFIX) ? relayInfo : null;
     if (relay === null) return next();
     void (async () => {
@@ -99,7 +100,7 @@ const sweepExport = () => {
 };
 
 /**
- * E7-08 — a production build without a source URL is refused.
+ * a production build without a source URL is refused.
  *
  * norns-js is AGPL-3.0-or-later, and §13 is the clause that bites: software
  * interacted with over a network must OFFER its Corresponding Source to the
@@ -149,7 +150,7 @@ const requireSourceUrl = (): { name: string; config: (c: unknown, env: { command
 
 export default defineConfig({
   plugins: [requireSourceUrl(), releaseRelay(), sweepExport()],
-  // E9-118 — THERE IS NO `resolve.alias` ANY MORE, and that is the size of
+  // THERE IS NO `resolve.alias` ANY MORE, and that is the size of
   // what fengari cost. It was a Node-shaped CommonJS package: one alias
   // pointed `fengari` at the vendored copy carrying `patches/fengari.patch`,
   // and seven more pointed `os`, `path`, `fs`, `buffer`, `tmp`,
@@ -169,7 +170,7 @@ export default defineConfig({
   },
   optimizeDeps: {
     /**
-     * E9-64 — scan THIS page, and not twelve upstream checkouts.
+     * scan THIS page, and not twelve upstream checkouts.
      *
      * Vite's dependency scanner crawls the HTML it can find under the root,
      * and `third_party/` is full of it: emsdk alone ships test pages that
@@ -189,7 +190,7 @@ export default defineConfig({
   server: {
     headers: COI_HEADERS,
     /**
-     * E9-58 — the dev server does not watch the upstream checkouts.
+     * the dev server does not watch the upstream checkouts.
      *
      * `third_party/` is twelve trees and the wasm build directory. Only
      * `third_party/norns/lua` is imported (by `import.meta.glob`), and
@@ -215,13 +216,13 @@ export default defineConfig({
     },
   },
   preview: { headers: COI_HEADERS },
-  // E0-38a measured the class library at 2 MB; chunking so a browser can cache
-  // it across deploys of the app code belongs with E4-02, when it is actually
-  // loaded. Nothing is gained by guessing the split before then.
+  // The class library was measured at 2 MB; chunking so a browser can cache
+  // it across deploys of the app code belongs with the work that actually
+  // loads it. Nothing is gained by guessing the split before then.
   build: {
     target: "es2022",
     /**
-     * E9-153 — KEEP THE FUNCTION NAMES, so a profile can be read.
+     * KEEP THE FUNCTION NAMES, so a profile can be read.
      *
      * `?profile` works and names what it finds; what it found on a Pixel
      * was `xa` at 25% and `key` at 22%, which are minified names and
@@ -241,7 +242,7 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     environment: "node",
-    // E9-117 — PUC Lua is wasm and has to be instantiated before any state
+    // PUC Lua is wasm and has to be instantiated before any state
     // is made. See the file; it is one await for the whole suite.
     setupFiles: ["test/support/lua-up.ts"],
   },

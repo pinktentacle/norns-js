@@ -1,4 +1,4 @@
-// E3-01 / E3-04 / E3-05 / E3-10 — the clock, from the main thread's side.
+// the clock, from the main thread's side.
 //
 // Two backends behind one interface:
 //
@@ -8,7 +8,7 @@
 //   * `createManualClock` — the same scheduler and metro table driven by an
 //     explicit `step()`. Not a mock: it is the SAME code, which is what makes
 //     a test about scheduling meaningful. What it does not test is whether the
-//     audio thread is pulled, and that is E0-39a's job, already measured.
+//     audio thread is pulled, and that has been measured separately.
 //
 // `clock_get_tempo` and `clock_get_time_beats` are SYNCHRONOUS in Lua, so the
 // main thread keeps a mirror of beat and tempo rather than asking the worklet
@@ -24,10 +24,10 @@ export interface ClockEvents {
   /** Both 0-based here; the callback layer adds the 1. */
   onMetro(idx: number, stage: number): void;
   onClock(coroId: number, beat: number): void;
-  /** Wall time that passed with no audio behind it — a suspension (E3-07). */
+  /** Wall time that passed with no audio behind it — a suspension. */
   onStall?(seconds: number, frames: number): void;
   /**
-   * Metro ticks thrown away because the main thread was asleep (E9-182).
+   * Metro ticks thrown away because the main thread was asleep.
    *
    * The opposite stall from `onStall`: there, audio time stopped while
    * wall time ran; here, the audio thread kept perfect time and nobody
@@ -36,7 +36,7 @@ export interface ClockEvents {
    */
   onBacklog?(dropped: number, gapMs: number): void;
   /**
-   * How long a metro tick or a clock resume took to get here (E9-200).
+   * How long a metro tick or a clock resume took to get here.
    *
    * The worklet stamps each event with the audio time of the block it
    * fired in, and this is `ctx.currentTime` minus that when it is about
@@ -97,7 +97,7 @@ export async function createWorkletClock(opts: WorkletClockOptions): Promise<Clo
   }
 
   const node = new AudioWorkletNode(ctx, "norns-clock", {
-    // Measured in E0-39a: {0,0} throws, and a zero-output node attached to
+    // Measured: {0,0} throws, and a zero-output node attached to
     // nothing is pulled every quantum. See processor.js.
     numberOfInputs: 1,
     numberOfOutputs: 0,
@@ -108,7 +108,7 @@ export async function createWorkletClock(opts: WorkletClockOptions): Promise<Clo
   const ring = sab ? ringViews(sab, records) : null;
 
   /**
-   * E9-181 — THE BEAT IS COMPUTED ON READ, NOT ADVANCED IN A FRAME.
+   * THE BEAT IS COMPUTED ON READ, NOT ADVANCED IN A FRAME.
    *
    * `clock_get_time_beats` is synchronous in Lua, so this mirror exists
    * instead of asking the worklet and waiting. It used to be a stored
@@ -124,7 +124,7 @@ export async function createWorkletClock(opts: WorkletClockOptions): Promise<Clo
    * whatever instant the tab lost focus — so `clock.sync` in a running
    * script was computing against a stopped clock, silently, for as long
    * as the tab stayed behind. `document.hidden` was FALSE throughout,
-   * which is the same lie `startAudio` was caught by in E9-16x.
+   * which is the same lie `startAudio` was once caught by.
    *
    * `ctx.currentTime` is the clock the worklet counts and it never
    * stops, so there is nothing to keep in step and nothing to pump.
@@ -135,7 +135,7 @@ export async function createWorkletClock(opts: WorkletClockOptions): Promise<Clo
     beatAtStart + ((ctx.currentTime - startedAt) * state.tempo) / 60;
 
   const dispatch = (type: number, a: number, b: number, firedAt = 0): void => {
-    // E9-200 — BEFORE the callback, so what is measured is the delivery
+    // BEFORE the callback, so what is measured is the delivery
     // and not the delivery plus whatever Lua then did with it.
     if (firedAt > 0 && opts.onLate !== undefined && type !== EV_STALL) {
       opts.onLate((ctx.currentTime - firedAt) * 1000, type);
@@ -150,7 +150,7 @@ export async function createWorkletClock(opts: WorkletClockOptions): Promise<Clo
   };
 
   /**
-   * E9-182 — A BACKLOG IS NOT REPLAYED, IT IS CAUGHT UP WITH.
+   * A BACKLOG IS NOT REPLAYED, IT IS CAUGHT UP WITH.
    *
    * When the main thread stops taking events out, the audio thread does
    * not stop putting them in: it keeps perfect time whether or not
@@ -247,7 +247,7 @@ export async function createWorkletClock(opts: WorkletClockOptions): Promise<Clo
   raf = requestAnimationFrame(pump);
 
   /**
-   * E9-181 — AND A TIMER BEHIND BOTH OF THEM.
+   * AND A TIMER BEHIND BOTH OF THEM.
    *
    * There were two ways for a pushed event to reach Lua: the frame pump
    * above, and the `wake` message the processor posts on the first push

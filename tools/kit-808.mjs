@@ -1,4 +1,4 @@
-// E9-41 — the stock drum kit at `~/dust/audio/common/808`, synthesised.
+// the stock drum kit at `~/dust/audio/common/808`, synthesised.
 //
 // WHY THIS EXISTS. A norns ships a sample library at `~/dust/audio`, and
 // `audio/common/808` is part of the image rather than of any script. Here
@@ -20,7 +20,7 @@
 // carries a README saying so, because somebody comparing this to a 909 or
 // to the real thing deserves to know which they are hearing.
 //
-// E9-130 — AND IT IS A DOTFILE, `.README.txt`. The first version was not,
+// AND IT IS A DOTFILE, `.README.txt`. The first version was not,
 // and `bakeneko` — which this very comment says picks a file from the
 // folder at random — drew it, handed a text file to `decodeAudioData`, and
 // got a nil buffer that its SuperCollider engine then compared against a
@@ -238,7 +238,7 @@ const VOICES = {
 
 /**
  * What the folder says about itself, for anybody who opens it — from BESIDE
- * it (E9-230): `audio/common/.808-README.txt`. In the folder, even dotted,
+ * it: `audio/common/.808-README.txt`. In the folder, even dotted,
  * `bakeneko` found it: it lists with `ls -a`, which is asking for dotfiles,
  * and a real norns' 808 folder holds nothing but the sounds.
  */

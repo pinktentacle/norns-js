@@ -1,4 +1,4 @@
-// E6-01 / E5-09 — the writable overlay, mirrored into OPFS.
+// the writable overlay, mirrored into OPFS.
 //
 // WHY A MIRROR AND NOT A FILESYSTEM. `src/fs/vfs.ts` says it: OPFS is async
 // on the main thread, and every caller here is Lua, which is synchronous all
@@ -83,7 +83,7 @@ const PLACEHOLDER_FILE = ".placeholders.json";
 const REFERENCE_FILE = ".references.json";
 
 /**
- * E9-216 — what the mirror deleted, and when, kept ON THE DISK.
+ * what the mirror deleted, and when, kept ON THE DISK.
  *
  * Every script folder on this machine lost all its files, presets
  * included, and kept every directory — three times, and each time the log
@@ -121,7 +121,7 @@ async function dirFor(root: DirHandleLike, segments: string[]): Promise<DirHandl
 }
 
 /**
- * E9-216 — the same walk, WITHOUT creating anything: null if a step is
+ * the same walk, WITHOUT creating anything: null if a step is
  * missing.
  *
  * The removal path used `dirFor`, so deleting a file whose folder had
@@ -153,7 +153,7 @@ async function holdsFiles(dir: DirHandleLike): Promise<boolean> {
 }
 
 /**
- * E9-56 — a folder does not outlive the files that were in it.
+ * a folder does not outlive the files that were in it.
  *
  * Deleting a file removed the file and left its directory. The restore
  * walks OPFS and calls `vfs.mkdir` for every directory it meets, so an
@@ -186,7 +186,7 @@ async function pruneEmpty(
     if (stillADir("/" + segs.join("/"))) return;
     const name = segs[segs.length - 1]!;
     try {
-      // E9-216: found, not made — see `dirAt`.
+      // found, not made — see `dirAt`.
       const parent = await dirAt(root, segs.slice(0, -1));
       if (parent === null) return;
       // NOT recursive: if anything is still in there, this throws and the
@@ -231,11 +231,11 @@ export interface OpfsRestore {
   readonly placeholders: number;
   readonly references: number;
   readonly bytes: number;
-  /** Empty `~/dust/code` folders dropped rather than restored (E9-65). */
+  /** Empty `~/dust/code` folders dropped rather than restored. */
   readonly ghosts: number;
   /**
    * Their paths, for the mirror to take off the disk once it runs
-   * (E9-216). Dropping one from the Vfs is not deleting it from storage.
+   * Dropping one from the Vfs is not deleting it from storage.
    */
   readonly dropped: readonly string[];
 }
@@ -345,7 +345,7 @@ export async function restoreFromOpfs(vfs: Vfs, opts: OpfsOptions = {}): Promise
   }
 
   /**
-   * E9-65 — AN EMPTY SCRIPT FOLDER IS NOT A SCRIPT, and it must not come
+   * AN EMPTY SCRIPT FOLDER IS NOT A SCRIPT, and it must not come
    * back for ever.
    *
    * An empty directory is worth keeping almost everywhere: `util.make_dir`
@@ -359,13 +359,13 @@ export async function restoreFromOpfs(vfs: Vfs, opts: OpfsOptions = {}): Promise
    * placeholder sidecar, `mkdir` puts it back in the sidecar, and the next
    * boot restores it again. Thirty-four were on this disk, one per script
    * whose files were lost to a reload between a remove and a reinstall,
-   * and maiden listed every one as installed until E9-56 asked for a file
-   * instead of a folder.
+   * and maiden listed every one as installed until it was made to ask for a
+   * file instead of a folder.
    *
    * Dropped here rather than deleted from storage: the directory leaves
    * the Vfs, and the paths go back to the caller.
    *
-   * E9-216 — AND THE CALLER HANDS THEM TO THE MIRROR. This used to say
+   * AND THE CALLER HANDS THEM TO THE MIRROR. This used to say
    * "the next flush's own prune takes it out of OPFS because nothing
    * claims it any more", and nothing ever did: the prune only runs for a
    * removal under that folder, and the mirror does not exist yet. The
@@ -404,7 +404,7 @@ export async function restoreFromOpfs(vfs: Vfs, opts: OpfsOptions = {}): Promise
 }
 
 /**
- * E9-143 — ERASE EVERYTHING THIS ORIGIN HAS SAVED.
+ * ERASE EVERYTHING THIS ORIGIN HAS SAVED.
  *
  * The whole `norns-dust` directory, tombstones and reference lists
  * included, which is the one thing a file-by-file reset cannot be: a
@@ -434,7 +434,7 @@ export interface OpfsMirror {
   flush(): Promise<void>;
   stop(): void;
   /**
-   * E9-216 — paths that changed while nothing was watching, saved now.
+   * paths that changed while nothing was watching, saved now.
    *
    * The boot tidies the tree before the mirror exists — the folders the
    * restore drops, the interrupted downloads it sweeps — and a change no
@@ -498,7 +498,7 @@ export function mirrorToOpfs(
   const removed = (path: string): void => {
     stats.removes++;
     removedCount++;
-    // E9-65 — SAY HOW MANY, at the end of the flush rather than one line
+    // SAY HOW MANY, at the end of the flush rather than one line
     // per file: the whole dust tree went missing twice in one session with
     // nothing in the log to say what took it, and a mirror that deletes in
     // silence is a mirror you cannot trust.
@@ -516,7 +516,7 @@ export function mirrorToOpfs(
     const folders: string[] = [];
 
     for (const path of batch) {
-      // E9-216 — STOPPED MEANS NOW, not after the batch: a tab that has
+      // STOPPED MEANS NOW, not after the batch: a tab that has
       // handed the store to another must not go on writing into it from a
       // picture that is no longer the store's.
       if (stopped) return;
@@ -544,7 +544,7 @@ export function mirrorToOpfs(
           // is kept in the sidecar instead, with the tombstones and the
           // empty directories.
         } else {
-          // A REMOVAL. E9-216: found rather than made (`dirAt`), and never
+          // A REMOVAL. Found rather than made (`dirAt`), and never
           // recursive here. A folder waits until the end of the batch: its
           // own files are in this batch too, usually AFTER it, because a
           // path keeps the place it first took in `pending` and a folder
@@ -576,7 +576,7 @@ export function mirrorToOpfs(
     }
 
     /**
-     * E9-216 — A FOLDER GOES ONLY WITH WHAT THIS PAGE KNEW WAS IN IT.
+     * A FOLDER GOES ONLY WITH WHAT THIS PAGE KNEW WAS IN IT.
      *
      * The removal was `removeEntry(name, { recursive: true })`: everything
      * under the path, whether this page had ever heard of it or not. Every
@@ -639,7 +639,7 @@ export function mirrorToOpfs(
         journal = [];
         await writeWhole(root, JOURNAL_FILE, enc.encode(JSON.stringify(all)));
       }
-      // E9-65 — what this flush deleted, once, with examples. A removal is
+      // what this flush deleted, once, with examples. A removal is
       // the only thing the mirror does that cannot be undone, and it is
       // the one thing it used to do without a word.
       if (removedCount > 0) {

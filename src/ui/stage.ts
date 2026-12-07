@@ -1,4 +1,4 @@
-// E6-10 — the devices as things you can move and resize.
+// the devices as things you can move and resize.
 //
 // A norns on a desk is not stacked above its grid in a column, and two people
 // do not want the same arrangement: one wants the grid enormous and the norns
@@ -75,7 +75,7 @@ const SHARE: Record<MachineKind, { first: number; rest: number }> = {
   steamdeck: { first: 0.57, rest: 0.39 },
 };
 /**
- * E9-110 — AND A PHONE ON ITS SIDE IS A STEAM DECK.
+ * AND A PHONE ON ITS SIDE IS A STEAM DECK.
  *
  * `phone` above describes a phone HELD UPRIGHT, which is the only way the
  * table could describe it: a machine has one entry and an orientation is
@@ -104,7 +104,7 @@ export function createStage(opts: StageOptions): Stage {
   const visible = (d: StageDevice): boolean => !d.el.hidden;
   const stageWidth = (): number => Math.max(MIN_W, stage.clientWidth);
   /**
-   * E9-283 — THE WIDTH A DEVICE MAY TAKE, which zooming in makes larger.
+   * THE WIDTH A DEVICE MAY TAKE, which zooming in makes larger.
    *
    * The stage is in layout pixels, and a zoomed page has fewer of them: at
    * 250% a 604 px window is a 180 px stage. Clamped to that, a device that
@@ -130,7 +130,7 @@ export function createStage(opts: StageOptions): Stage {
     kindNow() !== "normal" && (globalThis.innerWidth || 0) > (globalThis.innerHeight || 0);
 
   /**
-   * E9-61 — THE ZOOM IS NOT APPLIED HERE ANY MORE, and that is the point.
+   * THE ZOOM IS NOT APPLIED HERE ANY MORE, and that is the point.
    *
    * It used to multiply every device's width, which made the norns bigger
    * and left the rail, the panels and maiden exactly as they were. A zoom

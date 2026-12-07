@@ -1,4 +1,4 @@
-// E9-31 — touch, mv, cat, echo and stat.
+// touch, mv, cat, echo and stat.
 //
 // Five verbs the catalogue asks for and the shim refused, against about
 // twenty scripts. Every shape tested here was read off a real call site in
@@ -152,7 +152,7 @@ describe("cat", () => {
     expect(r.out).toBe("");
   });
 
-  // E9-150 — THIS USED TO ASSERT A REFUSAL, and the refusal was the right
+  // THIS USED TO ASSERT A REFUSAL, and the refusal was the right
   // answer while the alternative was answering the `cat` and dropping the
   // rest, which would have written the wrong file. It is no longer the
   // alternative: `sort` and `uniq` were in the pipe runner the whole time
@@ -261,7 +261,7 @@ describe("stat", () => {
   });
 });
 
-// E9-37 — the dependency a script downloads for itself.
+// the dependency a script downloads for itself.
 //
 // Fourteen scripts do this, and the shapes below were read off their real
 // call sites:
@@ -340,7 +340,7 @@ describe("a download the shell hands up", () => {
   });
 });
 
-// E9-65 — `&&` is a separator, not a filename.
+// `&&` is a separator, not a filename.
 //
 // `mkdir -p <dir> && mv a b` reached the mkdir branch whole, and that
 // branch takes every word after `mkdir` that does not begin with `-`. It
@@ -352,7 +352,7 @@ describe("a chained command does not file its punctuation", () => {
   it("makes the directory it was asked for and nothing else", () => {
     const vfs = new Vfs();
     // `mv a b` has no `a` to move: the line fails there, as in a shell
-    // (E9-265). The directory is made; the punctuation is not.
+    // The directory is made; the punctuation is not.
     runShell(vfs, "mkdir -p /home/we/dust/data/thing && mv a b");
     expect(vfs.isDir("/home/we/dust/data/thing")).toBe(true);
     for (const junk of ["/&&", "/mv", "/a", "/b"]) {
@@ -360,9 +360,9 @@ describe("a chained command does not file its punctuation", () => {
     }
   });
 
-  // E9-265 — and the part after it RUNS. This test used to check that the
+  // and the part after it RUNS. This test used to check that the
   // second `rm` did not happen: that was the bug, kept as the lesser evil
-  // next to E9-65's directories called `&&`.
+  // next to the directories called `&&` that came before it.
   it("runs each part of an && line in turn", () => {
     const vfs = new Vfs();
     vfs.write("/home/we/dust/data/one.txt", "1");
@@ -401,7 +401,7 @@ describe("a chained command does not file its punctuation", () => {
   });
 });
 
-// E9-266 — nice-tapes: util.os_capture("date +%y%m%d"), refused until now.
+// nice-tapes: util.os_capture("date +%y%m%d"), refused until now.
 describe("date", () => {
   const at = new Date(Date.UTC(2026, 10, 26, 9, 5, 7));
 

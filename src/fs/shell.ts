@@ -1,4 +1,4 @@
-// E6-05 / E6-06 — the shell commands norns actually issues, and nothing else.
+// the shell commands norns actually issues, and nothing else.
 //
 // `execute` and `system_cmd` run arbitrary shell. A browser has no process
 // model, so they cannot be implemented — but norns does not USE them
@@ -13,7 +13,7 @@
 //   cp <dir>/data/*.pset <dir>                            installing a script
 //
 // So this is a recogniser for those, not an emulator of sh. Anything it does
-// not recognise is REFUSED and recorded, per ADR-08: a shell that silently
+// not recognise is REFUSED and recorded, on principle: a shell that silently
 // returns "" for `nmcli` would have norns believe wifi was configured.
 //
 // The matching is deliberately shape-based rather than a parser. A parser
@@ -32,18 +32,18 @@ export interface ShellResult {
   /** Why it was refused, for the compatibility page. */
   readonly refused?: string;
   /**
-   * E9-228 — it RAN, and its answer is no: `test -e` on a file that is not
+   * it RAN, and its answer is no: `test -e` on a file that is not
    * there. Exit status 1, which is not a refusal and is not reported as one.
    */
   readonly failed?: true;
   /**
-   * E9-228 — the downloads after `fetch`, when one command asked for
+   * the downloads after `fetch`, when one command asked for
    * several: a shell script that fetches two archives (amenbreak's
    * install.sh). Each is started like `fetch`.
    */
   readonly more?: readonly ShellFetch[];
   /**
-   * E9-37 — a download the host can do and the shell cannot.
+   * a download the host can do and the shell cannot.
    *
    * `git clone`, `wget -O` and `curl -o` all mean "put what is at this URL
    * there". A browser can do that; a SYNCHRONOUS Lua call cannot wait for
@@ -54,7 +54,7 @@ export interface ShellResult {
    */
   readonly fetch?: ShellFetch;
   /**
-   * E9-203 — a network reply the caller is asking to READ.
+   * a network reply the caller is asking to READ.
    *
    * `curl -s <url>` with nowhere to put it means "give me the body", and
    * the caller is `util.os_capture`. A browser can fetch that; this
@@ -69,12 +69,12 @@ export interface ShellResult {
 export interface ShellFetch {
   /**
    * `repo` for a GitHub repository, `file` for one URL to one path, and
-   * (E9-226) `unzip`: the archive at `url`, into the directory `dest`.
+   * `unzip`: the archive at `url`, into the directory `dest`.
    */
   readonly kind: "repo" | "file" | "unzip";
   readonly url: string;
   readonly dest: string;
-  /** E9-227 — a `file` that a `&& unzip` on the same line unzips here. */
+  /** a `file` that a `&& unzip` on the same line unzips here. */
   readonly unzipTo?: string;
 }
 
@@ -98,7 +98,7 @@ const LATER = (refused: string, fetch: NonNullable<ShellResult["fetch"]>): Shell
   fetch,
 });
 /**
- * E9-240 — the JACK cables the page can move, set by the page once crone is
+ * the JACK cables the page can move, set by the page once crone is
  * up (main.ts). Null until then, and in tests that do not ask for it: the
  * commands are then refused, as they always were.
  */
@@ -111,7 +111,7 @@ export function setJackGraph(g: JackGraph | null): void {
   jackGraph = g;
 }
 
-/** E9-228 — several downloads as `fetch` and `more`, or nothing when there are none. */
+/** several downloads as `fetch` and `more`, or nothing when there are none. */
 const withFetches = (fs: readonly ShellFetch[]): Pick<ShellResult, "fetch" | "more"> =>
   fs.length === 0 ? {} : fs.length === 1 ? { fetch: fs[0]! } : { fetch: fs[0]!, more: fs.slice(1) };
 /** Not answered here: the caller may go and get it. `ok` is false until it has. */
@@ -158,7 +158,7 @@ export function globToRegExp(pattern: string): RegExp {
 }
 
 /**
- * E9-130 — A LEADING DOT IS HIDDEN, and this shim did not know it.
+ * A LEADING DOT IS HIDDEN, and this shim did not know it.
  *
  * `ls` without `-a` omits every entry whose name begins with a dot, and a
  * glob's `*` does not match one either: two spellings of one POSIX rule,
@@ -168,7 +168,7 @@ export function globToRegExp(pattern: string): RegExp {
  * everything there was.
  *
  * WHAT IT COST, measured in a log off a Pixel. `audio/common/808/` is a
- * sample folder, and E9-41 put a `README.txt` in it to say the sounds are
+ * sample folder, and a `README.txt` was put in it to say the sounds are
  * synthesised rather than Roland's. `bakeneko` lists that folder and picks
  * a file at random — the README itself says so, in the sentence above the
  * one that put it there — so it drew the text file, `decodeAudioData`
@@ -230,7 +230,7 @@ function words(cmd: string): string[] {
 }
 
 /**
- * E9-65 — the words of ONE command, stopping at a shell operator.
+ * the words of ONE command, stopping at a shell operator.
  *
  * `mkdir -p <dir> && mv a b` reached the mkdir branch whole, and that
  * branch takes every word after `mkdir` that does not begin with `-`. It
@@ -270,7 +270,7 @@ function globIn(vfs: Vfs, pattern: string): string[] {
 }
 
 /**
- * E9-148 — a glob with a trailing slash means DIRECTORIES, and only those.
+ * a glob with a trailing slash means DIRECTORIES, and only those.
  *
  * `globIn` answers with files, which is right for `ls *.wav` and wrong for
  * the idiom `kolor` uses to walk its banks: a shell matches only
@@ -378,13 +378,13 @@ function runPipe(text: string, stage: string): string | null {
     return done(rows.filter((l, i) => i === 0 || l !== rows[i - 1]));
   const tail = /^tail\s+-n\s*\+(\d+)/.exec(stage);
   if (tail !== null) return done(rows.slice(Number(tail[1]) - 1));
-  // E9-276 — and the last N lines, `tail -n 1` / `tail -1`.
+  // and the last N lines, `tail -n 1` / `tail -1`.
   const tailN = /^tail(?:\s+(?:-n\s*(\d+)|-(\d+)))?\s*$/.exec(stage);
   if (tailN !== null) {
     const n = Number(tailN[1] ?? tailN[2] ?? 10);
     return done(n === 0 ? [] : rows.slice(-n));
   }
-  // E9-150 — `wc -l` and `head`, both of which the catalogue writes and
+  // `wc -l` and `head`, both of which the catalogue writes and
   // both of which were refused. `ls ~/dust/code | wc -l` is how one script
   // asks how many are installed; `head -n 1` is how another takes the
   // first line. Neither was hard; neither had been asked for by name
@@ -405,7 +405,7 @@ function runPipe(text: string, stage: string): string | null {
   const head = /^head\s*(?:-n\s*)?-?(\d+)?\s*$/.exec(stage);
   if (head !== null) return done(rows.slice(0, Number(head[1] ?? 10)));
 
-  // E9-275 — `awk '{print $N}'`, the other half of `sox f -n stat 2>&1 |
+  // `awk '{print $N}'`, the other half of `sox f -n stat 2>&1 |
   // grep Length | awk '{print $3}'` and `sox --i f | grep 'Sample Rate' |
   // awk '{print $4}'`: fields split on blanks (or -F), printed with spaces.
   const awk = /^awk\s+(?:-F\s*(?:'([^']*)'|"([^"]*)"|(\S+))\s+)?'\{\s*print\s+([^}]*?)\s*\}'\s*$/.exec(stage);
@@ -434,7 +434,7 @@ function runPipe(text: string, stage: string): string | null {
 }
 
 /**
- * E9-227 — the parts of a one-line chain, split on `&&` and `;` outside
+ * the parts of a one-line chain, split on `&&` and `;` outside
  * quotes. Null when the line has any other operator (`||`, `|`, `&`): a
  * chain with a branch or a pipe in it is not the plain sequence this
  * reads, and is left to the refusals further down.
@@ -475,14 +475,14 @@ function chainParts(cmd: string): string[] | null {
 }
 
 /**
- * E9-227 — ONE LINE THAT DOWNLOADS AN ARCHIVE AND UNZIPS IT.
+ * ONE LINE THAT DOWNLOADS AN ARCHIVE AND UNZIPS IT.
  *
  * moonraker's README installs its sample pack with
  *
  *   cd ~/dust/audio && echo 'downloading...' && wget -q <release url>
  *     && unzip moonraker.zip && rm moonraker.zip; echo 'ready …'
  *
- * Each half is a command this shell already hands up (E9-37, E9-226), but
+ * Each half is a command this shell already hands up, but
  * a line is handed up as ONE thing, and the chained `cd` refused the
  * `echo`. So the line is read whole: `cd` says where, `echo` prints to a
  * terminal there is none of, the download and the unzip become one fetch
@@ -492,7 +492,7 @@ function chainParts(cmd: string): string[] | null {
  * this shape: null, and the line goes on to be refused by name below.
  */
 function downloadChain(vfs: Vfs, cmd: string, depth: number): ShellResult | null {
-  // E9-228: `tar -xzvf` is the other way the catalogue unpacks (lorenzos-drums).
+  // `tar -xzvf` is the other way the catalogue unpacks (lorenzos-drums).
   if (!/\b(wget|curl)\s/.test(cmd) || !/\b(unzip|tar)\s/.test(cmd)) return null;
   const parts = chainParts(cmd);
   if (parts === null || parts.length < 2) return null;
@@ -547,7 +547,7 @@ function downloadChain(vfs: Vfs, cmd: string, depth: number): ShellResult | null
 }
 
 /**
- * E9-265 — `a && b`, when `a` is a plain file command: each in turn, and
+ * `a && b`, when `a` is a plain file command: each in turn, and
  * the line stops at the first that fails, as a shell does.
  *
  * `loudnumbers_norns` moves its example data into place on first run:
@@ -555,7 +555,7 @@ function downloadChain(vfs: Vfs, cmd: string, depth: number): ShellResult | null
  *   mkdir <data>/loudnumbers_norns/csv/ && mv <code>/…/_temperature.csv <data>/…/csv/
  *
  * The whole line went to the `mkdir` branch, which stops at the `&&`
- * (E9-65, so the operator is not made into a directory) and answers yes.
+ * (so that the operator is not made into a directory) and answers yes.
  * The `mv` never ran, `os.execute` said true, and the script found no data
  * and stopped at a nil. Only lines whose first command is one of these:
  * the branches that read a chain whole (`cd X && wget …`, jack's
@@ -606,7 +606,7 @@ function andChain(vfs: Vfs, command: string, depth: number): ShellResult | null 
 }
 
 /**
- * E9-248 — a line of commands separated by `;`, run one after the other.
+ * a line of commands separated by `;`, run one after the other.
  *
  * TRIED ONLY WHEN THE LINE AS A WHOLE WAS REFUSED, so the lines this shell
  * already reads whole (jack's four connections, a download chain) keep
@@ -619,7 +619,7 @@ function andChain(vfs: Vfs, command: string, depth: number): ShellResult | null 
  * did; a part this shell does not know refuses the line, by its own name.
  */
 /**
- * E9-266 — what `date` prints, from a clock: local time, or UTC with `-u`.
+ * what `date` prints, from a clock: local time, or UTC with `-u`.
  *
  * `format` null is plain `date` (`Thu Nov 26 14:55:01 UTC 2026` in the C
  * locale, the zone shown as an offset when it is not UTC). Only the
@@ -728,7 +728,7 @@ function sequenceParts(cmd: string): string[] | null {
 
 function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
   /**
-   * E9-148 — A STDERR REDIRECT IS NOT PART OF THE COMMAND.
+   * A STDERR REDIRECT IS NOT PART OF THE COMMAND.
    *
    * `kolor` lists its sample folders with a glob of directories followed
    * by `2>/dev/null`, and the redirect was being parsed as part of the
@@ -738,7 +738,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
    */
   let cmd = command.trim().replace(/\s*2>\s*(?:\/dev\/null|&1)\s*$/, "").trim();
 
-  // --- `X &`: X, in the background (E9-267) -------------------------------
+  // --- `X &`: X, in the background -------------------------------
   //
   // Each line here runs to completion anyway, so taking the `&` off is the
   // whole of it — except for the programs below, which really do keep
@@ -752,7 +752,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     }
   }
 
-  // --- `command -v` / `which` for the programs here (E9-275) ---------------
+  // --- `command -v` / `which` for the programs here ---------------
   //
   // sampswap and makebreakbeat ask `command -v sox` and stop with "need to
   // install sox first" on an empty answer.
@@ -762,14 +762,14 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
       const name = unquote(cv[1]!);
       const path = programPath(name);
       if (path !== null) return OK(`${path}\n`);
-      // E9-276 — still refused, but by the name asked about: makebreakbeat's
+      // still refused, but by the name asked about: makebreakbeat's
       // dnb.lua asks for aubioonset, and "unsupported shell command: command"
       // said nothing about what was missing.
       if (!/[|;&<>`$]/.test(name)) return NO(`${cv[0]!.trim()}: ${name} is not a program in this build`);
     }
   }
 
-  // --- sox's report through grep and awk (E9-275) ---------------------------
+  // --- sox's report through grep and awk ---------------------------
   //
   // `sox f -n stat 2>&1 | grep Length | awk '{print $3}'`: the program runs,
   // its stderr joins its stdout when the line says 2>&1, and the stages are
@@ -794,7 +794,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     }
   }
 
-  // --- programs a script installs for itself (E9-267) ----------------------
+  // --- programs a script installs for itself ----------------------
   //
   // sendosc, oscnotify, audiowaveform, and the `pkill` / `ps | xargs kill`
   // that manage them: src/fs/programs.ts.
@@ -803,7 +803,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     if (p !== null) return p;
   }
 
-  // --- `nice` only changes a priority (E9-248) ---------------------------
+  // --- `nice` only changes a priority ---------------------------
   //
   // grains lists its samples with `nice -n 10 find '/home/we/dust/audio/' …`
   // and the whole line was refused for the first word, so "load random"
@@ -816,7 +816,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
 
   // --- nothing writes into Extensions ------------------------------------
   //
-  // E9-33. That directory is a statement about what the SERVER has, and no
+  // That directory is a statement about what the SERVER has, and no
   // file a script copies there can make a UGen exist: wasm has no dlopen,
   // so the UGens are compiled in and a `.so` arriving later is a name on a
   // disk. `declareExtensions` writes it at boot from the server's own
@@ -852,7 +852,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     }
   }
 
-  // --- jack_connect / jack_disconnect (E9-240) ----------------------------
+  // --- jack_connect / jack_disconnect ----------------------------
   //
   // The cables into SuperCollider's inputs are the one part of the JACK
   // graph this build has (src/crone/jack.ts); a line made only of
@@ -877,13 +877,13 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     }
   }
 
-  // --- one line that downloads and unzips (E9-227) ----------------------
+  // --- one line that downloads and unzips ----------------------
   {
     const chained = downloadChain(vfs, cmd, depth);
     if (chained !== null) return chained;
   }
 
-  // --- test (E9-228) ------------------------------------------------------
+  // --- test ------------------------------------------------------
   //
   // amenbreak asks whether a UGen is installed with
   //
@@ -922,7 +922,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
 
   // --- find, and the little pipeline scripts hang off it ----------------
   //
-  // E9-49. Four scripts cannot see what this build HAS because they ask
+  // Four scripts cannot see what this build HAS because they ask
   // with `find`: graintopia and rachim enumerate Extensions with
   // `-printf '%p!'`, twins with a `( -iname … -o … )` group, amenbreak
   // with `-name X -prune -o -name Y -print`. `Fverb` and `AnalogTape` are
@@ -974,7 +974,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
 
   // --- `ls ... | <filter>` -------------------------------------------
   //
-  // E9-148 — THE PIPE WAS BEING READ AS PART OF THE PATH, and this is the
+  // THE PIPE WAS BEING READ AS PART OF THE PATH, and this is the
   // one that cost a release. `kolor`'s `list_files` asks for the files in
   // a folder the way everybody does:
   //
@@ -990,7 +990,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
   // reached it. The listing is computed from the left of the pipe and the
   // stages are applied to its output, which is what a shell does.
   if (/^ls\s/.test(cmd) && /[|>]/.test(cmd)) {
-    // E9-150 — `pipeline()`, not a `split("|")`. It keeps a pipe that is
+    // `pipeline()`, not a `split("|")`. It keeps a pipe that is
     // inside quotes with its stage and picks up a redirect, which the
     // first version of this did neither of.
     const { head, pipes, redirect } = pipeline(cmd);
@@ -1051,13 +1051,13 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
   if (chained) {
     const base = normalise(unquote(chained[1]!), vfs.home);
     const rest = chained[2]!.trim();
-    // E9-37: `cd <dir> && wget …` is a DOWNLOAD, and the `cd` is only
+    // `cd <dir> && wget …` is a DOWNLOAD, and the `cd` is only
     // there to say where it lands. Two scripts write it that way, so it
     // falls through to the fetch block below instead of being refused
     // here as "cd ... wget".
     if (!/^ls\b/.test(rest)) {
-      // E9-226: and `cd <dir> && unzip x.zip`, which unzips into it
-      // (E9-228: or `tar -xf`).
+      // and `cd <dir> && unzip x.zip`, which unzips into it
+      // (or `tar -xf`).
       if (!/^(wget|curl|git|unzip|tar)\b/.test(rest)) {
         return NO(`unsupported shell command: cd ... ${rest.split(/\s+/)[0]}`);
       }
@@ -1122,9 +1122,9 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
   // --- rm --------------------------------------------------------------
   if (/^rm\s/.test(cmd)) {
     /**
-     * E9-150 — `rm -rf <dir>` DELETED NOTHING, AND SAID IT HAD.
+     * `rm -rf <dir>` DELETED NOTHING, AND SAID IT HAD.
      *
-     * The same fault as `cp -r` in E9-144 and found the same way, by
+     * The same fault as `cp -r` had, and found the same way, by
      * running the shapes the catalogue actually writes: `globIn` answers
      * with FILES, a directory is not one, so a folder argument expanded
      * to nothing and the loop had nothing to do. `rm` appears 45 times
@@ -1178,7 +1178,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     // onto the destination PATH in turn, each overwriting the last. One
     // file, wrongly named, where a folder was meant.
     /**
-     * E9-144 — A DIRECTORY IS A SOURCE, and `-r` is what says so.
+     * A DIRECTORY IS A SOURCE, and `-r` is what says so.
      *
      * `globIn` answers with FILES: a pattern with no `*` is kept only if
      * `vfs.exists` likes it, and a directory is not a file. So every
@@ -1253,7 +1253,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
 
   // --- touch -------------------------------------------------------------
   //
-  // E9-31. NINE SCRIPTS, and all but one are writing a marker:
+  // NINE SCRIPTS, and all but one are writing a marker:
   // `touch ~/dust/data/zxcvbn/meta/load_default` is a flag whose CONTENTS
   // never matter, only whether it is there. An empty file is all they need.
   //
@@ -1342,7 +1342,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     return OK("");
   }
 
-  // --- tail and head of a file (E9-276) ------------------------------------
+  // --- tail and head of a file ------------------------------------
   //
   // sampswap and makebreakbeat start their work as a `lua` process and read
   // how far it has got, every frame, with `tail -n1 /tmp/breaktemp-progress`
@@ -1372,7 +1372,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
   // than half-answered: a device list that comes back empty reads as "no
   // devices" instead of "not asked".
   if (/^cat\s/.test(cmd)) {
-    // E9-150 — A PIPELINE IS NOT A DIFFERENT COMMAND. This refused
+    // A PIPELINE IS NOT A DIFFERENT COMMAND. This refused
     // anything containing `|` or `>`, so `cat /tmp/foo | sort | uniq >
     // /tmp/files` — which the catalogue writes verbatim — was answered
     // with nothing at all, and `sort` and `uniq` have been in `runPipe`
@@ -1482,7 +1482,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     return OK(lines.join("\n") + (lines.length ? "\n" : ""));
   }
 
-  // --- date (E9-266) -------------------------------------------------------
+  // --- date -------------------------------------------------------
   //
   // nice-tapes names every tape `util.os_capture("date +%y%m%d")`, and the
   // refusal gave it an empty date. A browser has the clock this asks for.
@@ -1496,7 +1496,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
 
   // --- git clone, wget -O, curl -o ---------------------------------------
   //
-  // E9-37. FOURTEEN SCRIPTS INSTALL THEIR OWN DEPENDENCIES this way, and
+  // FOURTEEN SCRIPTS INSTALL THEIR OWN DEPENDENCIES this way, and
   // most of them want a GitHub repository or a release file — which
   // `installFromRepo` and a plain `fetch` can both do. The obstacle was
   // never the capability, it was the SHAPE: `os.execute` returns a value
@@ -1515,7 +1515,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
     const body = chain ? chain[2]!.trim() : cmd;
     const cwd = chain ? unquote(chain[1]!) : null;
 
-    // E9-226 — `unzip <zip> [-d <dir>]`, the other half of a download.
+    // `unzip <zip> [-d <dir>]`, the other half of a download.
     //
     // mx.samples fetches an instrument with `curl -o …/download.zip` and
     // then unzips it into the folder it lists; moonraker's README does the
@@ -1550,7 +1550,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
       });
     }
 
-    // E9-228 — `tar -x[z]vf <archive> [-C <dir>]`, handed up like unzip
+    // `tar -x[z]vf <archive> [-C <dir>]`, handed up like unzip
     // (fs/unpack.ts reads zip, tar and tar.gz alike, by their bytes).
     // lorenzos-drums unpacks its samples this way and amenbreak twice.
     // Only EXTRACTING: a `c` makes an archive and a `t` lists one, and
@@ -1670,7 +1670,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
         if (CURL_NOT_A_GET.test(w)) notAGet ??= w;
         if (w.startsWith("-")) continue; // -q, -s, -L, -k …
         if (/^\d+$/.test(w)) continue; // the value of a numeric flag
-        // E9-203 — THE QUOTES COME OFF BEFORE THE TEST. `avonlea` writes
+        // THE QUOTES COME OFF BEFORE THE TEST. `avonlea` writes
         // curl … '<url>' and the pattern was run on the token with its
         // quote still on, so the command had "no url". And a bare host is
         // a url to curl: `pirate-radio` asks for `wttr.in/?format=…`.
@@ -1683,7 +1683,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
       const redirect = /\s>\s*(\S+)\s*$/.exec(body);
       if (redirect && dest === null) dest = unquote(redirect[1]!);
       if (url === null) return NO(`${ws[0]} with no url`);
-      // E9-203 — NOWHERE TO PUT IT IS A REQUEST TO READ IT. curl prints
+      // NOWHERE TO PUT IT IS A REQUEST TO READ IT. curl prints
       // the body; `-O-` is wget saying the same. Three scripts in the
       // catalogue do exactly this to a service that welcomes a browser
       // (avonlea, ppm_norns, ufo), and were told the command had no
@@ -1713,7 +1713,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
 
   // --- a shell script the repository ships --------------------------------
   //
-  // E9-45. Nine catalogue scripts run one by name — amenbreak, graintopia,
+  // Nine catalogue scripts run one by name — amenbreak, graintopia,
   // makebreakbeat, norns.online, pirate-radio, sampswap, zxcvbn, warmreload
   // and terrarium — and until now `.sh` was not installed at all, so the
   // refusal named a path that did not exist. Reading it is worth more than
@@ -1750,7 +1750,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
       // Comments, the shebang, blank lines, and `set -e` and friends, which
       // say how a shell should behave rather than asking it to do anything.
       if (one === "" || one.startsWith("#") || /^set\s+[-+]/.test(one)) continue;
-      // E9-267 — `cd "$(dirname "$0")"`: the script's own folder, the way
+      // `cd "$(dirname "$0")"`: the script's own folder, the way
       // every oscnotify run.sh starts.
       if (/^cd\s+"?\$\(dirname\s+"?\$0"?\)"?$/.test(one)) {
         cwd = dirname(path);
@@ -1773,7 +1773,7 @@ function runLine(vfs: Vfs, command: string, depth: number): ShellResult {
         if (again.ok || again.fetch !== undefined) r = again;
       }
       out += r.out;
-      // E9-228 — A DOWNLOAD DOES NOT STOP THE SCRIPT. It is not done yet,
+      // A DOWNLOAD DOES NOT STOP THE SCRIPT. It is not done yet,
       // but it is started, and the lines after it are usually its other
       // half: amenbreak's install.sh is `wget a.tar`, `tar -xvf a.tar`,
       // `rm a.tar`, then the same again for a second archive. Stopping at

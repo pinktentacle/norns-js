@@ -1,4 +1,4 @@
-// E4-09 — the record layout, which is a contract between two files that
+// the record layout, which is a contract between two files that
 // cannot fail loudly.
 //
 // `src/crone/shim/oracle.cpp` writes the records on the audio thread and
@@ -130,7 +130,7 @@ describe("decoding", () => {
   });
 });
 
-// E9-174 — twenty a second, for a tape that is not running.
+// twenty a second, for a tape that is not running.
 //
 // `MixerClient.cpp:62` polls the tape every 50 ms whether or not
 // anything is playing, and every one of those crossed into Lua. On a

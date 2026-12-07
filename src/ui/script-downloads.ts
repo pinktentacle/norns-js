@@ -1,4 +1,4 @@
-// E9-255 — WHAT A SCRIPT IS DOWNLOADING, SAID AT THE TOP OF THE PAGE.
+// WHAT A SCRIPT IS DOWNLOADING, SAID AT THE TOP OF THE PAGE.
 //
 // A script that fetches its own files when it starts (a sample pack, a
 // library it clones, an instrument mx.samples installs) hands the work to
@@ -7,7 +7,7 @@
 // files were on their way. So every such download is counted here, and the
 // page shows one line at the top while any is running, gone when all are.
 //
-// E9-262 — ONE SHORT LINE, A BAR AND A WAY OUT. The first line named every
+// ONE SHORT LINE, A BAR AND A WAY OUT. The first line named every
 // download with its size, and `pirate-radio`, which fetches every file the
 // community has uploaded to its server, made it 278 names long: a wall of
 // text over the page (user, 2026-11-26: "illisible"). Now it names one

@@ -1,4 +1,4 @@
-// E2-03 / E2-05 — the parts of the presentation and input layers that can be
+// the parts of the presentation and input layers that can be
 // decided without a browser.
 //
 // The rest was verified in a real one: the menu renders, `s` moves the

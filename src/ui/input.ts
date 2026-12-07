@@ -1,4 +1,4 @@
-// E2-05 / E2-08 — DOM events in, `_norns.key` and `_norns.enc` out.
+// DOM events in, `_norns.key` and `_norns.enc` out.
 //
 // This file is a translator and nothing else: every decision about what an
 // event MEANS lives in `input-core.ts`, where it can be tested. What is left

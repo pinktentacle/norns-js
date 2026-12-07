@@ -1,8 +1,8 @@
-// E9-71 — the libraries that are real without being in the catalogue.
+// the libraries that are real without being in the catalogue.
 //
 // `needs.ts` used to say a library outside the catalogue "is passed over,
 // which is correct: there would be nothing to offer". That was true only
-// because nobody had looked. E9-70 looked, because the blockers table had
+// because nobody had looked. Then somebody did, because the blockers table had
 // ten notes of the shape "the X library is not in the catalogue" and every
 // one of them was wrong: eight of the scripts ran anyway, and all six
 // libraries exist. Each was fetched and checked to hold the exact file its
@@ -36,7 +36,7 @@ interface Library {
   readonly guard: string;
   readonly what: string;
   /**
-   * E9-203 — the path a script asks for it by INSIDE ITS OWN FOLDER while
+   * the path a script asks for it by INSIDE ITS OWN FOLDER while
    * carrying no such file: `require "metronome/lib/nb"` in a repository
    * with no `lib/`. See `CARRIED`.
    */
@@ -72,13 +72,13 @@ export const OFF_CATALOGUE: ReadonlyMap<string, CatalogEntry> = new Map(
 );
 
 /**
- * E9-203 — a library a script asks for as a file of its own and does not ship.
+ * a library a script asks for as a file of its own and does not ship.
  *
  * `lib/nb` -> `{ library: "nb", module: "nb/lib/nb" }`. Two readers:
  * `needs.ts` installs the library with the script, and the Lua searcher in
  * `lua/host.ts` answers the `require` from the installed copy. NOTHING IS
  * WRITTEN INTO THE SCRIPT'S FOLDER — that was the objection to fixing
- * `metronome` in E9-73, and it still stands: the file is not theirs to be
+ * `metronome` this way, and it still stands: the file is not theirs to be
  * given. The `require` is answered from where the library really is.
  */
 export const CARRIED: ReadonlyMap<string, { readonly library: string; readonly module: string }> = new Map(

@@ -1,5 +1,5 @@
 diff --git a/lang/CMakeLists.txt b/lang/CMakeLists.txt
-index 94bdec763320977e420105bf2000076a925f02be..81abaeb58d97618b8944821423b6cc150440fc27 100644
+index 94bdec763320977e420105bf2000076a925f02be..4f64333394ec8cfebc1b5b71c3263de259bb8712 100644
 --- a/lang/CMakeLists.txt
 +++ b/lang/CMakeLists.txt
 @@ -400,6 +400,23 @@ elseif(EMSCRIPTEN)
@@ -36,7 +36,7 @@ index 94bdec763320977e420105bf2000076a925f02be..81abaeb58d97618b8944821423b6cc15
          -sDEFAULT_PTHREAD_STACK_SIZE=1048576 \
          -sENVIRONMENT=web,worker,node \
      ")
-+    # norns-js E9-250: a primitive that throws is a failed primitive, as
++    # norns-js: a primitive that throws is a failed primitive, as
 +    # upstream's `doPrimitive` makes it with its try/catch -- not the end of
 +    # sclang. Without landing pads that catch was dropped and the throw
 +    # aborted the whole interpreter: `File.mtime` of a missing file took
@@ -53,7 +53,7 @@ index 94bdec763320977e420105bf2000076a925f02be..81abaeb58d97618b8944821423b6cc15
          target_compile_options(libsclang PUBLIC -pthread -g)
          target_compile_options(sclang PRIVATE -pthread -g)
 diff --git a/lang/LangSource/SC_WasmClient.cpp b/lang/LangSource/SC_WasmClient.cpp
-index e84c19ae3c1ad47cb1aecf4ff6c700cb7f0217a4..7a8da9da8f8a366ad3ef5235a58874d233a1decc 100644
+index e84c19ae3c1ad47cb1aecf4ff6c700cb7f0217a4..fef2f3ceba0cd3520be6fdf6e37d01c138939974 100644
 --- a/lang/LangSource/SC_WasmClient.cpp
 +++ b/lang/LangSource/SC_WasmClient.cpp
 @@ -20,10 +20,12 @@ SuperCollider real time audio synthesis system wasm binding
@@ -73,7 +73,7 @@ index e84c19ae3c1ad47cb1aecf4ff6c700cb7f0217a4..7a8da9da8f8a366ad3ef5235a58874d2
      return errNone;
  }
  
-+/* norns-js E9-271 — Bus:getSynchronous, as on a norns.
++/* norns-js: Bus:getSynchronous, as on a norns.
 + *
 + * There it reads scsynth's shared memory segment: synchronous, from anywhere,
 + * the value the server has now. Engines read it in command handlers, which
@@ -187,7 +187,7 @@ index c34a2c300978f6c865489407fa0ce956fda06dc3..e298c41c3063eef41f31c2b79fca7aaf
      COMMAND ${CMAKE_COMMAND} -E make_directory ${EDITOR_WASM_OUTPUT}
      COMMAND ${CMAKE_COMMAND} -E copy_if_different
 diff --git a/platform/wasm/sclang.pre.js b/platform/wasm/sclang.pre.js
-index 27f33034ba79865d3ff513011c8599ab3eb2fa94..20872d5331e463f4514a522f861c6c1e44bdf8e9 100644
+index 27f33034ba79865d3ff513011c8599ab3eb2fa94..6e561fb6f984d2bf3bc5aa58430a171dd28ae9e9 100644
 --- a/platform/wasm/sclang.pre.js
 +++ b/platform/wasm/sclang.pre.js
 @@ -49,3 +49,12 @@ Module['onIdeSend'] = function(message) {}
@@ -195,7 +195,7 @@ index 27f33034ba79865d3ff513011c8599ab3eb2fa94..20872d5331e463f4514a522f861c6c1e
      console.log("New OSC message from sclang", message);
  }
 +
-+// norns-js E9-249: HOME is /home/we, as on a norns. Emscripten's default is
++// norns-js: HOME is /home/we, as on a norns. Emscripten's default is
 +// /home/web_user, so `Platform.userHomeDir`, "~" and the Extensions folder
 +// all pointed somewhere no norns script expects (grains keeps its SynthDef
 +// cache under `Platform.userHomeDir ++ "/dust/data/grains/defs/"`). Set
@@ -204,10 +204,10 @@ index 27f33034ba79865d3ff513011c8599ab3eb2fa94..20872d5331e463f4514a522f861c6c1e
 +    ENV['HOME'] = '/home/we';
 +});
 diff --git a/server/plugins/CMakeLists.txt b/server/plugins/CMakeLists.txt
-index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d4037735600 100644
+index e54fed7713d40ecd17e094383baa67b8c1bde745..9a50ca639682b4a3af40b9adf62885c7246be95e 100644
 --- a/server/plugins/CMakeLists.txt
 +++ b/server/plugins/CMakeLists.txt
-@@ -107,6 +107,836 @@ foreach(plugin_src ${plugin_sources})
+@@ -107,6 +107,848 @@ foreach(plugin_src ${plugin_sources})
      endif()
  endforeach()
  
@@ -246,7 +246,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        # BatPVUgens.cpp is left out: it needs the FFT interface table.
 +        "BatUGens|BatUGens/BatUGens.cpp"
 +        "SLUGens|SLUGens/SLUGens.cpp"
-+        # --- E9-28: the rest of what norns has -----------------------------
++        # --- the rest of what norns has -----------------------------
 +        #
 +        # norns builds the WHOLE of sc3-plugins (its Dockerfile:131 clones
 +        # the repository and installs every target), so every name below is
@@ -280,8 +280,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        "RFWUGens|RFWUGens/RFWUGens.cpp"
 +        # And the rest that builds. norns has every set; these are the ones
 +        # nothing in the catalogue names today but that a script could, and
-+        # they cost one translation unit each. What is NOT here, and why,
-+        # is in docs/11-MISSING.md.
++        # they cost one translation unit each.
 +        "AuditoryModeling|AuditoryModeling/AuditoryModelingUGens.cpp,AuditoryModeling/MeddisHairCell.cpp,AuditoryModeling/SimpleHairCell.cpp"
 +        "BBCut2UGens|BBCut2UGens/BBCut2UGens.cpp,BBCut2UGens/DrumTrack.cpp"
 +        "BetablockerUGens|BetablockerUGens/betablocker/machine.cpp,BetablockerUGens/betablocker/thread.cpp,BetablockerUGens/BetablockerUGens.cpp"
@@ -293,7 +292,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        "TagSystemUGens|TagSystemUGens/TagSystemUgens.cpp"
 +        "VBAPUGens|VBAPUGens/VBAP.cpp"
 +        "VOSIMUGens|VOSIMUGens/VOSIM.cpp"
-+        # E9-29 — three sets whose only obstacle was a NAME.
++        # Three sets whose only obstacle was a NAME.
 +        #
 +        # `PluginLoad(X)` pastes X into `X_Load`, and a macro cannot reach a
 +        # pasted token, so these could not be renamed from here. They are
@@ -321,7 +320,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        "AYUGens|AYUGens/AY_UGen.cpp,AYUGens/AY_libayemu/src/ay8912.c"
 +    )
 +
-+    # --- E9-30: StkUGens and StkInst --------------------------------------
++    # --- StkUGens and StkInst --------------------------------------
 +    #
 +    # STK IS VENDORED INSIDE sc3-plugins, at external_libraries/stk. These
 +    # two were written down as "needs the STK library" on the strength of
@@ -375,7 +374,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        set(SC3_STK_BUILT FALSE)
 +    endif()
 +
-+    # E9-29 — the two sets that need fftw, and only when it is built.
++    # The two sets that need fftw, and only when it is built.
 +    #
 +    # `PitchDetection` carries Tartini, the pitch tracker acrostic, splnkr
 +    # and caliper use. Its header picks a backend and there are two:
@@ -408,7 +407,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        endforeach()
 +        add_library(sc3_${sc3_name} ${TYPE} ${sc3_full})
 +        target_link_libraries(sc3_${sc3_name} PRIVATE plugin_common)
-+        # E9-28: ONE NAME PER TRANSLATION UNIT, because a static link has
++        # ONE NAME PER TRANSLATION UNIT, because a static link has
 +        # one symbol table and these plugins were written for many.
 +        #
 +        # A plugin says `InterfaceTable* ft;` at file scope. Built as a
@@ -528,7 +527,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +    endif()
 +endif()
 +
-+# --- norns-js E9-36/E9-40: single-plugin repositories -------------------
++# --- norns-js: single-plugin repositories -------------------
 +#
 +# Upstream packs ship one repository per UGen, each with its own CMake and
 +# its own `.so`. Here they are all one binary, so they are one list: a
@@ -536,7 +535,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +#
 +# THE PTR OSCILLATORS. `bitters`, `lamination`, `faeng` and
 +# `schicksalslied` each bundle an ARM `.so` and copy it into Extensions --
-+# which is the half-state E9-33 now refuses, so until this they could not
++# which is the half-state norns-js now refuses, so until this they could not
 +# have them at all.
 +#
 +# FINDING THE SOURCE WAS THE WORK. The scripts' author published one
@@ -653,8 +652,21 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +    target_compile_options(gear_A3630 PRIVATE -pthread -O3)
 +    list(APPEND plugins gear_A3630)
 +endif()
++# TB303 (Lemus's TB-303 voice, AGPL-3.0), when the checkout has it.
++if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/tb303/plugin/TB303.cpp")
++    message(STATUS "sc-gear: building TB303 from ${SC_GEAR_DIR}")
++    add_library(gear_TB303 ${TYPE}
++        "${SC_GEAR_DIR}/tb303/plugin/TB303.cpp"
++        "${SC_GEAR_DIR}/tb303/lemus/core/voice.cpp"
++        "${SC_GEAR_DIR}/tb303/lemus/core/oversampler.cpp")
++    target_link_libraries(gear_TB303 PRIVATE plugin_common)
++    target_include_directories(gear_TB303 PRIVATE "${SC_GEAR_DIR}/tb303/lemus/core")
++    set_target_properties(gear_TB303 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
++    target_compile_options(gear_TB303 PRIVATE -pthread -O3 -msimd128 -msse2)
++    list(APPEND plugins gear_TB303)
++endif()
 +
-+# --- norns-js E9-35: PortedPlugins, compiled IN -------------------------
++# --- norns-js: PortedPlugins, compiled IN -------------------------
 +#
 +# The pack `amenbreak` tries to `wget` from
 +# schollz/tapedeck/releases/download/PortedPlugins, which is a binary
@@ -665,7 +677,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +# Seven catalogue scripts wait on it: amenbreak, tapedeck, rachim, twins,
 +# Eastwind, graintopia and zxcvbn want `AnalogTape`, `AnalogChew`,
 +# `AnalogDegrade`, `AnalogLoss`, `AnalogVintageDistortion`, `Fverb` and
-+# `Fverb2`. `VAKorg35`, which docs/11-MISSING.md listed as missing from
++# `Fverb2`. `VAKorg35`, which was once listed as missing from
 +# sc3-plugins, is here too.
 +#
 +# `odinfilters/*.cpp` holds out-of-line definitions that five of the
@@ -682,7 +694,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        "${PORTED_PLUGINS_DIR}/odinfilters/SEMFilter12.cpp"
 +        "${PORTED_PLUGINS_DIR}/odinfilters/VAOnePoleFilter.cpp")
 +    target_link_libraries(pp_odin PRIVATE plugin_common)
-+    # E9-58 — THE OTHER FOURTEEN, which wanted two libraries this build did
++    # THE OTHER FOURTEEN, which wanted two libraries this build did
 +    # not have. `daisysp` for AnalogBassDrum, AnalogSnareDrum, BLOsc,
 +    # DCompressor, HarmonicOsc, NeoFormant, NeoVarSawOsc, OscBank,
 +    # Resonator, StringVoice, VarShapeOsc, VosimOsc and ZOsc; `Eigen` for
@@ -754,7 +766,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        "VadimFilter|VadimFilter/VadimFilter.cpp"
 +        "XPlayBuf|XPlayBuf/XPlayBuf.cpp"
 +    )
-+    # E9-58 — the DaisySP ones, one source each, appended only when the
++    # The DaisySP ones, one source each, appended only when the
 +    # library is there so the list above stays the no-dependency build.
 +    foreach(pp_d ${pp_daisy_users})
 +        list(APPEND pp_targets "${pp_d}|${pp_d}/${pp_d}.cpp")
@@ -935,7 +947,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        "MiRings|rings|dsp/fm_voice.cc,dsp/part.cc,dsp/resonator.cc,dsp/string.cc,dsp/string_synth_part.cc,resources.cc"
 +        "MiClouds|clouds|dsp/correlator.cc,dsp/granular_processor.cc,dsp/mu_law.cc,dsp/pvoc/frame_transformation.cc,dsp/pvoc/phase_vocoder.cc,dsp/pvoc/stft.cc,resources.cc"
 +        "MiPlaits|plaits|dsp/chords/chord_bank.cc,dsp/engine/additive_engine.cc,dsp/engine/bass_drum_engine.cc,dsp/engine/chord_engine.cc,dsp/engine/fm_engine.cc,dsp/engine/grain_engine.cc,dsp/engine/hi_hat_engine.cc,dsp/engine/modal_engine.cc,dsp/engine/noise_engine.cc,dsp/engine/particle_engine.cc,dsp/engine/snare_drum_engine.cc,dsp/engine/speech_engine.cc,dsp/engine/string_engine.cc,dsp/engine/swarm_engine.cc,dsp/engine/virtual_analog_engine.cc,dsp/engine/waveshaping_engine.cc,dsp/engine/wavetable_engine.cc,dsp/engine2/chiptune_engine.cc,dsp/engine2/phase_distortion_engine.cc,dsp/engine2/six_op_engine.cc,dsp/engine2/string_machine_engine.cc,dsp/engine2/virtual_analog_vcf_engine.cc,dsp/engine2/wave_terrain_engine.cc,dsp/fm/algorithms.cc,dsp/fm/dx_units.cc,dsp/physical_modelling/modal_voice.cc,dsp/physical_modelling/resonator.cc,dsp/physical_modelling/string.cc,dsp/physical_modelling/string_voice.cc,dsp/speech/lpc_speech_synth.cc,dsp/speech/lpc_speech_synth_controller.cc,dsp/speech/lpc_speech_synth_phonemes.cc,dsp/speech/lpc_speech_synth_words.cc,dsp/speech/naive_speech_synth.cc,dsp/speech/sam_speech_synth.cc,dsp/voice.cc,resources.cc"
-+        # E9-36 — four more of the twelve. `terrarium` wants MiRipples and
++        # Four more of the twelve. `terrarium` wants MiRipples and
 +        # MiVerb; MiMu and MiOmi cost one translation unit each and are
 +        # here for parity with the pack.
 +        #
@@ -949,13 +961,13 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        # `.cpp`, with their includes inside the project rather than in
 +        # `eurorack`. They take an empty source list and an extra include
 +        # directory below.
-+        # E9-38 — MiBeads, which `terrarium` asks for and which E9-36 said
++        # MiBeads, which `terrarium` asks for and which an earlier pass said
 +        # could not be built. That was wrong, and the correction is worth
 +        # recording: there is no MiBeads in v7b1/mi-UGens' MAIN, which is
 +        # all that was checked — it lives in PULL REQUEST #24, still open.
 +        # `patches/mi-UGens.patch` is that PR, applied.
 +        "MiBeads|beads|dsp/delay_clock.cc,dsp/delay_controller.cc,dsp/mu_law.cc,dsp/processor.cc,dsp/synth.cc,dsp/trigger_generator.cc,resources.cc"
-+        # E9-58 — the last three of the thirteen in this checkout. They were
++        # The last three of the thirteen in this checkout. They were
 +        # left out for want of a caller, not for want of a way: each one is
 +        # the plain shape the loop above already takes. MiGrids reaches
 +        # across into `avrlib` for its PRNG, which is a relative path rather
@@ -987,7 +999,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
 +        list(APPEND plugins mi_${mi_name})
 +    endforeach()
 +
-+    # E9-36 — four projects with a shape of their own.
++    # Four projects with a shape of their own.
 +    #
 +    # The loop above takes a project whose extra sources live in
 +    # `eurorack/<dir>`. These four do not: MiRipples carries a vendored VCV
@@ -1044,11 +1056,11 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
  # BelaUGens
  
  if(AUDIOAPI STREQUAL bela)
-@@ -299,6 +1129,12 @@ if(NOT NO_LIBSNDFILE)
+@@ -299,6 +1141,12 @@ if(NOT NO_LIBSNDFILE)
          if (APPLE)
              target_link_libraries(DiskIO_UGens PRIVATE "-framework CoreServices")
          endif()
-+        # norns-js E9-268: -pthread, like ByteBeat. DiskIO_UGens starts its
++        # norns-js: -pthread, like ByteBeat. DiskIO_UGens starts its
 +        # own disk thread (std::thread, atomics), and wasm-ld refuses
 +        # --shared-memory for an object built without the atomics feature.
 +        if(EMSCRIPTEN)
@@ -1058,7 +1070,7 @@ index e54fed7713d40ecd17e094383baa67b8c1bde745..ad8638bd261b9b6f74c9f4628c5f3d40
  
          if(SUPERNOVA)
 diff --git a/server/plugins/FFT2InterfaceTable.cpp b/server/plugins/FFT2InterfaceTable.cpp
-index 5d704dc1454f4fe5a99962477c98a4f7f6f5e037..68d7ffbfc91c0a7cce9795c1add100ebbdfcd05c 100644
+index 5d704dc1454f4fe5a99962477c98a4f7f6f5e037..04024d3763362ea6923751d4e61e6777ff12932c 100644
 --- a/server/plugins/FFT2InterfaceTable.cpp
 +++ b/server/plugins/FFT2InterfaceTable.cpp
 @@ -22,7 +22,15 @@
@@ -1066,7 +1078,7 @@ index 5d704dc1454f4fe5a99962477c98a4f7f6f5e037..68d7ffbfc91c0a7cce9795c1add100eb
  #include "FFT_UGens.h"
  
 +#ifdef STATIC_PLUGINS
-+// norns-js E9-242: ONE `ft` for the FFT, PV_ThirdParty and ML groups when they
++// norns-js: ONE `ft` for the FFT, PV_ThirdParty and ML groups when they
 +// are linked into one binary. Each defined its own, which is a duplicate
 +// symbol in a static build; all of them are assigned the same interface
 +// table, so the one in FFTInterfaceTable.cpp serves them all.
@@ -1078,7 +1090,7 @@ index 5d704dc1454f4fe5a99962477c98a4f7f6f5e037..68d7ffbfc91c0a7cce9795c1add100eb
  // these are defined in the relevant files
  extern void initConvolution(InterfaceTable*);
 diff --git a/server/plugins/ML.cpp b/server/plugins/ML.cpp
-index e07fe78c9dace7ab599b4cd01205990987fcd043..1d15fd637c99048b84977c505e067e1e7e67a387 100644
+index e07fe78c9dace7ab599b4cd01205990987fcd043..ff96107693ea17370abe9f5a5edc3f0ec2f0ee7a 100644
 --- a/server/plugins/ML.cpp
 +++ b/server/plugins/ML.cpp
 @@ -23,7 +23,15 @@
@@ -1086,7 +1098,7 @@ index e07fe78c9dace7ab599b4cd01205990987fcd043..1d15fd637c99048b84977c505e067e1e
  #include "FFT_UGens.h"
  
 +#ifdef STATIC_PLUGINS
-+// norns-js E9-242: ONE `ft` for the FFT, PV_ThirdParty and ML groups when they
++// norns-js: ONE `ft` for the FFT, PV_ThirdParty and ML groups when they
 +// are linked into one binary. Each defined its own, which is a duplicate
 +// symbol in a static build; all of them are assigned the same interface
 +// table, so the one in FFTInterfaceTable.cpp serves them all.
@@ -1098,10 +1110,10 @@ index e07fe78c9dace7ab599b4cd01205990987fcd043..1d15fd637c99048b84977c505e067e1e
  PluginLoad(ML_UGens) {
      ft = inTable;
 diff --git a/server/plugins/SC_StaticPlugins.h b/server/plugins/SC_StaticPlugins.h
-index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b95b590dfa 100644
+index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..45cf9144f0f325069a73bfa915aa735ec1ef9c50 100644
 --- a/server/plugins/SC_StaticPlugins.h
 +++ b/server/plugins/SC_StaticPlugins.h
-@@ -52,9 +52,245 @@ void Test_Load(InterfaceTable* table);
+@@ -52,9 +52,248 @@ void Test_Load(InterfaceTable* table);
  void PhysicalModeling_Load(InterfaceTable* table);
  void Demand_Load(InterfaceTable* table);
  void DynNoise_Load(InterfaceTable* table);
@@ -1118,7 +1130,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +// comes back. From then on no SynthDef loads, no poll reports and nothing
 +// sounds, for the rest of the session, while the audio thread keeps
 +// running and the server keeps answering /status.
-+// (E9-242: no longer -- SC_GraphDef.cpp is built with exceptions now, so
++// (No longer -- SC_GraphDef.cpp is built with exceptions now, so
 +// a missing UGen fails that one SynthDef with a message, as on a norns.)
 +//
 +// Measured: one `GbmanN` in `mi-eng/texture-c` killed the server 19 scripts
@@ -1131,7 +1143,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +void Chaos_Load(InterfaceTable* table);
 +void DemoUGens_Load(InterfaceTable* table);
  void FFT_UGens_Load(InterfaceTable* table);
-+// norns-js E9-242: compiled and linked but never registered, like the three
++// norns-js: compiled and linked but never registered, like the three
 +// above -- Convolution, Onsets, BeatTrack, Loudness, MFCC, SpecCentroid...
 +// were "not installed" here and are core UGens on a norns.
 +void PV_ThirdParty_Load(InterfaceTable* table);
@@ -1149,7 +1161,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +void Bat_Load(InterfaceTable* table); // Coyote, the onset detector oooooo uses
 +void SLUGens_Load(InterfaceTable* table); // EnvFollow, which Pedalboard uses
 +
-+// E9-28 — the rest of what norns has. norns builds the WHOLE of
++// The rest of what norns has. norns builds the WHOLE of
 +// sc3-plugins, so every name here is one a catalogue script may use and
 +// get on hardware. The six above were picked from the 35 bundled scripts;
 +// these were picked by counting all 354.
@@ -1213,7 +1225,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +void TagSystem_Load(InterfaceTable* table);
 +void VBAP_Load(InterfaceTable* table);
 +void VOSIM_Load(InterfaceTable* table);
-+// E9-29: renamed at the source to stop clashing — see the CMakeLists.
++// Renamed at the source to stop clashing — see the CMakeLists.
 +void Sc3ChaosNoiseRing_Load(InterfaceTable* table);
 +void Sc3ChaosPredPrey_Load(InterfaceTable* table);
 +void GlitchFilter_Load(InterfaceTable* table);
@@ -1242,7 +1254,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +#        endif
 +#    endif
 +
-+// norns-js E9-36/E9-40: the single-plugin repositories, one directory each.
++// norns-js: the single-plugin repositories, one directory each.
 +#    ifdef SC_EXTRA_PLUGINS
 +void FormantTriPTRUGens_Load(InterfaceTable* table);
 +void PulsePTRUGens_Load(InterfaceTable* table);
@@ -1264,8 +1276,11 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +#    ifdef SC_GEAR_A3630
 +void A3630_Load(InterfaceTable* table);
 +#    endif
++#    ifdef SC_GEAR_TB303
++void TB303_Load(InterfaceTable* table);
++#    endif
 +
-+// norns-js E9-35: PortedPlugins. The pack seven catalogue scripts wait on
++// norns-js: PortedPlugins. The pack seven catalogue scripts wait on
 +// — AnalogTape, AnalogChew, AnalogDegrade, AnalogLoss,
 +// AnalogVintageDistortion, Fverb and Fverb2 — built from
 +// schollz/portedplugins rather than fetched as a Raspberry Pi binary.
@@ -1294,7 +1309,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +void XPlayBufUGens_Load(InterfaceTable* table);
 +void Fverb_Load(InterfaceTable* table);
 +void Fverb2_Load(InterfaceTable* table);
-+// E9-58 — the thirteen that want DaisySP, and Werner which wants Eigen.
++// The thirteen that want DaisySP, and Werner which wants Eigen.
 +// Both libraries are vendored under third_party and passed in; without
 +// them the plugins are not built and these must not be declared, or the
 +// link fails on a symbol nothing defines.
@@ -1325,14 +1340,14 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +void MiRings_Load(InterfaceTable* table);
 +void MiClouds_Load(InterfaceTable* table);
 +void MiPlaits_Load(InterfaceTable* table);
-+// E9-36: four more of the twelve. MiBeads is NOT among them — there is no
++// Four more of the twelve. MiBeads is NOT among them — there is no
 +// MiBeads in v7b1/mi-UGens, here or upstream.
 +void MiBeads_Load(InterfaceTable* table);
 +void MiRipples_Load(InterfaceTable* table);
 +void MiVerb_Load(InterfaceTable* table);
 +void MiMu_Load(InterfaceTable* table);
 +void MiOmi_Load(InterfaceTable* table);
-+// E9-58 — the last three in the checkout, left out until now for want of
++// The last three in the checkout, left out until now for want of
 +// a caller rather than for want of a way.
 +void MiTides_Load(InterfaceTable* table);
 +void MiWarps_Load(InterfaceTable* table);
@@ -1347,7 +1362,7 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
  #    ifndef NO_LIBSNDFILE
  void DiskIO_Unload();
  #    endif
-@@ -91,6 +327,168 @@ void loadStaticPlugins(InterfaceTable* table) {
+@@ -91,6 +330,171 @@ void loadStaticPlugins(InterfaceTable* table) {
      iPhone_Load(table);
  #    endif
      FFT_UGens_Load(table);
@@ -1451,6 +1466,9 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
 +#    ifdef SC_GEAR_A3630
 +    A3630_Load(table);
 +#    endif
++#    ifdef SC_GEAR_TB303
++    TB303_Load(table);
++#    endif
 +#    ifdef PORTED_PLUGINS
 +    AnalogChewUGens_Load(table);
 +    AnalogDegradeUGens_Load(table);
@@ -1517,10 +1535,10 @@ index abaaa78fffc6c0a48e6a0993b98ae9b523afd00c..57443a01a86387362361aa900d7f69b9
  
  void unloadStaticPlugins() {
 diff --git a/server/scsynth/CMakeLists.txt b/server/scsynth/CMakeLists.txt
-index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3cf471bdf2 100644
+index 75c228c87672e3e94c40b1e72e800f55e1b78068..b69f709759ebdd53392ae1edfea70c0482c746b2 100644
 --- a/server/scsynth/CMakeLists.txt
 +++ b/server/scsynth/CMakeLists.txt
-@@ -234,6 +234,68 @@ endif()
+@@ -234,6 +234,71 @@ endif()
  
  if(STATIC_PLUGINS)
      target_compile_definitions(libscsynth PRIVATE "-DSTATIC_PLUGINS")
@@ -1532,20 +1550,20 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3c
 +        if(SC3_FAUST_WRAPPER_DIR AND EXISTS "${SC3_FAUST_WRAPPER_DIR}")
 +            target_compile_definitions(libscsynth PRIVATE "-DSC3_FAUST_PLUGINS")
 +        endif()
-+        # norns-js E9-29: PitchDetection and NCAnalysisUGens, which exist
++        # norns-js: PitchDetection and NCAnalysisUGens, which exist
 +        # only when a wasm fftw3f was built. Same variable the plugins
 +        # directory tests, for the same reason as above.
 +        if(FFTW3F_LIB AND EXISTS "${FFTW3F_LIB}")
 +            target_compile_definitions(libscsynth PRIVATE "-DSC3_FFTW")
 +        endif()
-+        # norns-js E9-30: StkUGens and StkInst, from the STK that
++        # norns-js: StkUGens and StkInst, from the STK that
 +        # sc3-plugins vendors. Tested on the same file the plugins
 +        # directory tests.
 +        if(EXISTS "${SC3_PLUGINS_DIR}/../external_libraries/stk/include/Stk.h")
 +            target_compile_definitions(libscsynth PRIVATE "-DSC3_STK")
 +        endif()
 +    endif()
-+    # norns-js E9-36/E9-40: the single-plugin repositories -- the three
++    # norns-js: the single-plugin repositories -- the three
 +    # PTR oscillators and ByteBeat -- vendored one directory each.
 +    if(SC_EXTRA_DIR AND EXISTS "${SC_EXTRA_DIR}")
 +        target_compile_definitions(libscsynth PRIVATE "-DSC_EXTRA_PLUGINS")
@@ -1563,10 +1581,13 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3c
 +    if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/a3630/plugin/A3630.cpp")
 +        target_compile_definitions(libscsynth PRIVATE "-DSC_GEAR_A3630")
 +    endif()
-+    # norns-js E9-35: PortedPlugins, its own checkout and its own variable.
++    if(SC_GEAR_DIR AND EXISTS "${SC_GEAR_DIR}/tb303/plugin/TB303.cpp")
++        target_compile_definitions(libscsynth PRIVATE "-DSC_GEAR_TB303")
++    endif()
++    # norns-js: PortedPlugins, its own checkout and its own variable.
 +    if(PORTED_PLUGINS_DIR AND EXISTS "${PORTED_PLUGINS_DIR}")
 +        target_compile_definitions(libscsynth PRIVATE "-DPORTED_PLUGINS")
-+        # E9-58: fourteen of its plugins want a library of their own, and
++        # Fourteen of its plugins want a library of their own, and
 +        # the declarations below must agree with what was actually built —
 +        # so each is tested by the same file the plugins directory tests.
 +        if(DAISYSP_DIR AND EXISTS "${DAISYSP_DIR}/Source/daisysp.h")
@@ -1589,19 +1610,19 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3c
      # add plugin archives
      target_link_libraries(libscsynth PRIVATE ${static_plugins})
  endif()
-@@ -326,8 +388,63 @@ elseif(AUDIOAPI STREQUAL webaudio)
+@@ -326,8 +391,63 @@ elseif(AUDIOAPI STREQUAL webaudio)
          --bind -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME='ScSynth'
          --pre-js "${CMAKE_SOURCE_DIR}/platform/wasm/scsynth.pre.js"
          -sEXPORTED_FUNCTIONS=['_malloc','_free','_webOscBindingAnchor']
 -        -sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','HEAPU8','UTF8ToString']
-+        # norns-js E9-30: FS as well. This list OVERRIDES the global
++        # norns-js: FS as well. This list OVERRIDES the global
 +        # `-sEXPORTED_RUNTIME_METHODS=FS,HEAPU8` in CMAKE_EXE_LINKER_FLAGS,
 +        # so without naming FS here the server's filesystem is unreachable
 +        # from the page — and STK's wavetables have to be written into the
 +        # SERVER's filesystem, not sclang's, because the UGen that reads
 +        # them runs there.
 +        -sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','HEAPU8','UTF8ToString','FS']
-+        # norns-js E9-40: exception CATCHING, for ByteBeat and nothing
++        # norns-js: exception CATCHING, for ByteBeat and nothing
 +        # else. Emscripten links libc++ and libc++abi in their -noexcept
 +        # variants by default, so a throw in any translation unit ends at
 +        # abort() whatever that unit was compiled with -- measured: one
@@ -1610,9 +1631,9 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3c
 +        #
 +        # It costs nothing elsewhere: only the files compiled with
 +        # -fexceptions -- ByteBeat.cpp, lex.cpp, parse.cpp -- get landing
-+        # pads (and SC_GraphDef.cpp since E9-242, below).
++        # pads (and SC_GraphDef.cpp, below).
 +        -fexceptions
-+        # norns-js E9-269: a 1 MB stack for every thread the server starts.
++        # norns-js: a 1 MB stack for every thread the server starts.
 +        # They are std::threads (NRT, DiskIO), so they get emscripten's
 +        # default, 64 KB, and libvorbis' encoder allocates more than that
 +        # on the stack: an .ogg written from the NRT thread overran it,
@@ -1621,7 +1642,7 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3c
 +        # thread vanishes; 1 MB, 48000 frames written.
 +        -sDEFAULT_PTHREAD_STACK_SIZE=1048576
      )
-+    # norns-js E9-242: and SC_GraphDef.cpp, so `GraphDef_Recv`'s own
++    # norns-js: and SC_GraphDef.cpp, so `GraphDef_Recv`'s own
 +    # try/catch is there. Without landing pads the catch is dropped, and a
 +    # SynthDef the server refuses ("exceeded number of interconnect
 +    # buffers", "UGen not installed") kills the NRT thread instead of
@@ -1630,7 +1651,7 @@ index 75c228c87672e3e94c40b1e72e800f55e1b78068..22d6b7e5dd5d1fd5695607f92dbf3b3c
 +    # Upstream compiles everything this way; the cost is in def loading,
 +    # which never runs on the audio thread.
 +    set_source_files_properties(SC_GraphDef.cpp PROPERTIES COMPILE_OPTIONS -fexceptions)
-+    # E9-247: and SC_SequencedCommand.cpp, for the same reason. Its async
++    # And SC_SequencedCommand.cpp, for the same reason. Its async
 +    # commands that read files (/d_load, /d_loadDir, /b_allocRead...) throw
 +    # on a missing file and catch it themselves, answering /fail. Without
 +    # landing pads that catch is gone too: grains' cached-def `/d_loadDir`
@@ -1678,7 +1699,7 @@ index 7190388a8f3fc8da20271cceb16a04c715f216f1..b1b99a3df9bd3f58ac0f3474357b1629
                  inNode->mCalcFunc = (NodeCalcFunc)&Graph_NullFirstCalc;
              } else {
 diff --git a/server/scsynth/SC_WebAudio.cpp b/server/scsynth/SC_WebAudio.cpp
-index 4a2cb668d1b43b387413cff4e7d90a245b5827f6..04f25d53001682240fb00b9f01c86af850adaf38 100644
+index 4a2cb668d1b43b387413cff4e7d90a245b5827f6..e8df165842261fb7f717bbb1f93020c14017bb16 100644
 --- a/server/scsynth/SC_WebAudio.cpp
 +++ b/server/scsynth/SC_WebAudio.cpp
 @@ -97,8 +97,11 @@ WorldOptions toScWorld(ScWebAudioOptions* userOptions) {
@@ -1687,7 +1708,7 @@ index 4a2cb668d1b43b387413cff4e7d90a245b5827f6..04f25d53001682240fb00b9f01c86af8
      options.mVerbosity = 0;
 -    // @todo make this user configurable?
 -    options.mMaxLogins = 4;
-+    // norns-js E9-229 — ONE login, as a norns has (sclang's default `-l 1`).
++    // norns-js: ONE login, as a norns has (sclang's default `-l 1`).
 +    // sclang divides every allocator by the logins the server reports, so
 +    // with 4 a script had 256 of the 1024 buffers: lorenzos-drums loads 312
 +    // samples and got "No more buffer numbers". Nothing else logs in here.
@@ -1700,7 +1721,7 @@ index 4a2cb668d1b43b387413cff4e7d90a245b5827f6..04f25d53001682240fb00b9f01c86af8
      // whether mOSCbuftime has been initialized with wall-clock time
      bool mInitializedOSCTime = false;
 +
-+    // --- CPU load measurement (norns-js local patch, E0-35) --------------
++    // --- CPU load measurement (norns-js local patch) --------------
 +    // There is no high-resolution clock on the audio worklet thread. Built
 +    // with -sAUDIO_WORKLET, emscripten probes for performance.now() once per
 +    // scope and falls back to Date.now() when it is missing - and it is
@@ -1756,7 +1777,7 @@ index 4a2cb668d1b43b387413cff4e7d90a245b5827f6..04f25d53001682240fb00b9f01c86af8
                           }));
      emscripten::function("nextLine", nextLine);
  
-+    /** @brief norns-js E9-271: where the control buses are, for a synchronous read.
++    /** @brief norns-js: where the control buses are, for a synchronous read.
 +     *
 +     * On a norns, `Bus:getSynchronous` reads the bus out of scsynth's shared
 +     * memory segment. Here the server's memory is a SharedArrayBuffer the page

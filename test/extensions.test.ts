@@ -1,4 +1,4 @@
-// E9-33 — the Extensions tree, and the writes into it that are refused.
+// the Extensions tree, and the writes into it that are refused.
 //
 // Thirteen catalogue scripts decide whether a UGen is available by looking
 // for a file. The directory is written at boot from what the server itself
@@ -196,7 +196,7 @@ describe("the directory is authoritative, not additive", () => {
   });
 });
 
-// E9-57 — the set says what it is, for a script that asks rather than looks.
+// the set says what it is, for a script that asks rather than looks.
 describe("the mi-UGens BUILDINFO", () => {
   it("is written when the server reports the set", async () => {
     const vfs = new Vfs();
@@ -229,13 +229,13 @@ describe("the mi-UGens BUILDINFO", () => {
   });
 });
 
-// E9-141 — the boot does not wait for them one at a time.
+// the boot does not wait for them one at a time.
 //
-// Found by the timestamps E9-130 added, in the first log that had them:
+// Found by the log's timestamps, in the first log that had them:
 // eleven seconds on a phone between the storage line and `extensions:
 // … declared`, with nothing but this function between the two. The
 // requests are independent static files and nothing between them depends
-// on the one before. E9-106 made this same change for the dust tree.
+// on the one before. The same change was made for the dust tree.
 //
 // The test is about CONCURRENCY, not speed: it holds every request open
 // until all of them have arrived, which can only finish if they were in

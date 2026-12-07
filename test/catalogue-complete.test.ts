@@ -1,4 +1,4 @@
-// E9-133 — every script in the catalogue is reachable.
+// every script in the catalogue is reachable.
 //
 // Reported from a Pixel (user, 2026-11-19) as a list that stops scrolling:
 // the `available` tab ended at `splicer` and nothing below it could be

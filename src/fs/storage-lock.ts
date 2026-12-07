@@ -1,4 +1,4 @@
-// E9-216 — one tab saves at a time.
+// one tab saves at a time.
 //
 // THE STORE IS SHARED AND THE TREES ARE NOT. Every norns-js tab of one
 // origin reads the same OPFS at boot into a Vfs of its own, and from then on
@@ -7,7 +7,7 @@
 // a folder it removes takes the files only the other tab wrote, and the
 // sidecars — deletions, empty folders, copied references — are rewritten
 // whole from whichever tab flushed most recently. Measured in an isolated
-// profile in E9-212's session; on a phone, where an old tab of the page is
+// profile; on a phone, where an old tab of the page is
 // easy to forget and Chrome brings it back, it is an ordinary afternoon.
 //
 // So one tab holds a Web Lock for as long as it saves. A tab that opens

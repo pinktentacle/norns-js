@@ -1,4 +1,4 @@
-// E0-38 — a ustar reader/writer, dependency-free and isomorphic.
+// a ustar reader/writer, dependency-free and isomorphic.
 //
 // Why hand-rolled rather than a library: the reader is the only part that has
 // to run in the browser on every cold load, and it is ~90 lines. Pulling in

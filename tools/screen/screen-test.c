@@ -4,10 +4,9 @@
 // not OPERATOR_CLEAR; never calls cairo_set_font_options; screen_aa(0) does not
 // switch the FONT antialias to NONE, so its "aa off" text is still grey-
 // antialiased; l/15.0 not the c[16] table; reads blue, while ssd1322.cc reads
-// green). Enumerated in research/screen-fidelity.md §4. Do not use this file to
-// judge pixel fidelity.
+// green). Do not use this file to judge pixel fidelity.
 //
-// P0 spike — risk 3b: does prebuilt cairo+pixman+freetype actually work in WASM,
+// An early spike: does prebuilt cairo+pixman+freetype actually work in WASM,
 // and does it give us the one thing Canvas2D cannot — screen_aa?
 //
 // Mirrors matron/src/hardware/screen.cc: a 128x64 image surface, FreeType font

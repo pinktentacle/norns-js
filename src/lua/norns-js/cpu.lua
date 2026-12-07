@@ -1,6 +1,6 @@
 -- norns-js CPU and cost probe
 --
--- E9-197 — WHAT DOES ONE UNIT OF WORK COST, AND WHAT DOES IT DEPEND ON.
+-- WHAT DOES ONE UNIT OF WORK COST, AND WHAT DOES IT DEPEND ON.
 --
 -- The first version of this asked one question and answered it: a Pixel 9
 -- Pro's cost per iteration falls FIVE TIMES as the page gets busier — 353 ns
@@ -50,7 +50,7 @@ local g = grid.connect()
 
 local sink = 0
 
--- E9-198 — NOTHING, which is the BASELINE FOR THE OTHER LEVELS and not
+-- NOTHING, which is the BASELINE FOR THE OTHER LEVELS and not
 -- the floor under a metro.
 --
 -- It was added believing the mark's `metro` figure beside it would be the
@@ -96,7 +96,7 @@ local function strokes(n)
   end
 end
 
--- E9-197 — AND THE ONE THAT PAINTS THE WHOLE SURFACE. A redraw on this
+-- AND THE ONE THAT PAINTS THE WHOLE SURFACE. A redraw on this
 -- desktop costs 80 us for about fifty calls, and the three probes above
 -- account for a quarter of that. `screen.clear` fills 128x64 in cairo on
 -- every redraw of every script, and nothing had ever put a number on it.
@@ -106,7 +106,7 @@ local function clears(n)
   end
 end
 
--- E9-197 — AND THE ONE THAT ENDS EVERY REDRAW. The four probes above
+-- AND THE ONE THAT ENDS EVERY REDRAW. The four probes above
 -- account for about 21 us of a redraw measured at 80; `screen.update` is
 -- the only call left in it that nothing has put a number on.
 local function updates(n)
@@ -166,7 +166,7 @@ local function note_work()
   engine.hz(110 * (1 + (note % 8) / 4))
 end
 
--- --- E9-200: the paths a real script takes that nothing above touches ----
+-- --- the paths a real script takes that nothing above touches ------------
 --
 -- The nineteen levels above measure a callback, the screen, the grid and
 -- a note. A sequencer also runs its steps in clock coroutines, a looper
@@ -322,7 +322,7 @@ local LEVELS = {
   { name = "arith 40k",      fn = arith, n = 40000,  every = 1, unit = "iteration" },
   { name = "arith 120k",     fn = arith, n = 120000, every = 1, unit = "iteration" },
   { name = "arith 400k",     fn = arith, n = 400000, every = 1, unit = "iteration" },
-  -- E9-197 (2) — AND BACK DOWN TO WHERE IT STARTED. Same work as level 1.
+  -- (2) above — AND BACK DOWN TO WHERE IT STARTED. Same work as level 1.
   -- A different answer here than there is hysteresis, and it decides
   -- whether any of the low-duty numbers apply to a bursty script.
   { name = "arith 500 again", fn = arith, n = 500,   every = 1, unit = "iteration" },
@@ -342,7 +342,7 @@ local LEVELS = {
   { name = "notes 10/s",  fn = note_work,   n = 1, every = 6, unit = "note" },
   { name = "notes 60/s",  fn = note_work,   n = 1, every = 1, unit = "note" },
 
-  -- E9-200 — APPENDED, never inserted: the nineteen above keep their
+  -- APPENDED, never inserted: the nineteen above keep their
   -- numbers, so a run of this build can be laid beside a run of the last.
   { name = "params 60/s",   fn = param_work, n = 1,    every = 1, unit = "command" },
   { name = "clock coroutines", fn = nothing, n = 1,    every = 1, unit = "tick",

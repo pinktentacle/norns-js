@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E0-18 — build sclang for wasm from SuperCollider develop.
+# build sclang for wasm from SuperCollider develop.
 #
 # Unlike the cairo spike, this one uses SuperCollider's own CMake build rather
 # than hand-written em++ calls: sclang is ~45 translation units plus yaml-cpp,
@@ -80,8 +80,9 @@ done
 
 # --- sc-gear ----------------------------------------------------------------
 # SC_GEAR_DIR=/path/to/sc-gear builds its UGens in: KR106, TR808, TR909 and
-# TR909R, A3630 (see third_party/supercollider/server/plugins/CMakeLists.txt).
-# E9-284: unset, it is the copy in this repository, gear/, so that every
+# TR909R, A3630, TB303 (see
+# third_party/supercollider/server/plugins/CMakeLists.txt).
+# unset, it is the copy in this repository, gear/, so that every
 # build has them; SC_GEAR_DIR=none builds without.
 if [ -z "${SC_GEAR_DIR:-}" ] && [ -f "$ROOT/gear/juno106/plugin/KR106.cpp" ]; then
   SC_GEAR_DIR="$ROOT/gear"
@@ -122,7 +123,7 @@ else
 fi
 
 # --- PortedPlugins ----------------------------------------------------------
-# E9-35. The pack `amenbreak` tries to wget as a Raspberry Pi binary; this
+# The pack `amenbreak` tries to wget as a Raspberry Pi binary; this
 # builds it from source instead.
 #
 #   curl -sLo third_party/emforge/dl/portedplugins.tar.gz #     https://codeload.github.com/schollz/portedplugins/tar.gz/refs/heads/main
@@ -135,7 +136,7 @@ fi
 # and the copy kept in third_party/portedplugins/ is the same bytes.
 #   mkdir -p third_party/portedplugins && tar xzf #     third_party/emforge/dl/portedplugins.tar.gz #     -C third_party/portedplugins --strip-components=1
 # --- the single-plugin repositories -----------------------------------------
-# E9-36/E9-40. One directory per upstream repository, all under
+# One directory per upstream repository, all under
 # third_party/sc-plugins-extra: the three PTR oscillators, vendored from
 # robbielyman/{FormantTriPTR,pulseptr,triangleptr} - the account
 # `ryleelyman` in the scripts' own URLs was renamed and now answers 404 -
@@ -157,7 +158,7 @@ else
 fi
 
 # --- DaisySP and Eigen ------------------------------------------------------
-# E9-58. Fourteen of PortedPlugins' plugins need one of these two and were
+# Fourteen of PortedPlugins' plugins need one of these two and were
 # left out of the build for it: thirteen want DaisySP (the drum and
 # oscillator set -- AnalogBassDrum, StringVoice, ZOsc and the rest) and
 # Werner wants Eigen, through ChowDSP's GenSVF. PortedPlugins' own CMake
@@ -195,7 +196,7 @@ else
 fi
 
 # --- fftw3, single precision ------------------------------------------------
-# E9-29. `PitchDetection` (Tartini, Qitch) and `NCAnalysisUGens` have only
+# `PitchDetection` (Tartini, Qitch) and `NCAnalysisUGens` have only
 # two FFT backends in their source, FFTW and Apple's vDSP, so there is no
 # portable third path: without fftw they cannot be built at all. norns gets
 # libfftw3 from Debian. Build ours with tools/sclang/build-fftw.sh.
@@ -211,7 +212,7 @@ else
 fi
 
 # --- libsndfile ---------------------------------------------------------------
-# E9-268. What lets scsynth WRITE sound files: Buffer.write, Recorder, and
+# What lets scsynth WRITE sound files: Buffer.write, Recorder, and
 # the DiskIO_UGens (DiskOut, DiskIn, VDiskIn), which SuperCollider compiles
 # only when libsndfile is found. Reading does not go through it here (the
 # page decodes, src/engine/buffers.ts). Build it with
@@ -219,7 +220,7 @@ fi
 # `-DNO_LIBSNDFILE`, and `/b_write` stays refused in sclang.
 SNDFILE_OPTS=(-DNO_LIBSNDFILE=yes)
 if [ -f "$ROOT/third_party/libsndfile/build-wasm/libsndfile.a" ]; then
-  # E9-269 — and the codecs it was built with, after it on the link line
+  # and the codecs it was built with, after it on the link line
   # (a static library's dependencies come after it). Whichever are there.
   SNDFILE_LIBS="$(w "$ROOT/third_party/libsndfile/build-wasm/libsndfile.a")"
   for l in libFLAC libvorbisenc libvorbis libopus libogg libmpg123 libmp3lame; do
@@ -232,7 +233,7 @@ if [ -f "$ROOT/third_party/libsndfile/build-wasm/libsndfile.a" ]; then
     -DSNDFILE_LIBRARY="$SNDFILE_LIBS"
   )
   echo "sndfile  : $SNDFILE_LIBS"
-  # E9-269 — FindSndfile's SNDFILE_HAS_VORBIS/OPUS/MPEG are CACHED checks:
+  # FindSndfile's SNDFILE_HAS_VORBIS/OPUS/MPEG are CACHED checks:
   # a build directory configured once with NO_LIBSNDFILE keeps them false
   # for ever, and SuperCollider then refuses "OGG" and "MPEG" as header
   # formats (measured: /b_write failed for .ogg, .opus and .mp3 with the
@@ -264,7 +265,7 @@ mkdir -p "$BUILD"
 # Invoking cmake directly with the toolchain file rather than through emcmake:
 # emcmake is a Python wrapper that re-execs cmake, and passing the toolchain
 # explicitly is what the SC README documents for the CLion setup anyway.
-# E9-223 — scsynth's heap is FIXED (shared with the audio worklet, so it
+# scsynth's heap is FIXED (shared with the audio worklet, so it
 # cannot grow), and every buffer a script allocates lives in it. 128 MB was
 # the old size and it was not enough: eastwind allocates two 300 s stereo
 # buffers (~115 MB each) and scsynth aborted the moment it loaded, and a
@@ -348,8 +349,8 @@ if [ -z "$missing" ] && [ "$rc" -eq 0 ]; then
     ls -la "$DIST/$d" | awk '$5 > 0 {printf "    %-24s %9.0f KB\n", $9, $5/1024}'
   done
   echo
-  echo "E0-18:  node tools/sclang/osc-test.mjs"
-  echo "E0-19:  npm run dev   (the page is the host now)"
+  echo "next:   node tools/sclang/osc-test.mjs"
+  echo "then:   npm run dev   (the page is the host now)"
 else
   echo "BUILD FAILED - missing:$missing"
   exit 1

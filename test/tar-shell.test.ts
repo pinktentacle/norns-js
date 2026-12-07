@@ -1,4 +1,4 @@
-// E9-228 — `tar`, a shell script that downloads twice, and `test -n "$(…)"`.
+// `tar`, a shell script that downloads twice, and `test -n "$(…)"`.
 
 import { describe, expect, it } from "vitest";
 import { runShell } from "../src/fs/shell.js";

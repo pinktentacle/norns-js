@@ -1,26 +1,23 @@
-# E9-278 -- publish the LIST of the scripts made for norns-js, so that a new one needs no release.
+# publish the LIST of the scripts made for norns-js, so that a new one needs no release.
 #
 #   .\tools\publish-own-scripts.ps1            SHOW what would be published
 #   .\tools\publish-own-scripts.ps1 -Push      publish it
 #
 # Each script is its own public repository (pinktentacle/poche, ...). The page
-# reads the list of them from pinktentacle/norns-js-scripts first
+# reads the list of them from pinktentacle/norns-js-scripts
 # (src/community/own-scripts.ts, OWN_LIST) and installs a listed script from
-# its own repository, as it installs any catalogue script; the copy in its
-# own build is only for when GitHub cannot be reached. That repository holds
-# the list and nothing else: index.json -- public\own-scripts\index.json, as
-# tools/build-own-scripts.mjs writes it, naming each script's repository and
-# cover -- and a README. No script file is published here.
+# its own repository, as it installs any catalogue script. That repository
+# holds the list and nothing else: index.json -- written from
+# tools/own-scripts.json by tools/build-own-scripts.mjs, naming each script's
+# repository and cover -- and a README. No script file is published here.
 #
 # Every copy of the page (the site, the portable copy, the desktop app) offers
 # what the list names the next time it starts; raw.githubusercontent.com may
 # take a few minutes to show a new list.
 #
-# TO ADD A SCRIPT: publish its own repository, put it in norns-scripts/<name>/,
-# name it in tools/own-scripts.json ("repo" when it is not
-# github.com/<author>/<name>), run `node tools/build-own-scripts.mjs --write`,
-# then this with -Push. Commit public/own-scripts/ too, so the next build
-# carries the same copy.
+# TO ADD A SCRIPT: publish its own repository, name it in
+# tools/own-scripts.json ("repo" when it is not github.com/<author>/<name>,
+# and a "cover" screenshot in it), commit that, then run this with -Push.
 #
 # BEFORE ANYTHING IS SENT, every listed repository is checked from outside,
 # with no login: its <name>.lua and its cover must answer. A list naming a
@@ -45,25 +42,19 @@ function Step([string] $m) { Write-Host ""; Write-Host "== $m" -ForegroundColor 
 function Say([string] $m) { Write-Host "  $m" -ForegroundColor DarkGray }
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$IndexFile = Join-Path $Root "public\own-scripts\index.json"
-if (-not (Test-Path $IndexFile)) { Die "no public\own-scripts\index.json in $Root." }
 
 Step "the list"
-# Only where the scripts' working folder is (it is not in the repository):
-# an index behind it would publish an old list.
-if (Test-Path (Join-Path $Root "norns-scripts")) {
-  Push-Location $Root
-  try { $report = (& node tools/build-own-scripts.mjs 2>&1 | Out-String) } finally { Pop-Location }
-  if ($LASTEXITCODE -ne 0) { Write-Host $report; Die "build-own-scripts could not read norns-scripts." }
-  if ($report -match "run with --write") {
-    Write-Host $report -ForegroundColor DarkGray
-    Die "public\own-scripts is behind norns-scripts. Run: node tools/build-own-scripts.mjs --write"
-  }
-  Say "public\own-scripts matches norns-scripts."
-} else {
-  Say "no norns-scripts here: publishing public\own-scripts\index.json as committed."
-}
+# Written from tools/own-scripts.json to a file and read back as UTF-8,
+# rather than captured from node's output, which Windows PowerShell would
+# decode in the console's code page.
+$IndexFile = Join-Path ([System.IO.Path]::GetTempPath()) "norns-js-own-scripts-index.json"
+Remove-Item $IndexFile -ErrorAction SilentlyContinue
+Push-Location $Root
+try { $report = (& node tools/build-own-scripts.mjs --index $IndexFile 2>&1 | Out-String) } finally { Pop-Location }
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $IndexFile)) { Write-Host $report; Die "tools/own-scripts.json could not be turned into the list." }
 $indexText = [System.IO.File]::ReadAllText($IndexFile)
+Remove-Item $IndexFile -ErrorAction SilentlyContinue
+Say "the list is tools/own-scripts.json, as committed."
 $index = $indexText | ConvertFrom-Json
 $scripts = @($index.scripts)
 if ($scripts.Count -eq 0) { Die "index.json names no script." }

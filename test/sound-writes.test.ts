@@ -1,4 +1,4 @@
-// E9-268 — the sound files scsynth writes, carried into the page's filesystem.
+// the sound files scsynth writes, carried into the page's filesystem.
 
 import { describe, expect, it } from "vitest";
 import { encodeMessage } from "../src/engine/osc.js";

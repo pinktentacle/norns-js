@@ -3,16 +3,15 @@
 // THE SEAM, and that is the whole job of this file. Sixteen other files
 // import `lua`, `lauxlib`, `lualib` and `to_luastring` from here and use
 // forty-eight names between them; none of them knows which Lua answers.
-// That is what made E9-117 a port rather than a rewrite.
+// That is what made the move to wasm a port rather than a rewrite.
 //
 // It is PUC Lua 5.3.6 compiled to wasm (`./wasm53.ts`, `tools/lua53/`).
-// Until E9-117 it was fengari, Lua 5.3 reimplemented in JavaScript. The
+// Before that it was fengari, Lua 5.3 reimplemented in JavaScript. The
 // VERSION is the constant across that change and the reason for both:
-// norns is 5.3 and wasmoon is 5.4, and E0 recorded that accepting the
-// mismatch means a script using 5.4-only syntax works in the browser and
-// then fails on hardware, which is the one failure mode this project
-// exists to avoid. What changed is the speed — 2.4—13x a script,
-// `docs/13-CPU.md`. See research/lua-runtime.md.
+// norns is 5.3 and wasmoon is 5.4, and it was recorded from the start that
+// accepting the mismatch means a script using 5.4-only syntax works in the
+// browser and then fails on hardware, which is the one failure mode this
+// project exists to avoid. What changed is the speed — 2.4—13x a script.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { lua as wasmLua, lauxlib as wasmAux, lualib as wasmLib, to_luastring as wasmStr,
@@ -67,8 +66,9 @@ export function pushValue(L: LuaState, v: LuaValue): number {
     if (Number.isInteger(v)) lua.lua_pushinteger(L, v);
     else lua.lua_pushnumber(L, v);
   } else if (typeof v === "string") {
-    // One branch, since E9-117. It used to test for `lua_pushliteral` and
-    // then do the same thing either way, which was a fengari-era leftover.
+    // One branch, since the move to wasm. It used to test for
+    // `lua_pushliteral` and then do the same thing either way, which was a
+    // fengari-era leftover.
     lua.lua_pushstring(L, to_luastring(v));
   } else if (v instanceof Uint8Array) {
     // A binary string, byte for byte. `screen_peek` returns exactly w*h bytes

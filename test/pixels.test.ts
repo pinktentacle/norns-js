@@ -1,6 +1,6 @@
-// E2-09 — pixel-level regression, in CI.
+// pixel-level regression, in CI.
 //
-// E0-17 bounded screen fidelity by argument: the same cairo calls in the same
+// Screen fidelity was bounded by argument: the same cairo calls in the same
 // order produce the same bytes. This is what keeps that true as the code
 // moves. It renders through the whole stack — norns' Lua, the `_norns`
 // boundary, the wasm screen, the 4-bit conversion — and compares every pixel
@@ -97,7 +97,7 @@ describe("what norns actually draws", () => {
   });
 
   it("antialiased geometry, which is where a rasteriser change would show", () => {
-    // E0-17's `geom` scene exists for this: strokes, arcs and curves are the
+    // The `geom` scene exists for this: strokes, arcs and curves are the
     // part of the output that FreeType and pixman differences could perturb,
     // and the part text cannot exercise because norns.ttf at 8 px renders
     // strictly binary coverage.
@@ -105,7 +105,7 @@ describe("what norns actually draws", () => {
     // THE ARC AND CURVE HERE ARE FLATTENED, and the fixture was regenerated
     // once, deliberately, when they started being. Filling a path with a
     // curve in it traps this cairo build and takes the screen module with
-    // it (E5-27), so curves reach cairo as line segments now. Fourteen of
+    // it, so curves reach cairo as line segments now. Fourteen of
     // the sixty-four rows moved. If this fixture ever moves AGAIN, that is
     // the drift it was built to catch.
     expect(
@@ -145,7 +145,7 @@ describe("what norns actually draws", () => {
   });
 
   it("text at the default font and size", () => {
-    // norns.ttf at 8 px is the one case E0-17 proved cannot differ between
+    // norns.ttf at 8 px is the one case proved unable to differ between
     // FreeType versions. If this fixture ever moves, something in OUR code
     // moved, not in a dependency.
     host.run(`

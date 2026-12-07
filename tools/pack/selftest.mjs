@@ -1,4 +1,4 @@
-// E0-38 — verify the packer and the loader without touching sclang.
+// verify the packer and the loader without touching sclang.
 //
 //   node tools/pack/selftest.mjs
 //

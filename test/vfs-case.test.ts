@@ -1,4 +1,4 @@
-// E9-55 — the script folder, spelled the way the script spells it.
+// the script folder, spelled the way the script spells it.
 //
 // The installer names a script's folder after its catalogue entry, folded
 // to lower case. A script that builds its own paths out of something
@@ -10,7 +10,7 @@
 //                   assert(tree, "tree.png failed to load")
 //
 // The engine is `Ygg`, the folder is `ygg`, and `init` asserted its way out
-// on a file that was right there. E9-27 answered the same mismatch for
+// on a file that was right there. The same mismatch was answered before for
 // `include` alone; this is the same answer, one layer down, where `io.open`
 // and `util.scandir` reach it too.
 //

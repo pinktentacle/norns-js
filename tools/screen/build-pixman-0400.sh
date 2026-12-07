@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# E0-17c -- Proxy A for pixman: isolate the pixman VERSION.
+# Proxy A for pixman: isolate the pixman VERSION.
 #
-# E0-17 established that norns (Debian bullseye) runs pixman 0.40.0 while
+# It was established that norns (Debian bullseye) runs pixman 0.40.0 while
 # norns-js builds 0.42.2, and that on top of that norns compiles the ARM NEON
 # kernels while we compile none. Those are two variables. This script holds the
 # SIMD path constant at "none" and changes only the version, by building
@@ -9,7 +9,7 @@
 # 30-source selection as build-cairo.sh uses for 0.42.2, then relinking the
 # identical fingerprint.c against it.
 #
-# Same shape as build-freetype-2104.sh (E0-17a). cairo is recompiled against
+# Same shape as build-freetype-2104.sh. cairo is recompiled against
 # 0.40.0's headers rather than reusing libcairo.a, so the result is honestly
 # "cairo 1.16.0 built against pixman 0.40.0" -- even though the two pixman.h
 # files were checked and differ only in const-qualification and whitespace of

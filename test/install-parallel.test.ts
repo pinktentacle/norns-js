@@ -1,7 +1,7 @@
-// E9-107 — several installs at once, and the two things that had to be true
+// several installs at once, and the two things that had to be true
 // first.
 //
-// E9-21 chose a queue over parallel installs, and gave three reasons. Two of
+// A queue was first chosen over parallel installs, for three reasons. Two of
 // them were about the interface and have since been built (every row carries
 // its own state, and `cancel all` speaks for the lot). The third was real and
 // is the one these tests close:

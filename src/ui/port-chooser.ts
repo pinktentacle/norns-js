@@ -1,4 +1,4 @@
-// E9-205 — the list of serial ports, where the browser has none of its own.
+// the list of serial ports, where the browser has none of its own.
 //
 // Chrome answers `navigator.serial.requestPort()` with a window of its own.
 // The desktop application is Chromium without that window: Electron raises

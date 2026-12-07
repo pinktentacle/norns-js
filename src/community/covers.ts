@@ -1,4 +1,4 @@
-// E9-208 — a script's picture, fetched once and kept.
+// a script's picture, fetched once and kept.
 //
 // norns.community shows every project with a cover: a screenshot of the norns
 // screen, 614x307, at `/covers/<project_name>.png`. They are tiny — `awake`
@@ -22,7 +22,7 @@
 // flight is what a browser gives one host anyway, and saying so here keeps
 // the order: what scrolled into view first arrives first.
 //
-// E9-209 — AND THE REST BEHIND IT. Waiting for a card to scroll into view
+// AND THE REST BEHIND IT. Waiting for a card to scroll into view
 // before asking for its picture is why a shelf scrolled sideways showed a
 // row of names first. `warm` asks for a whole page's pictures ahead of
 // time, three at a time at most and never in front of one that is being
@@ -49,7 +49,7 @@ export interface CoverStoreOptions {
   /** Where the pictures are. No trailing slash. */
   readonly base?: string;
   /**
-   * E9-213 — where one name's picture is, when it is not on norns.community:
+   * where one name's picture is, when it is not on norns.community:
    * the scripts made for norns-js carry theirs (see `own-scripts.ts`).
    * Null means "ask norns.community as usual".
    */

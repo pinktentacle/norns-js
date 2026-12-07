@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-// E9-272 — an engine's NaN and infinities are zeroed at crone's input, so
+// an engine's NaN and infinities are zeroed at crone's input, so
 // they cannot reach the reverb's and the compressor's state.
 
 const src = fs.readFileSync(path.join(__dirname, "..", "src", "crone", "processor.js"), "utf8");

@@ -1,4 +1,4 @@
-// E9-254 — RESTART, AND COME BACK INTO THE SCRIPT THAT ASKED FOR IT.
+// RESTART, AND COME BACK INTO THE SCRIPT THAT ASKED FOR IT.
 //
 // The store's "restart" on a script that brought an engine is pressed to
 // play THAT script. norns already comes back into a script by itself:

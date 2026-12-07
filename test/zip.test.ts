@@ -1,4 +1,4 @@
-// E6-08 — the archive a tree leaves in.
+// the archive a tree leaves in.
 //
 // The round trip is the obvious test and the least interesting one. What
 // matters is the failures: a truncated download, a flipped bit, a method we
