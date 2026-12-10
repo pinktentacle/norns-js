@@ -29,6 +29,8 @@
 
 import type { Vfs } from "../fs/vfs.js";
 import moved from "./moved.json";
+import { installedCover, recordOrigin } from "./origins.js";
+import { readmeName } from "./script-info.js";
 import limits from "./limits.json";
 
 export interface Repo {
@@ -1078,6 +1080,27 @@ async function installOne(
    * RESTART's reload — and this is the second time that division has had
    * to be made, which is what says it is the right one.
    */
+  // WHERE IT CAME FROM, written with it (origins.ts): the store and the
+  // info sheet know an install by URL as well as a catalogue's. A line
+  // that cannot be written costs the store a picture, never the install.
+  try {
+    const readme = readmeName(vfs.list(root).filter((e) => !e.isDir).map((e) => e.name));
+    const listed = files.map((f) => ({ path: f.path.replace(/^\//, ""), size: f.size }));
+    const cover = installedCover(name, repo.owner, repo.repo, listed, readme === null ? null : vfs.readText(`${root}/${readme}`));
+    recordOrigin(
+      vfs,
+      name,
+      {
+        url: `https://github.com/${repo.owner}/${repo.repo}`,
+        installed: new Date().toISOString().slice(0, 10),
+        ...(commit !== undefined ? { commit } : {}),
+        ...(cover !== "" ? { cover } : {}),
+      },
+      dust,
+    );
+  } catch {
+    /* see above */
+  }
   await opts.commit?.();
 
   const needsReload = take.some((f) => /\.(sc|scd)$/i.test(f.path));

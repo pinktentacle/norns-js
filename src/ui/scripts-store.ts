@@ -30,21 +30,27 @@
 
 import type { CatalogEntry } from "../community/catalog.js";
 import { OWN_TAG, ownPage } from "../community/own-scripts.js";
-import { catalogLabel } from "../community/maiden-catalogs.js";
+import { catalogLabel, SOURCES } from "../community/maiden-catalogs.js";
 import type { CoverStore } from "../community/covers.js";
 import type { MetaStore, ScriptMeta } from "../community/meta.js";
 import { standing, type Standing } from "../community/verdicts.js";
 import type { CommunityLibrary, LibraryState } from "./maiden-project.js";
 import {
   agoLabel,
+  dayLabel,
+  fresher,
   browse,
   countLabel,
   dayOf,
+  fromShownSource,
   frontPage,
   metaLabel,
   monthLabel,
+  onlyFromGithub,
   SORTS,
+  sourceCounts,
   starsLabel,
+  localEntry,
   tagRows,
   withLocals,
   type BrowseQuery,
@@ -80,7 +86,16 @@ export interface ScriptsStoreOptions {
    * here, and the by-hand steps are what is left.
    */
   readonly fetchSamples?: (url: string, onProgress: (got: number, total: number | null) => void) => Promise<Uint8Array | null>;
+  /** A folder in `code/` no list has, as it describes itself (origins.ts). */
+  readonly describeLocal?: (name: string) => CatalogEntry;
+  /** The day each list on disk is from, by source name. */
+  readonly sourceDates?: () => ReadonlyMap<string, string>;
+  /** Where the sources switched off are kept; null to keep them for the session only. */
+  readonly storage?: Pick<Storage, "getItem" | "setItem"> | null;
 }
+
+/** The sources switched off in the store, kept across visits. */
+export const HIDDEN_SOURCES_KEY = "norns-js/store/hidden-sources/v1";
 
 export interface ScriptsStore {
   readonly open: boolean;
@@ -116,6 +131,7 @@ const ICON = {
   warn: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 4 21 19H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 16.6v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   no: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/></g></svg>',
   info: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.4v.4"/></g></svg>',
+  sources: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 } as const;
 
 const iconFor = (st: Standing): string =>
@@ -177,14 +193,48 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
   let loading = false;
   let asked = false;
 
+  // --- the sources shown ----------------------------------------------------
+  //
+  // Every script says which lists have it (`catalogs`); one switched off
+  // here hides what only it lists. Kept across visits, in this browser.
+  const storage = opts.storage === undefined ? (globalThis.localStorage ?? null) : opts.storage;
+  const known = new Set(SOURCES.map(([n]) => n));
+  const hidden = new Set<string>(
+    (() => {
+      try {
+        const v = JSON.parse(storage?.getItem(HIDDEN_SOURCES_KEY) ?? "[]") as unknown;
+        return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && known.has(x)) : [];
+      } catch {
+        return [];
+      }
+    })(),
+  );
+  const keepHidden = (): void => {
+    try {
+      storage?.setItem(HIDDEN_SOURCES_KEY, JSON.stringify([...hidden].sort()));
+    } catch {
+      /* full or refused: for this visit only */
+    }
+  };
+  const shown = (list: readonly CatalogEntry[]): CatalogEntry[] => list.filter((e) => fromShownSource(e, hidden));
+  const describe = (name: string): CatalogEntry => opts.describeLocal?.(name) ?? localEntry(name);
+  /** "refreshing" while the lists are asked for again; what it came to, after. */
+  let refreshSaid = "";
+
   // The shipped table and the kept one are read now, while nobody is
   // looking: by the time the store is opened the charts are simply there.
   void opts.meta?.ready();
-  const metaOf = (name: string): ScriptMeta | null => opts.meta?.get(name) ?? null;
+  // Stars and dates the GitHub list carries for its own scripts.
+  let listMeta = new Map<string, ScriptMeta>();
+  const setEntries = (list: CatalogEntry[]): void => {
+    entries = list;
+    listMeta = new Map(list.flatMap((e) => (e.meta === undefined ? [] : [[e.name.toLowerCase(), e.meta] as const])));
+  };
+  const metaOf = (name: string): ScriptMeta | null => fresher(opts.meta?.get(name), listMeta.get(name.toLowerCase()));
   const standingOf = (name: string): Standing | null => standing(name, library.state(name).notes);
   const facts = (m: ScriptMeta): string =>
     `${starsLabel(m.stars)} star${m.stars === 1 ? "" : "s"} on GitHub · published ${monthLabel(m.created)} · ` +
-    `changed ${agoLabel(m.pushed, today())}`;
+    `updated ${dayLabel(m.pushed)} (${agoLabel(m.pushed, today())})`;
 
   // --- the frame, built once ---------------------------------------------
 
@@ -231,15 +281,24 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
 
   const queuePill = h("div", "st-queue");
   queuePill.hidden = true;
+  const sourcesButton = h("button", "st-icon st-src-b", undefined, {
+    type: "button",
+    "aria-label": "sources",
+    title: "which lists to show, and refresh them",
+    "aria-expanded": "false",
+  });
+  sourcesButton.innerHTML = ICON.sources;
   const closeButton = h("button", "st-icon", undefined, { type: "button", "aria-label": "close", title: "close" });
   closeButton.innerHTML = ICON.close;
-  top.append(brand, nav, searchBox, queuePill, closeButton);
+  top.append(brand, nav, searchBox, sourcesButton, queuePill, closeButton);
 
   const body = h("div", "st-body");
   const page = h("main", "st-page");
   const detail = h("aside", "st-detail");
   detail.hidden = true;
-  body.append(page, detail);
+  const sourcesBox = h("div", "st-sources", undefined, { role: "dialog", "aria-label": "sources" });
+  sourcesBox.hidden = true;
+  body.append(page, detail, sourcesBox);
   root.append(top, body);
   host.append(root);
 
@@ -406,15 +465,27 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
     return b;
   };
 
+  const githubBadge = (): HTMLElement =>
+    h("span", "st-src", "GitHub", {
+      title: "found on GitHub by a daily scan: its code is that of a norns script, and no catalogue lists it — nobody has reviewed it",
+    });
+
+  const updated = (m: ScriptMeta, cls = "st-when"): HTMLElement =>
+    h("span", cls, dayLabel(m.pushed), { title: `last change on GitHub: ${agoLabel(m.pushed, today())}` });
+
   /** `by`: which number a card shows in its corner — the one it is sorted by. */
   const card = (e: CatalogEntry, cls = "st-card", by: SortBy = "name"): HTMLElement => {
     const box = h("article", cls, undefined, { "data-entry": e.name });
     const main = h("button", "st-card-main", undefined, { type: "button", "aria-label": `${e.name} — details` });
     const textBox = h("div", "st-card-text");
-    const title = h("div", "st-name", e.name);
+    const m = metaOf(e.name);
+    // the name, and beside it the day its repository last changed.
+    const title = h("div", "st-name");
+    title.append(h("span", "st-name-t", e.name, { title: e.name }));
+    if (m !== null && m.pushed !== "") title.append(updated(m));
     const line = h("div", "st-by");
     line.append(h("span", "st-author", e.author === "" ? "—" : e.author));
-    const m = metaOf(e.name);
+    if (onlyFromGithub(e)) line.append(githubBadge());
     if (m !== null) line.append(h("span", "st-meta", metaLabel(m, by, today()), { title: facts(m) }));
     textBox.append(title, line, h("p", "st-desc", e.description));
     main.append(cover(e.name), textBox);
@@ -449,7 +520,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
 
   // --- pages ---------------------------------------------------------------
 
-  const query = (): BrowseQuery => ({ text, tags, match, sort, installedOnly: view === "installed" });
+  const query = (): BrowseQuery => ({ text, tags, match, sort, installedOnly: view === "installed", hidden });
   const installedSet = (): Set<string> => new Set(library.installedNames().map((n) => n.toLowerCase()));
 
   const note = (textContent: string, cls = "st-note"): HTMLElement => h("p", cls, textContent);
@@ -470,10 +541,13 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       more.addEventListener("click", () => openDetail(p.name), { signal });
       const row = h("div", "st-hero-row");
       row.append(act, more);
+      const by = h("div", "st-author", `by ${p.author}`);
+      const pm = metaOf(p.name);
+      if (pm !== null && pm.pushed !== "") by.append(" · updated ", updated(pm, ""));
       words.append(
         h("div", "st-eyebrow", "today's pick"),
         h("h2", "st-hero-name", p.name),
-        h("div", "st-author", `by ${p.author}`),
+        by,
         h("p", "st-hero-desc", p.description),
         chips,
         row,
@@ -713,8 +787,8 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       }
       return;
     }
-    const all = withLocals(entries, library.installedNames());
-    if (view === "discover") drawDiscover(entries);
+    const all = withLocals(entries, library.installedNames(), describe);
+    if (view === "discover") drawDiscover(shown(entries));
     else drawBrowse(view === "installed" ? all : entries);
     page.scrollTop = 0;
     warmSoon();
@@ -740,7 +814,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       return;
     }
     const name = selected;
-    const e = library.entry(name) ?? withLocals(entries ?? [], library.installedNames()).find((x) => x.name === name);
+    const e = library.entry(name) ?? withLocals(entries ?? [], library.installedNames(), describe).find((x) => x.name === name);
     if (e === undefined) {
       selected = null;
       detail.hidden = true;
@@ -777,7 +851,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       f.append(
         h("span", "st-d-stars", `★ ${starsLabel(m.stars)}`),
         h("span", "", `published ${monthLabel(m.created)}`),
-        h("span", "", `changed ${agoLabel(m.pushed, today())}`),
+        h("span", "", `updated ${dayLabel(m.pushed)} (${agoLabel(m.pushed, today())})`),
       );
       titles.append(f);
     }
@@ -877,8 +951,24 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       parts.push(chips);
     }
 
-    // which of the merged catalogues list it.
-    if (e.catalogs !== undefined && e.catalogs.length > 0) {
+    // which of the merged catalogues list it — or that none does.
+    if (e.catalogs?.[0] === "local") {
+      parts.push(
+        note(
+          e.url === ""
+            ? "in your code folder, and in no list: nothing says where it came from."
+            : `installed by hand from ${e.url.replace(/^https:\/\/github\.com\//, "")} — no list has it.`,
+          "st-d-from",
+        ),
+      );
+    } else if (e.catalogs !== undefined && onlyFromGithub(e)) {
+      parts.push(
+        note(
+          "found on GitHub by a daily scan: its code is that of a norns script. no catalogue lists it, so nobody has reviewed it.",
+          "st-d-from",
+        ),
+      );
+    } else if (e.catalogs !== undefined && e.catalogs.length > 0) {
       parts.push(note(`listed by ${e.catalogs.map(catalogLabel).join(", ")}`, "st-d-from"));
     }
 
@@ -1052,7 +1142,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       if (c === null) {
         if (entries === null) failed = "see the log";
       } else if (!sameList(entries, c.entries)) {
-        entries = [...c.entries];
+        setEntries([...c.entries]);
         fresh = true;
       }
     } catch (e) {
@@ -1061,8 +1151,84 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
     loading = false;
     if (fresh || entries === null || (opts.meta?.size() ?? 0) !== charted) draw();
     refresh();
-    if (entries !== null) void opts.meta?.refresh(entries);
+    // the scripts the GitHub list brought its numbers for are not asked about.
+    if (entries !== null) void opts.meta?.refresh(entries.filter((e) => e.meta === undefined));
   };
+
+  /** Every list asked for again: the sources menu's button. */
+  const refreshLists = async (): Promise<void> => {
+    if (refreshSaid === "refreshing…") return;
+    refreshSaid = "refreshing…";
+    drawSources();
+    const c = await library.reload();
+    if (c === null) refreshSaid = "the lists could not be read — see the log";
+    else {
+      const before = entries?.length ?? 0;
+      setEntries([...c.entries]);
+      const diff = c.entries.length - before;
+      refreshSaid = `refreshed · ${c.entries.length} scripts${diff > 0 ? `, ${diff} new` : ""}`;
+      draw();
+      if (selected !== null) drawDetail();
+      void opts.meta?.refresh(c.entries.filter((e) => e.meta === undefined));
+    }
+    drawSources();
+  };
+
+  // --- the sources menu ------------------------------------------------------
+
+  const drawSources = (): void => {
+    if (sourcesBox.hidden) return;
+    sourcesBox.textContent = "";
+    sourcesBox.append(h("div", "st-sources-head", "sources"));
+    const counts = sourceCounts(withLocals(entries ?? [], library.installedNames(), describe));
+    const dates = opts.sourceDates?.() ?? new Map<string, string>();
+    for (const [name, label] of SOURCES) {
+      const row = h("label", "st-sources-row");
+      const box = h("input", "", undefined, { type: "checkbox" });
+      box.checked = !hidden.has(name);
+      box.addEventListener(
+        "change",
+        () => {
+          if (box.checked) hidden.delete(name);
+          else hidden.add(name);
+          keepHidden();
+          sourcesButton.dataset["filtered"] = hidden.size > 0 ? "yes" : "no";
+          draw();
+        },
+        { signal },
+      );
+      const n = counts.get(name) ?? 0;
+      const day = dates.get(name);
+      row.append(
+        box,
+        h("span", "st-sources-name", label),
+        h("span", "st-sources-n", String(n), { title: `${n} script${n === 1 ? "" : "s"}` }),
+        h("span", "st-sources-day", day ?? "", { title: day === undefined ? "" : `the list is from ${day}` }),
+      );
+      sourcesBox.append(row);
+    }
+    sourcesBox.append(
+      note(
+        "GitHub: the norns scripts a daily scan finds there — tagged norns, or saying norns in their description — each one read to check it is one. no catalogue has reviewed those it alone lists.",
+        "st-sources-note",
+      ),
+    );
+    const foot = h("div", "st-sources-foot");
+    const again = h("button", "st-act", undefined, { type: "button", "data-act": "get" });
+    again.append(h("span", "st-act-label", "refresh"));
+    again.title = "ask every list again now";
+    again.disabled = refreshSaid === "refreshing…";
+    again.addEventListener("click", () => void refreshLists(), { signal });
+    foot.append(again, h("span", "st-sources-said", refreshSaid));
+    sourcesBox.append(foot);
+  };
+
+  const showSources = (on: boolean): void => {
+    sourcesBox.hidden = !on;
+    sourcesButton.setAttribute("aria-expanded", String(on));
+    if (on) drawSources();
+  };
+  sourcesButton.dataset["filtered"] = hidden.size > 0 ? "yes" : "no";
 
   function go(v: StoreView): void {
     view = v;
@@ -1085,6 +1251,17 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
     { signal },
   );
   closeButton.addEventListener("click", () => hide(), { signal });
+  sourcesButton.addEventListener("click", () => showSources(sourcesBox.hidden === true), { signal });
+  // A click anywhere else puts the menu away, as a menu does.
+  root.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (sourcesBox.hidden) return;
+      const t = e.target as Node;
+      if (!sourcesBox.contains(t) && !sourcesButton.contains(t)) showSources(false);
+    },
+    { signal },
+  );
   // A click on the dark outside the sheet puts it away, as a store's does.
   host.addEventListener(
     "pointerdown",
@@ -1100,7 +1277,8 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        if (confirming !== null) {
+        if (!sourcesBox.hidden) showSources(false);
+        else if (confirming !== null) {
           confirming = null;
           drawDetail();
         } else if (selected !== null) {
@@ -1127,7 +1305,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
     lastInstalled = [...library.installedNames()].sort().join("\n");
     if (entries === null) {
       const kept = library.kept();
-      if (kept !== null && kept.entries.length > 0) entries = [...kept.entries];
+      if (kept !== null && kept.entries.length > 0) setEntries([...kept.entries]);
     }
     if (entries !== null) draw();
     // Once a session, or again after a failure with nothing to show.
@@ -1143,6 +1321,7 @@ export function createScriptsStore(opts: ScriptsStoreOptions): ScriptsStore {
     if (!open) return;
     open = false;
     host.hidden = true;
+    showSources(false);
     selected = null;
     confirming = null;
     opts.onToggle?.(false);

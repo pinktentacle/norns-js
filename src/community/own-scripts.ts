@@ -121,7 +121,7 @@ export function createOwnScripts(opts: {
   fetchJson?: (url: string) => Promise<unknown>;
   log?: (line: string) => void;
   timeoutMs?: number;
-}): { load(): Promise<CatalogEntry[]>; last(): CatalogEntry[] } {
+}): { load(fresh?: boolean): Promise<CatalogEntry[]>; last(): CatalogEntry[] } {
   const fetchJson =
     opts.fetchJson ??
     (async (url: string): Promise<unknown> => {
@@ -143,7 +143,9 @@ export function createOwnScripts(opts: {
   // Said once until the list arrives again, not at every opening of the store.
   let told = false;
   return {
-    load() {
+    /** `fresh`: asked again even when the list has already arrived (the store's refresh). */
+    load(fresh = false) {
+      if (fresh) asked = null;
       asked ??= timed(fetchJson(opts.remote)).then(
         (v) => {
           told = false;

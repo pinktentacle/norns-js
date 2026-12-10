@@ -46,6 +46,31 @@ export interface BrowseQuery {
   /** Only what is installed. */
   readonly installedOnly?: boolean;
   readonly sort?: SortBy;
+  /** Sources switched off in the store (`SOURCES` names). */
+  readonly hidden?: ReadonlySet<string>;
+}
+
+/**
+ * Whether a script is shown with these sources switched off: when any list
+ * it is in is still on. An entry that says nothing of where it is from is
+ * always shown.
+ */
+export function fromShownSource(e: CatalogEntry, hidden: ReadonlySet<string> | undefined): boolean {
+  if (hidden === undefined || hidden.size === 0) return true;
+  const c = e.catalogs ?? [];
+  return c.length === 0 || c.some((x) => !hidden.has(x));
+}
+
+/** Only the scan of GitHub knows it: nobody has looked at it. */
+export function onlyFromGithub(e: CatalogEntry): boolean {
+  return (e.catalogs ?? []).length > 0 && e.catalogs!.every((c) => c === "github");
+}
+
+/** How many scripts each source lists. */
+export function sourceCounts(entries: readonly CatalogEntry[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const e of entries) for (const c of e.catalogs ?? []) out.set(c, (out.get(c) ?? 0) + 1);
+  return out;
 }
 
 /**
@@ -81,17 +106,25 @@ export function localEntry(name: string): CatalogEntry {
     name,
     url: "",
     author: "",
-    description: "in your code folder; not a catalogue entry",
+    description: "in your code folder; not in a catalogue",
     tags: [],
     discussion: null,
     documentation: null,
+    catalogs: ["local"],
   };
 }
 
-/** The catalogue, plus whatever is installed that it does not list. */
-export function withLocals(entries: readonly CatalogEntry[], installed: readonly string[]): CatalogEntry[] {
+/**
+ * The catalogue, plus whatever is installed that it does not list —
+ * described by `describe`, which reads the folder (`origins.ts`).
+ */
+export function withLocals(
+  entries: readonly CatalogEntry[],
+  installed: readonly string[],
+  describe: (name: string) => CatalogEntry = localEntry,
+): CatalogEntry[] {
   const known = new Set(entries.map((e) => lower(e.name)));
-  const locals = installed.filter((n) => !known.has(lower(n))).map(localEntry);
+  const locals = installed.filter((n) => !known.has(lower(n))).map(describe);
   return [...entries, ...locals];
 }
 
@@ -109,7 +142,7 @@ export function browse(
   meta: MetaOf = NO_META,
 ): CatalogEntry[] {
   const text = q.text.trim();
-  let out = search(entries, text).filter((e) => hasTags(e, q.tags, q.match));
+  let out = search(entries, text).filter((e) => hasTags(e, q.tags, q.match) && fromShownSource(e, q.hidden));
   if (q.installedOnly === true) out = out.filter((e) => installed.has(lower(e.name)));
   const first = lower(text.split(/\s+/)[0] ?? "");
   const rank = (e: CatalogEntry): number => {
@@ -327,6 +360,24 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 export function monthLabel(day: string): string {
   const month = MONTHS[Number(day.slice(5, 7)) - 1];
   return month === undefined ? day.slice(0, 4) : `${month} ${day.slice(0, 4)}`;
+}
+
+/** `2020-08-27` → `27 aug 2020`: a last change, to the day. */
+export function dayLabel(day: string): string {
+  const d = Number(day.slice(8, 10));
+  if (!/^\d{4}-\d{2}-\d{2}/.test(day) || !(d >= 1 && d <= 31)) return monthLabel(day);
+  return `${d} ${monthLabel(day)}`;
+}
+
+/**
+ * Of two answers about one repository, the newer: the one whose last
+ * change is later was asked later. The kept stars are a week old at most,
+ * the scan of GitHub a day.
+ */
+export function fresher(a: ScriptMeta | null | undefined, b: ScriptMeta | null | undefined): ScriptMeta | null {
+  if (a === null || a === undefined) return b ?? null;
+  if (b === null || b === undefined) return a;
+  return b.pushed > a.pushed ? b : a;
 }
 
 /** How long ago a day was, the way it is said: `3 weeks ago`. */

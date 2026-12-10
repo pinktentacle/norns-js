@@ -52,13 +52,25 @@
 // and adds mods, nb voices and scripts submitted to it alone. The panel and
 // the store show the three as ONE list, each script once (`mergeCatalogs`).
 
+// AND A FOURTH, ours: the norns scripts on GitHub that people tagged or
+// described as such, each one read to make sure it is one
+// (tools/scan-github.mjs, run daily by an Action in OWN_LIST_REPO). It is
+// merged LAST, after the scripts made for norns-js too: a script any
+// curated list has keeps that list's name and words, and the scan only adds
+// itself to `catalogs` — and fills in a picture, stars and dates where the
+// list had none.
+
 import type { Vfs } from "../fs/vfs.js";
 import { CATALOG_URL, mergeCatalogs, parseCatalog, type Catalog, type CatalogEntry } from "./catalog.js";
+import { OWN_LIST_REPO, OWN_TAG, withOwn } from "./own-scripts.js";
 
 /** Where `pkg/dust/layout.go` puts them: `DataDir()` + `catalogs`. */
 export const CATALOGS_DIR = "/home/we/dust/data/catalogs";
 
 export const SPLINES_URL = "https://splines.cc/catalog.json";
+
+/** The scan of GitHub, beside the list of our own scripts. */
+export const GITHUB_LIST_URL = `https://raw.githubusercontent.com/${OWN_LIST_REPO}/main/github.json`;
 
 export interface CatalogSource {
   /** The file's name on disk, and maiden's `catalog_name` for it. */
@@ -68,6 +80,8 @@ export interface CatalogSource {
   readonly label: string;
   /** Given up on after this long, for a site that is not GitHub. */
   readonly timeoutMs?: number;
+  /** Merged after the scripts made for norns-js, not before. */
+  readonly late?: boolean;
 }
 
 /**
@@ -83,6 +97,21 @@ export const CATALOG_SOURCES: readonly CatalogSource[] = [
   { name: "base", url: "https://raw.githubusercontent.com/monome/norns-community/main/base.json", label: "base" },
   { name: "community", url: CATALOG_URL, label: "norns.community" },
   { name: "splines", url: SPLINES_URL, label: "splines.cc", timeoutMs: 15000 },
+  { name: "github", url: GITHUB_LIST_URL, label: "GitHub", timeoutMs: 15000, late: true },
+];
+
+/**
+ * Every source a script in the store can come from, in the order the store
+ * offers them: the catalogues, our own list, and a folder in `code/` that
+ * none of them lists.
+ */
+export const SOURCES: ReadonlyArray<readonly [name: string, label: string]> = [
+  ["community", "norns.community"],
+  ["splines", "splines.cc"],
+  ["base", "monome studies"],
+  [OWN_TAG, "made for norns-js"],
+  ["github", "GitHub"],
+  ["local", "installed by hand"],
 ];
 
 /** The two that folio reads; the others are only ours to show. */
@@ -96,11 +125,15 @@ interface Fetched {
 
 const why = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-async function one(source: CatalogSource, f: typeof fetch): Promise<Fetched> {
+async function one(source: CatalogSource, f: typeof fetch, fresh: boolean): Promise<Fetched> {
   try {
-    const res = await (source.timeoutMs === undefined
-      ? f(source.url)
-      : f(source.url, { signal: AbortSignal.timeout(source.timeoutMs) }));
+    // `no-cache`: asked again, past the copy the browser holds for five
+    // minutes — what "refresh" means to somebody pressing it.
+    const init: RequestInit = {
+      ...(fresh ? { cache: "no-cache" as const } : {}),
+      ...(source.timeoutMs === undefined ? {} : { signal: AbortSignal.timeout(source.timeoutMs) }),
+    };
+    const res = await (Object.keys(init).length === 0 ? f(source.url) : f(source.url, init));
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const text = await res.text();
     // Parsed and then THROWN AWAY: the check is that this is a catalogue
@@ -113,9 +146,17 @@ async function one(source: CatalogSource, f: typeof fetch): Promise<Fetched> {
   }
 }
 
-/** The catalogues that arrived, merged in `CATALOG_SOURCES` order. */
-function merged(parts: ReadonlyArray<readonly [CatalogSource, Catalog]>): Catalog {
-  return mergeCatalogs(parts.map(([s, catalog]) => ({ name: s.name, catalog })));
+/**
+ * The catalogues that arrived, merged in `CATALOG_SOURCES` order, with our
+ * own list after the curated ones and the scan of GitHub after that.
+ */
+export function combine(parts: ReadonlyArray<readonly [CatalogSource, Catalog]>, own: readonly CatalogEntry[] = []): Catalog {
+  const early = withOwn(mergeCatalogs(parts.filter(([s]) => s.late !== true).map(([s, catalog]) => ({ name: s.name, catalog }))), own);
+  const late = parts.filter(([s]) => s.late === true);
+  if (late.length === 0) return early;
+  const all = mergeCatalogs([{ name: "", catalog: early }, ...late.map(([s, catalog]) => ({ name: s.name, catalog }))]);
+  // The list's name and day are the curated lists': the scan is dated daily.
+  return { ...all, name: early.name, date: early.date };
 }
 
 /**
@@ -132,12 +173,20 @@ function merged(parts: ReadonlyArray<readonly [CatalogSource, Catalog]>): Catalo
  */
 export async function fetchAndStoreCatalogs(
   vfs: Vfs,
-  opts: { log?: (line: string) => void; fetchImpl?: typeof fetch } = {},
+  opts: {
+    log?: (line: string) => void;
+    fetchImpl?: typeof fetch;
+    /** The scripts made for norns-js, merged between the catalogues and the scan. */
+    own?: readonly CatalogEntry[] | Promise<readonly CatalogEntry[]>;
+    /** Past the browser's cache. */
+    fresh?: boolean;
+  } = {},
 ): Promise<Catalog> {
   const f = opts.fetchImpl ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
-  const got = await Promise.all(CATALOG_SOURCES.map((s) => one(s, f)));
+  const got = await Promise.all(CATALOG_SOURCES.map((s) => one(s, f, opts.fresh === true)));
 
-  const lists = got.filter((g) => g.source.name !== "base");
+  // A curated list: the scan alone is a supplement, not a catalogue.
+  const lists = got.filter((g) => g.source.name !== "base" && g.source.late !== true);
   if (lists.every((g) => g.text === null)) {
     // The panel cannot open without one, and said so before this existed.
     throw new Error(lists.map((g) => `${g.source.url}: ${g.error}`).join("; "));
@@ -158,7 +207,20 @@ export async function fetchAndStoreCatalogs(
     opts.log?.(`catalogs: wrote ${path}`);
   }
 
-  return merged(got.flatMap((g) => (g.text === null ? [] : [[g.source, parseCatalog(JSON.parse(g.text))] as const])));
+  // A list that did not arrive today is yesterday's copy, not nothing: a
+  // slow raw.githubusercontent would otherwise empty the store of the
+  // scripts only the scan lists.
+  const parts: Array<readonly [CatalogSource, Catalog]> = [];
+  for (const g of got) {
+    const text = g.text ?? vfs.readText(`${CATALOGS_DIR}/${g.source.name}.json`);
+    if (text === null) continue;
+    try {
+      parts.push([g.source, parseCatalog(JSON.parse(text))]);
+    } catch {
+      // a kept file that is not a catalogue: as if it were not there.
+    }
+  }
+  return combine(parts, await (opts.own ?? []));
 }
 
 /**
@@ -167,7 +229,7 @@ export async function fetchAndStoreCatalogs(
  * when no list of scripts was ever written; a file that does not parse is
  * left out.
  */
-export function keptCatalogs(vfs: Vfs): Catalog | null {
+export function keptCatalogs(vfs: Vfs, own: readonly CatalogEntry[] = []): Catalog | null {
   const parts: Array<readonly [CatalogSource, Catalog]> = [];
   for (const s of CATALOG_SOURCES) {
     const text = vfs.readText(`${CATALOGS_DIR}/${s.name}.json`);
@@ -178,13 +240,33 @@ export function keptCatalogs(vfs: Vfs): Catalog | null {
       // not a catalogue: as if it were not there.
     }
   }
-  if (!parts.some(([s]) => s.name !== "base")) return null;
-  return merged(parts);
+  if (!parts.some(([s]) => s.name !== "base" && s.late !== true)) return null;
+  return combine(parts, own);
+}
+
+/**
+ * The day each list on disk says it is from, by source name: what the
+ * store's sources menu shows beside each one.
+ */
+export function catalogDates(vfs: Vfs): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const s of CATALOG_SOURCES) {
+    const text = vfs.readText(`${CATALOGS_DIR}/${s.name}.json`);
+    if (text === null) continue;
+    try {
+      const d = (JSON.parse(text) as Record<string, unknown>)["date"];
+      // norns.community says 0001-01-01: no date at all, not a very old one.
+      if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d) && d >= "2018") out.set(s.name, d.slice(0, 10));
+    } catch {
+      // not a catalogue
+    }
+  }
+  return out;
 }
 
 /** "norns.community", "splines.cc", … for a name in `CatalogEntry.catalogs`. */
 export function catalogLabel(name: string): string {
-  return CATALOG_SOURCES.find((s) => s.name === name)?.label ?? name;
+  return CATALOG_SOURCES.find((s) => s.name === name)?.label ?? (name === "local" ? "installed by hand" : name);
 }
 
 /**
@@ -198,7 +280,8 @@ export function mergeSummary(entries: readonly CatalogEntry[]): string {
     const first = e.catalogs?.[0];
     if (first !== undefined) by.set(first, (by.get(first) ?? 0) + 1);
   }
-  const order = ["community", "splines", "base", ...[...by.keys()].filter((k) => !["community", "splines", "base"].includes(k))];
+  const fixed = ["community", "splines", "base", OWN_TAG, "github"];
+  const order = [...fixed, ...[...by.keys()].filter((k) => !fixed.includes(k))];
   return order
     .filter((k) => by.has(k))
     .map((k, i) => `${catalogLabel(k)} ${i === 0 ? "" : "+"}${by.get(k)}`)

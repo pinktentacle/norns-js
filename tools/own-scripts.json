@@ -181,6 +181,95 @@
         "grid"
       ],
       "cover": "screenshots/cascade.png"
+    },
+    {
+      "name": "cercle",
+      "description": "a circle of drummers that plays what you tap, better: West African and Maghreb rhythms, solos, breaks",
+      "tags": [
+        "percussion",
+        "rhythm",
+        "grid"
+      ],
+      "cover": "screenshots/groove.png"
+    },
+    {
+      "name": "tchak",
+      "description": "beatbox a groove into the microphone and a drummer and a bass player play it, better",
+      "tags": [
+        "drums",
+        "beatbox",
+        "generative"
+      ],
+      "cover": "screenshots/groove.png"
+    },
+    {
+      "name": "glane",
+      "description": "a drum machine made of the sounds around you: it gleans the clean sounds of the room",
+      "tags": [
+        "drums",
+        "sampler",
+        "field recording"
+      ],
+      "cover": "screenshots/playing.png"
+    },
+    {
+      "name": "filet",
+      "description": "a net cast over the last two minutes of your playing: K3 catches the loop that closes best",
+      "tags": [
+        "looper",
+        "sampler"
+      ],
+      "cover": "screenshots/loops.png"
+    },
+    {
+      "name": "tailleur",
+      "description": "hum a tune: it is written down, given chords and dressed in a style",
+      "tags": [
+        "accompaniment",
+        "harmony",
+        "generative"
+      ],
+      "cover": "screenshots/suit-bossa.png"
+    },
+    {
+      "name": "parole",
+      "description": "say a phrase: it is repeated until it sings, then a band comes in under it",
+      "tags": [
+        "voice",
+        "looper",
+        "generative"
+      ],
+      "cover": "screenshots/melody.png"
+    },
+    {
+      "name": "trio",
+      "description": "play a MIDI keyboard freely: an upright bass and brushes follow your rubato",
+      "tags": [
+        "jazz",
+        "midi",
+        "accompaniment"
+      ],
+      "cover": "screenshots/trio.png"
+    },
+    {
+      "name": "repartie",
+      "description": "trade fours: you play four bars, it answers by developing your idea",
+      "tags": [
+        "jazz",
+        "improvisation",
+        "generative"
+      ],
+      "cover": "screenshots/chart.png"
+    },
+    {
+      "name": "charpente",
+      "description": "record four layers of eight bars, draw the energy, and it raises a piece from them",
+      "tags": [
+        "arranger",
+        "sampler",
+        "grid"
+      ],
+      "cover": "screenshots/roof.png"
     }
   ]
 }

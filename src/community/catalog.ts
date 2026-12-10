@@ -38,10 +38,13 @@ export interface CatalogEntry {
   /** the store's picture, when the entry says where it is (our own scripts). */
   readonly cover?: string;
   /**
-   * The catalogues that list it ("base", "community", "splines"), when it
-   * came out of `mergeCatalogs`. The first one is where its fields came from.
+   * The catalogues that list it ("base", "community", "splines", "norns-js",
+   * "github"), when it came out of `mergeCatalogs`; "local" for a folder in
+   * `code/` that none of them lists. The first one is where its fields came from.
    */
   readonly catalogs?: readonly string[];
+  /** Stars and dates, when the catalogue itself carries them (the GitHub list does). */
+  readonly meta?: { readonly stars: number; readonly created: string; readonly pushed: string };
 }
 
 export interface Catalog {
@@ -51,6 +54,22 @@ export interface Catalog {
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+
+/** A path inside a repository: no scheme, no `..`, nothing odd. */
+const SAFE_PATH = /^[A-Za-z0-9_][A-Za-z0-9_ ./()+-]*$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A picture the entry names by its path in its own repository (the GitHub
+ * list's `cover`), as an address the store can fetch: raw.githubusercontent,
+ * which sends CORS. Null for anything that is not such a path.
+ */
+export function coverUrl(projectUrl: string, path: string): string | null {
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/.exec(projectUrl);
+  if (m === null || !SAFE_PATH.test(path) || path.split("/").includes("..")) return null;
+  const at = path.split("/").map(encodeURIComponent).join("/");
+  return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/HEAD/${at}`;
+}
 
 /**
  * The entry's page on norns.community.
@@ -108,6 +127,14 @@ export function parseCatalog(value: unknown): Catalog {
     const name = str(e["project_name"]);
     const url = str(e["project_url"]);
     if (name === "" || url === "") continue;
+    const cover = coverUrl(url, str(e["cover"]));
+    const stars = e["stars"];
+    const created = str(e["created"]);
+    const pushed = str(e["pushed"]);
+    const meta =
+      typeof stars === "number" && Number.isFinite(stars) && DAY.test(created) && DAY.test(pushed)
+        ? { stars, created, pushed }
+        : null;
     entries.push({
       name,
       url,
@@ -116,6 +143,8 @@ export function parseCatalog(value: unknown): Catalog {
       tags: Array.isArray(e["tags"]) ? (e["tags"] as unknown[]).map(str).filter(Boolean) : [],
       discussion: str(e["discussion_url"]) || null,
       documentation: str(e["documentation_url"]) || null,
+      ...(cover === null ? {} : { cover }),
+      ...(meta === null ? {} : { meta }),
     });
   }
   entries.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
@@ -150,10 +179,16 @@ export function repoKey(url: string): string {
  * THE FIRST CATALOGUE THAT LISTS A SCRIPT GIVES IT ITS NAME, link and words;
  * the later ones only add themselves to `catalogs`. The name is the folder
  * an install writes, so a script installed from one catalogue keeps being
- * recognised as installed whatever another one calls it.
+ * recognised as installed whatever another one calls it. A later one fills
+ * in only what the first had no answer for: a picture, stars and dates.
+ *
+ * A part whose entries already say which catalogues list them (a merge,
+ * merged again) keeps what they say.
  */
 export function mergeCatalogs(parts: ReadonlyArray<{ readonly name: string; readonly catalog: Catalog }>): Catalog {
   const out: Array<CatalogEntry & { catalogs: string[] }> = [];
+  // `out[at]` is replaced, never mutated, when a later catalogue fills a gap:
+  // the entries handed in are other people's objects.
   const byName = new Map<string, number>();
   const byRepo = new Map<string, number>();
   for (const { name, catalog } of parts) {
@@ -163,14 +198,16 @@ export function mergeCatalogs(parts: ReadonlyArray<{ readonly name: string; read
       const at = byName.get(n) ?? byRepo.get(r);
       if (at !== undefined) {
         const kept = out[at]!;
-        if (!kept.catalogs.includes(name)) kept.catalogs.push(name);
+        for (const c of e.catalogs ?? [name]) if (!kept.catalogs.includes(c)) kept.catalogs.push(c);
+        if (kept.cover === undefined && e.cover !== undefined) out[at] = { ...kept, cover: e.cover };
+        if (kept.meta === undefined && e.meta !== undefined) out[at] = { ...out[at]!, meta: e.meta };
         if (!byName.has(n)) byName.set(n, at);
         if (!byRepo.has(r)) byRepo.set(r, at);
         continue;
       }
       byName.set(n, out.length);
       byRepo.set(r, out.length);
-      out.push({ ...e, catalogs: [name] });
+      out.push({ ...e, catalogs: [...(e.catalogs ?? [name])] });
     }
   }
   out.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));

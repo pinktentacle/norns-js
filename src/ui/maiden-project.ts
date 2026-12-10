@@ -35,8 +35,8 @@ import { sayNeeds, type Need } from "../community/needs.js";
 import { offCatalogueEntry } from "../community/off-catalogue.js";
 
 export interface MaidenProjectOptions {
-  /** The catalogue, fetched once and kept. */
-  readonly catalog: () => Promise<Catalog>;
+  /** The catalogue, fetched once and kept; `fresh` asks past every cache. */
+  readonly catalog: (fresh?: boolean) => Promise<Catalog>;
   /** What is in `code/` right now. */
   readonly installed: () => string[];
   /** Install or re-install one entry. */
@@ -105,6 +105,11 @@ export interface LibraryState {
 export interface CommunityLibrary {
   /** The catalogue, fetched once between both views. Null if it cannot be read. */
   load(): Promise<Catalog | null>;
+  /**
+   * Every list asked for again now, past the browser's cache: the store's
+   * "refresh". What was held stays until the new one has arrived.
+   */
+  reload(): Promise<Catalog | null>;
   /**
    * the catalogue as it is on disk from the last time it was
    * fetched, without asking anybody. Null when it never was.
@@ -1340,6 +1345,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
     { signal },
   );
 
+  let reloading: Promise<Catalog | null> | null = null;
   const load = async (): Promise<void> => {
     if (catalog !== null || loading) return;
     loading = true;
@@ -1352,6 +1358,18 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
     loading = false;
     draw();
   };
+  const reload = (): Promise<Catalog | null> =>
+    (reloading ??= (async () => {
+      try {
+        catalog = await opts.catalog(true);
+        draw();
+        notify();
+      } catch (e) {
+        say(`the catalogue could not be read again — ${(e as Error).message}`);
+      }
+      reloading = null;
+      return catalog;
+    })());
 
   draw();
 
@@ -1360,6 +1378,7 @@ const leftOut = (skipped: ReadonlyArray<{ path: string; why: string }>): string 
       await load();
       return catalog;
     },
+    reload,
     kept() {
       if (catalog !== null) return catalog;
       try {

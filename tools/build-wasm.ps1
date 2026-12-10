@@ -335,6 +335,20 @@ if ($needBash -and -not (Test-Path $em)) {
 }
 if ($needBash) { Say "emsdk      third_party/emsdk" "Green" }
 
+# emcc.bat runs EMSDK_PYTHON, else whatever `python` is on PATH - on a stock
+# Windows 11 the Microsoft Store placeholder, which prints an advertisement
+# and builds nothing. emsdk carries a python of its own: that one, always.
+if ($needBash) {
+  $emPy = Get-ChildItem (Join-Path $script:Repo "third_party\emsdk\python") -Directory -ErrorAction SilentlyContinue |
+    ForEach-Object { Join-Path $_.FullName "python.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if ($emPy) {
+    $env:EMSDK_PYTHON = $emPy
+    Say "python     emsdk's own" "Green"
+  } elseif (-not $env:EMSDK_PYTHON) {
+    Say "no python under third_party/emsdk/python: emcc will run the python on PATH" "Yellow"
+  }
+}
+
 # --- the plan, said out loud -----------------------------------------------
 
 Head "the plan"

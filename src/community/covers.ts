@@ -127,10 +127,10 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
       start(first.value[1]);
     }
   };
-  const slot = (name: string, t: Ticket): Promise<void> =>
+  const slot = (address: string, t: Ticket): Promise<void> =>
     new Promise<void>((go) => {
       t.go = go;
-      if (t.idle) later.set(name, t);
+      if (t.idle) later.set(address, t);
       else wanted.push(t);
       pump();
     });
@@ -141,10 +141,10 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
     pump();
   };
   /** Somebody is looking at it now: out of the second line, into the first. */
-  const hurry = (name: string): void => {
-    const t = tickets.get(name);
+  const hurry = (address: string): void => {
+    const t = tickets.get(address);
     if (t === undefined || !t.idle) return;
-    if (later.delete(name)) {
+    if (later.delete(address)) {
       t.idle = false;
       wanted.push(t);
       pump();
@@ -159,8 +159,14 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
     }
   };
 
-  const read = async (name: string, ticket: Ticket): Promise<string | null> => {
-    const address = opts.addressOf?.(name) ?? coverAddress(name, base);
+  /**
+   * Where a name's picture is NOW. Kept and asked by address, not by name:
+   * a list that arrives later can give a name a picture it had none for,
+   * and the answer for the old address must not stand in for the new one.
+   */
+  const addressFor = (name: string): string => opts.addressOf?.(name) ?? coverAddress(name, base);
+
+  const read = async (address: string, ticket: Ticket): Promise<string | null> => {
     const store = await opened();
     try {
       const kept = await store?.match(address);
@@ -172,7 +178,7 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
     } catch {
       /* a cache that will not answer is a cache that is not there */
     }
-    await slot(name, ticket);
+    await slot(address, ticket);
     try {
       const res = await doFetch(address, { mode: "cors", credentials: "omit" });
       if (res.status === 404 && store !== null && store !== undefined) {
@@ -203,23 +209,24 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
   };
 
   const ask = (name: string, idle: boolean): Promise<string | null> => {
-    let p = asked.get(name);
+    const address = addressFor(name);
+    let p = asked.get(address);
     if (p === undefined) {
       const ticket: Ticket = { idle, go: null, running: false };
-      tickets.set(name, ticket);
-      p = read(name, ticket).then((u) => {
-        known.set(name, u);
-        tickets.delete(name);
+      tickets.set(address, ticket);
+      p = read(address, ticket).then((u) => {
+        known.set(address, u);
+        tickets.delete(address);
         return u;
       });
-      asked.set(name, p);
-    } else if (!idle) hurry(name);
+      asked.set(address, p);
+    } else if (!idle) hurry(address);
     return p;
   };
 
   return {
     url: (name) => ask(name, false),
-    peek: (name) => known.get(name),
+    peek: (name) => known.get(addressFor(name)),
     warm(names) {
       for (const n of names) void ask(n, true);
     },

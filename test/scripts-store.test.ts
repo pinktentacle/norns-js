@@ -13,7 +13,9 @@ import {
   agoLabel,
   browse,
   countLabel,
+  dayLabel,
   dayOf,
+  fresher,
   frontPage,
   inOrder,
   localEntry,
@@ -121,7 +123,7 @@ describe("what is in the library and not in the catalogue", () => {
   it("is shown as itself rather than left out", () => {
     const all = withLocals(CAT, ["awake", "my-sketch", "Kria"]);
     expect(names(all)).toEqual([...names(CAT), "my-sketch"]);
-    expect(localEntry("my-sketch").description).toContain("not a catalogue entry");
+    expect(localEntry("my-sketch").description).toContain("not in a catalogue");
   });
 });
 
@@ -262,6 +264,20 @@ describe("the charts", () => {
       ["2026-11-23", "2026-11-22", "2026-11-18", "2026-11-01", "2026-08-20", "2024-06-01", "2019-02-17"].map((d) => agoLabel(d, TODAY)),
     ).toEqual(["today", "yesterday", "5 days ago", "3 weeks ago", "3 months ago", "2 years ago", "7 years ago"]);
     expect(agoLabel("soon", TODAY)).toBe("");
+  });
+
+  it("says the day a repository last changed, and takes the newer of two answers", () => {
+    expect(dayLabel("2024-09-03")).toBe("3 sep 2024");
+    expect(dayLabel("2024-09-03T10:00:00Z")).toBe("3 sep 2024");
+    expect(dayLabel("2024-09")).toBe("sep 2024");
+    const kept = { stars: 12, created: "2022-04-01", pushed: "2024-09-03" };
+    const scan = { stars: 14, created: "2022-04-01", pushed: "2026-12-01" };
+    expect(fresher(kept, scan)).toBe(scan);
+    expect(fresher(scan, kept)).toBe(scan);
+    expect(fresher(kept, { ...kept, stars: 1 })).toBe(kept);
+    expect(fresher(null, scan)).toBe(scan);
+    expect(fresher(kept, undefined)).toBe(kept);
+    expect(fresher(undefined, null)).toBeNull();
   });
 
   it("puts in a card's corner the number its list is in order of", () => {

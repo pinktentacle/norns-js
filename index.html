@@ -705,6 +705,9 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .st-author { color: var(--st-dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* the name, and on its right the day its repository last changed */
+  .st-name-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .st-when { flex: none; color: var(--st-dim); font-size: 10px; font-variant-numeric: tabular-nums; }
   /* the author, and in the corner the number the list is in order of */
   .st-by { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .st-by .st-author { flex: 1 1 auto; min-width: 0; }
@@ -813,6 +816,30 @@
   .st-d-desc { margin: 14px 0; color: #cdcdd3; font-size: 13px; line-height: 1.55; }
   /* which of the merged catalogues list the script. */
   .st-d-from { margin: -6px 0 12px; color: #8a8a90; font-size: 11px; }
+  /* a script only the scan of GitHub knows */
+  .st-src {
+    flex: none; padding: 0 5px; border-radius: 4px; font-size: 9.5px; line-height: 15px; letter-spacing: .03em;
+    color: #9fb3c8; background: rgba(120, 150, 190, .14);
+  }
+  /* the sources menu, under the top bar's right side */
+  .st-src-b[data-filtered="yes"] { color: var(--st-amber); }
+  .st-sources {
+    position: absolute; top: 8px; right: 14px; z-index: 5; width: min(340px, calc(100% - 28px));
+    padding: 12px 14px; border: 1px solid var(--st-line); border-radius: 11px;
+    background: #18181b; box-shadow: 0 14px 40px rgba(0, 0, 0, .55);
+  }
+  .st-sources[hidden] { display: none; }
+  .st-sources-head { margin-bottom: 6px; color: var(--st-dim); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; }
+  .st-sources-row {
+    display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 9px;
+    padding: 5px 2px; cursor: pointer;
+  }
+  .st-sources-row input { accent-color: var(--st-amber); margin: 0; }
+  .st-sources-n { color: var(--st-dim); font-variant-numeric: tabular-nums; }
+  .st-sources-day { min-width: 6.5em; text-align: right; color: #6f6f78; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .st-sources-note { margin: 8px 0 10px; color: #7d7d86; font-size: 10.5px; }
+  .st-sources-foot { display: flex; align-items: center; gap: 10px; }
+  .st-sources-said { color: var(--st-dim); font-size: 11px; }
   .st-d-info, .st-d-fail {
     margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 11px;
     border: 1px solid #2c4356; background: rgba(106, 169, 216, .08); color: #b9d6ea;

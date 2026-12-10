@@ -19,6 +19,14 @@
 # tools/own-scripts.json ("repo" when it is not github.com/<author>/<name>,
 # and a "cover" screenshot in it), commit that, then run this with -Push.
 #
+# AND THE SCAN OF GITHUB: tools/scan-github.mjs and tools/norns-repo.mjs,
+# with tools/scan-github.yml as .github/workflows/scan.yml. That Action runs
+# daily in the list's repository and writes github.json there (the norns
+# scripts found on GitHub, which the store shows as a source of its own)
+# and github-checked.json. Those two are the Action's: this script keeps
+# them as they are. Publishing a workflow needs gh's `workflow` scope; when
+# gh does not have it, -Push asks for it (gh auth refresh, in the browser).
+#
 # BEFORE ANYTHING IS SENT, every listed repository is checked from outside,
 # with no login: its <name>.lua and its cover must answer. A list naming a
 # private or missing repository is refused, not published.
@@ -94,6 +102,17 @@ if ($null -ne $gh) {
   Say "$gh -- showing what would be published as if $Repo were empty."
   $exists = $false
 } else {
+  # A workflow file is refused without the `workflow` scope.
+  $status = (& gh auth status 2>&1 | Out-String)
+  if ($status -notmatch "'workflow'") {
+    if ($Push) {
+      Say "gh needs the 'workflow' scope to publish the scan's Action: asking for it (a browser opens) ..."
+      & gh auth refresh -h github.com -s workflow
+      if ($LASTEXITCODE -ne 0) { Die "gh auth refresh -s workflow failed: the scan's Action cannot be published without it." }
+    } else {
+      Say "gh has no 'workflow' scope yet: -Push will ask for it (gh auth refresh, in the browser)."
+    }
+  }
   $null = & gh repo view $Repo --json name 2>&1
   $exists = ($LASTEXITCODE -eq 0)
   if ($exists) { Say "$Repo is there." }
@@ -116,14 +135,25 @@ if ($exists) {
   New-Item -ItemType Directory -Force $Work | Out-Null
   & git -C $Work init --quiet | Out-Null
 }
-# The list and its README, and nothing else: whatever else is there goes.
-Get-ChildItem $Work -Force | Where-Object { $_.Name -ne ".git" } | Remove-Item -Recurse -Force -ErrorAction Stop
+# The list, its README and the scan, and nothing else: whatever else is
+# there goes -- except what the scan's Action writes, which is its own.
+$Kept = @(".git", "github.json", "github-checked.json")
+Get-ChildItem $Work -Force | Where-Object { $Kept -notcontains $_.Name } | Remove-Item -Recurse -Force -ErrorAction Stop
 [System.IO.File]::WriteAllText((Join-Path $Work "index.json"), $indexText)
+foreach ($f in @("scan-github.mjs", "norns-repo.mjs")) {
+  Copy-Item (Join-Path $Root "tools\$f") (Join-Path $Work $f) -ErrorAction Stop
+}
+New-Item -ItemType Directory -Force (Join-Path $Work ".github\workflows") | Out-Null
+Copy-Item (Join-Path $Root "tools\scan-github.yml") (Join-Path $Work ".github\workflows\scan.yml") -ErrorAction Stop
 $lines = @(
   "# norns-js-scripts",
   "",
   "The list of the scripts made for [norns-js](https://github.com/pinktentacle/norns-js), which its script store",
   "reads: ``index.json``. Each script is its own repository, named in the list, and the store installs it from there.",
+  "",
+  "``github.json`` is the norns scripts found on GitHub -- tagged norns, or saying norns in their description, each one",
+  "read to check it is a norns script -- written daily by the Action in ``.github/workflows/scan.yml``",
+  "(``scan-github.mjs``). The store shows them as a source of their own; nobody has reviewed them.",
   "",
   "Written by ``tools/publish-own-scripts.ps1`` in norns-js; changes made here are overwritten.",
   ""
@@ -140,8 +170,8 @@ if ($changes.Count -eq 0) {
   exit 0
 }
 $changes | ForEach-Object { Say "  $_" }
-$unexpected = @($changes | Where-Object { $_ -notmatch '\s(index\.json|README\.md)$' })
-if ($unexpected.Count -gt 0) { Die ("only index.json and README.md may be published here, not: " + ($unexpected -join ", ")) }
+$unexpected = @($changes | Where-Object { $_ -notmatch '\s(index\.json|README\.md|scan-github\.mjs|norns-repo\.mjs|\.github/workflows/scan\.yml)$' })
+if ($unexpected.Count -gt 0) { Die ("only the list, its README and the scan may be published here, not: " + ($unexpected -join ", ")) }
 
 if (-not $Push) {
   Write-Host ""
@@ -151,12 +181,19 @@ if (-not $Push) {
 }
 
 Step "publish"
-& git -C $Work -c core.autocrlf=false -c user.name="John Doe" -c user.email="john.doe@example.com" commit --quiet -m ("list: " + (($scripts | ForEach-Object { $_.name }) -join ", "))
+& git -C $Work -c core.autocrlf=false -c user.name="John Doe" -c user.email="john.doe@example.com" commit --quiet -m ("list: " + (($scripts | ForEach-Object { $_.name }) -join ", ") + "; scan")
 if ($LASTEXITCODE -ne 0) { Die "git commit failed." }
 & git -C $Work branch -M main
 if (-not ((& git -C $Work remote) -contains "origin")) { & git -C $Work remote add origin "https://github.com/$Repo.git" }
 & git -C $Work push --quiet origin main 2>&1 | ForEach-Object { Say "$_" }
-if ($LASTEXITCODE -ne 0) { Die "git push failed." }
+if ($LASTEXITCODE -ne 0) {
+  # The scan's Action may have pushed in between: once more, on top of it.
+  Say "the push was refused; taking what the Action pushed and trying once more ..."
+  & git -C $Work -c core.autocrlf=false -c user.name="John Doe" -c user.email="john.doe@example.com" pull --quiet --rebase origin main 2>&1 | ForEach-Object { Say "$_" }
+  & git -C $Work push --quiet origin main 2>&1 | ForEach-Object { Say "$_" }
+  if ($LASTEXITCODE -ne 0) { Die "git push failed (a workflow file needs gh's 'workflow' scope: gh auth refresh -s workflow)." }
+}
 Say "published. The page reads https://raw.githubusercontent.com/$Repo/main/index.json"
+Say "the scan's Action runs on this push and then daily; its list is https://raw.githubusercontent.com/$Repo/main/github.json"
 Say "(raw.githubusercontent.com may show the old list for a few minutes)."
 Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue

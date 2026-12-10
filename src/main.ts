@@ -61,9 +61,11 @@ import { createSettingsPanel } from "./ui/settings-panel.js";
 import { createMaidenPanel } from "./ui/maiden-panel.js";
 import { createVfsStore } from "./editor/store.js";
 import { createRunner } from "./editor/runner.js";
-import { installFromRepo, parseRepoUrl } from "./community/install.js";
-import { createOwnScripts, OWN_LIST, withOwn } from "./community/own-scripts.js";
-import { fetchAndStoreCatalogs, keptCatalogs } from "./community/maiden-catalogs.js";
+import { installFromRepo, listFiles, parseRepoUrl } from "./community/install.js";
+import { createOwnScripts, OWN_LIST } from "./community/own-scripts.js";
+import { catalogDates, fetchAndStoreCatalogs, keptCatalogs } from "./community/maiden-catalogs.js";
+import { forgetOrigin, installedCover, localDetails, originOf, recordOrigin } from "./community/origins.js";
+import { readmeName } from "./community/script-info.js";
 import { needsOf } from "./community/needs.js";
 import { installStudyEngine, studyEngineOf } from "./community/study-engines.js";
 import { initLua, lua, luaVersion, to_luastring } from "./lua/lua.js";
@@ -4378,17 +4380,14 @@ async function main(): Promise<void> {
       // written there, and shown merged, each script once.
       // with the scripts made for norns-js added, for the store
       // only: what lands in `~/dust/data/catalogs` is maiden's, unchanged.
-      catalog: async () => {
-        const [c, own] = await Promise.all([fetchAndStoreCatalogs(vfs, { log }), ownScripts.load()]);
-        return withOwn(c, own);
-      },
+      // and the scan of GitHub, merged after both (maiden-catalogs.ts).
+      catalog: (fresh) => fetchAndStoreCatalogs(vfs, { log, fresh: fresh === true, own: ownScripts.load(fresh === true) }),
       // and what that left on disk the last time, which is what
       // the script store opens on while the network is being asked.
       // a note the table carries goes once what it asked for is here.
       satisfied: (name) => satisfiedHere(name, filledUnderDust),
       catalogKept: () => {
-        const kept = keptCatalogs(vfs);
-        return kept === null ? null : withOwn(kept, ownScripts.last());
+        return keptCatalogs(vfs, ownScripts.last());
       },
       // a FOLDER is not a script. This listed every directory
       // under `~/dust/code`, and an empty one is a directory: 281 of the
@@ -4462,6 +4461,7 @@ async function main(): Promise<void> {
         const dir = `/home/we/dust/code/${name}`;
         for (const p of vfs.walk(dir)) vfs.remove(p);
         vfs.remove(dir);
+        forgetOrigin(vfs, name);
       },
       log: (l) => log(l),
     },
@@ -4491,19 +4491,63 @@ async function main(): Promise<void> {
     const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     return c?.saveData === true || (c?.effectiveType ?? "").endsWith("2g");
   };
+  /**
+   * A folder installed before installs said where they came from, whose
+   * README names its repository: the repository is listed once, in the
+   * background, for the picture only a listing can find (alambicco keeps its
+   * in `doc/`, which an install does not fetch), and the line is written.
+   * No commit is recorded: which one was installed is not known.
+   */
+  const adopted = new Set<string>();
+  const adoptOrigin = (name: string, url: string): void => {
+    const key = name.toLowerCase();
+    if (adopted.has(key) || originOf(vfs, name) !== null || spendLess()) return;
+    adopted.add(key);
+    const repo = parseRepoUrl(url);
+    if (repo === null) return;
+    void (async () => {
+      try {
+        const { files } = await listFiles(repo);
+        const dir = `/home/we/dust/code/${name}`;
+        const readme = readmeName(vfs.list(dir).filter((x) => !x.isDir).map((x) => x.name));
+        const listed = files.map((f) => ({ path: f.path.replace(/^\//, ""), size: f.size }));
+        const cover = installedCover(name, repo.owner, repo.repo, listed, readme === null ? null : vfs.readText(`${dir}/${readme}`));
+        recordOrigin(vfs, name, { url, installed: "", ...(cover !== "" ? { cover } : {}) });
+        log(`scripts: ${name} comes from ${repo.owner}/${repo.repo}, as its README says`);
+      } catch {
+        /* it stays as it was: without a picture */
+      }
+    })();
+  };
   const scriptsStore =
     maiden.library === null
       ? null
       : createScriptsStore({
           host: $("#scriptspanel") as HTMLElement,
           library: maiden.library,
-          // the scripts made for norns-js bring their own pictures.
+          // the scripts made for norns-js bring their own pictures, and
+          // so do the ones the scan of GitHub found and the ones installed
+          // from a URL (origins.ts). A script norns.community lists keeps
+          // norns.community's picture.
           covers: createCoverStore({
             addressOf: (name) => {
-              const e = ownScripts.last().find((x) => x.name === name);
-              return e?.cover ?? null;
+              const e = maiden.library?.entry(name) ?? null;
+              if (e === null) {
+                const installed = vfs.list("/home/we/dust/code").some((d) => d.isDir && d.name.toLowerCase() === name.toLowerCase());
+                return installed ? (localDetails(vfs, name).cover ?? null) : null;
+              }
+              const first = e.catalogs?.[0];
+              if (first === "community" || first === "base") return null;
+              return e.cover ?? null;
             },
           }),
+          // what a folder no catalogue lists says about itself.
+          describeLocal: (name) => {
+            const e = localDetails(vfs, name);
+            if (e.url !== "" && e.cover === undefined) adoptOrigin(name, e.url);
+            return e;
+          },
+          sourceDates: () => catalogDates(vfs),
           // stars and dates, for "popular" and "new", and the
           // pictures fetched before they are scrolled to. Both are things
           // somebody who asked their browser to spend less did not ask for.
@@ -4566,12 +4610,12 @@ async function main(): Promise<void> {
     entry: async (name) => {
       // The catalogue kept from last time first; the network only for a
       // script it does not know (or when there is none yet).
-      const onDisk = keptCatalogs(vfs);
-      const kept: Catalog | null = onDisk === null ? null : withOwn(onDisk, ownScripts.last());
-      const hit = findEntry(kept, name);
+      const hit = findEntry(keptCatalogs(vfs, ownScripts.last()), name);
       if (hit !== null) return hit;
-      const [c, own] = await Promise.all([fetchAndStoreCatalogs(vfs, { log }), ownScripts.load()]);
-      return findEntry(withOwn(c, own), name);
+      const c = await fetchAndStoreCatalogs(vfs, { log, own: ownScripts.load() }).catch(() => null);
+      // and a script no list has: what its folder says, its repository
+      // included when it was installed from one.
+      return findEntry(c, name) ?? localDetails(vfs, name);
     },
     onToggle: (on) => {
       dialogOpen = on;

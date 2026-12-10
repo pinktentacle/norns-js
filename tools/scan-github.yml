@@ -1,0 +1,52 @@
+# The daily scan of GitHub for norns scripts, as a GitHub Action.
+#
+# Published by tools/publish-own-scripts.ps1 as .github/workflows/scan.yml in
+# pinktentacle/norns-js-scripts, beside scan-github.mjs and norns-repo.mjs.
+# It writes github.json, which the script store reads
+# (src/community/maiden-catalogs.ts), and github-checked.json, what each
+# repository was found to be at which push, so that a repository nobody
+# pushed to is not read again. A push made with this workflow's token starts
+# no other workflow.
+
+name: scan GitHub for norns scripts
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scan-github.mjs", "norns-repo.mjs", ".github/workflows/scan.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The first scan reads about 1200 repositories, more than the token's
+      # hour of requests: it waits for the next hour, up to its deadline, and
+      # what it did not reach is read the next day.
+      - name: scan
+        run: node scan-github.mjs --out github.json --checked github-checked.json --max-minutes 130
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: publish the list when it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add github.json github-checked.json
+          if git diff --cached --quiet; then echo "the list did not change"; exit 0; fi
+          git commit --quiet -m "scan: $(date -u +%F)"
+          git pull --quiet --rebase origin main
+          git push --quiet origin main
