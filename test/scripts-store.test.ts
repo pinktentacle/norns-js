@@ -294,7 +294,15 @@ describe("a script's picture", () => {
   const png = (): Response => new Response(new Blob([Uint8Array.of(1, 2, 3)]), { headers: { "content-type": "image/png" } });
 
   function store(
-    over: { caches?: boolean; status?: number; type?: string; ahead?: number; kept?: Map<string, Response>; now?: number } = {},
+    over: {
+      caches?: boolean;
+      status?: number;
+      type?: string;
+      ahead?: number;
+      kept?: Map<string, Response>;
+      now?: number;
+      addressOf?: (name: string) => string | null;
+    } = {},
   ) {
     const fetched: string[] = [];
     const kept = over.kept ?? new Map<string, Response>();
@@ -331,6 +339,7 @@ describe("a script's picture", () => {
       parallel: 2,
       now: () => at,
       ...(over.ahead === undefined ? {} : { ahead: over.ahead }),
+      ...(over.addressOf === undefined ? {} : { addressOf: over.addressOf }),
     });
     const flush = async (): Promise<void> => {
       for (let i = 0; i < 20; i++) {
@@ -392,6 +401,32 @@ describe("a script's picture", () => {
     expect(await third).toBe("blob:3");
     expect(later.fetched.length).toBe(1);
     expect(later.kept.get("https://pics.example/covers/nothing.png")!.headers.get(ABSENT_HEADER)).toBeNull();
+  });
+
+  it("does not remember as absent a picture of one of ours, and does not believe an old absence of it", async () => {
+    const ours = "https://raw.githubusercontent.com/someone/atom/HEAD/screenshots/cascade.png";
+    const addressOf = (n: string): string | null => (n === "atom" ? ours : null);
+    // Not there yet: nothing is kept, so the next opening asks again.
+    const t = store({ status: 404, addressOf });
+    const u = t.s.url("atom");
+    await t.flush();
+    expect(await u).toBeNull();
+    expect(t.kept.has(ours)).toBe(false);
+    // An absence kept by an earlier page, an hour ago: asked anyway, and
+    // the picture that is there now replaces it.
+    const kept = new Map([[ours, new Response(null, { headers: { [ABSENT_HEADER]: String(t.now() - 3600_000) } })]]);
+    const next = store({ kept, addressOf, now: t.now() });
+    const again = next.s.url("atom");
+    await next.flush();
+    expect(await again).toBe("blob:3");
+    expect(next.fetched).toEqual([ours]);
+    expect(kept.get(ours)!.headers.get(ABSENT_HEADER)).toBeNull();
+    // norns.community's absences are still kept for a week.
+    const theirs = store({ status: 404, addressOf });
+    const n = theirs.s.url("nothing");
+    await theirs.flush();
+    expect(await n).toBeNull();
+    expect(theirs.kept.get("https://pics.example/covers/nothing.png")!.headers.get(ABSENT_HEADER)).toBe(String(theirs.now()));
   });
 
   it("does not remember as absent a picture the site only failed to serve", async () => {

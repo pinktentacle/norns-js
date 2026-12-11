@@ -217,8 +217,11 @@ let scriptListens = false;
 let scriptClears = 0;
 /** more than one now: the latency reclaim and the download queue. */
 const onScriptClear: Array<() => void> = [];
+/** `# script init`: the script's engine is loaded and its init runs. */
+const onScriptUp: Array<() => void> = [];
 const log = (line: string): void => {
   if (line.startsWith("# script run")) scriptIsLoaded = true;
+  else if (line.startsWith("# script init")) for (const f of onScriptUp) f();
   else if (line.startsWith("# script clear")) {
     scriptIsLoaded = false;
     // A new script gets its own warning: the last one having been told
@@ -520,7 +523,10 @@ function showHandDownloadNotice(d: HandDownload, provide: (bytes: Uint8Array) =>
   document.body.appendChild(el);
 }
 
-function showServerDeadNotice(restart: () => void): void {
+function showServerDeadNotice(
+  restart: () => void,
+  says = "The audio server has stopped — nothing will sound until norns-js restarts. It comes back with no script loaded.",
+): void {
   if (document.getElementById("server-dead-notice") !== null) return;
   const el = document.createElement("div");
   el.id = "server-dead-notice";
@@ -530,9 +536,7 @@ function showServerDeadNotice(restart: () => void): void {
     "align-items:center;justify-content:center;flex-wrap:wrap;background:#4a0d0d;color:#ffd0d0;" +
     "font:14px/1.4 system-ui,sans-serif;text-align:center";
   const text = document.createElement("span");
-  text.textContent =
-    "The audio server has stopped — nothing will sound until norns-js restarts. " +
-    "It comes back with no script loaded.";
+  text.textContent = says;
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "restart";
@@ -1974,6 +1978,7 @@ async function main(): Promise<void> {
   let latencyReclaim: Reclaim | null = null;
   // One listener for whichever reclaim is current: a new context replaces it.
   onScriptClear.push(() => latencyReclaim?.scriptCleared());
+  onScriptUp.push(() => latencyReclaim?.scriptUp());
   const startLatencyReclaim = (ctx: AudioContext): void => {
     const stats = (): { resetLatency?: () => void } | undefined => {
       const c = ctx as unknown as { playbackStats?: { resetLatency?: () => void }; playoutStats?: { resetLatency?: () => void } };
@@ -1992,6 +1997,18 @@ async function main(): Promise<void> {
       sleep: (ms) => new Promise<void>((go) => setTimeout(go, ms)),
       log,
       stuck: (waiting) => onOutputStuck(waiting),
+      // Not while a microphone opens or is open: see latency-reclaim.ts.
+      inputBusy: () => liveInput !== null || inputOpening > 0,
+      // The output is gone and a touch did not bring it back: the restart
+      // that does, where it can be seen, back into the same script.
+      lost: (gone) => {
+        if (!gone) return void document.getElementById("server-dead-notice")?.remove();
+        showServerDeadNotice(() => {
+          log("audio: restarting to get the sound back");
+          doRestart(lastScriptPath);
+          setTimeout(() => void mirror.flush().finally(() => globalThis.location?.reload()), 3000);
+        }, "The sound stopped and did not come back. Restart norns-js to get it back.");
+      },
     });
     latencyReclaim = r;
     // norns' own startup clear may already have gone by.
@@ -2042,6 +2059,8 @@ async function main(): Promise<void> {
 
   /** Counts the calls, so an open overtaken by a later call closes itself. */
   let inputTurn = 0;
+  /** Microphones being opened right now: the browser may still be switching its audio over. */
+  let inputOpening = 0;
   const applyInputDevice = async (): Promise<void> => {
     const turn = ++inputTurn;
     // ALWAYS STOPPED FIRST, even when turning it on with a new device: two
@@ -2063,6 +2082,7 @@ async function main(): Promise<void> {
       if (wasOpen) log(`audio in: closed — ${settings.audioInOn ? "no script listens to it" : "turned off"}`);
       return;
     }
+    inputOpening++;
     try {
       const opened = await openAudioInput({
         context: audioContext,
@@ -2070,7 +2090,7 @@ async function main(): Promise<void> {
         destinationInput: 1,
         deviceId: settings.audioIn,
         log: (l) => log(l),
-      });
+      }).finally(() => inputOpening--);
       // The script went, or another call came, while the browser opened it.
       if (turn !== inputTurn || !settings.audioInOn || !scriptListens) {
         opened.stop();

@@ -19,7 +19,21 @@
  * takes it back while a script plays: an underrun mid-performance bought
  * that margin and keeps it. It is given back at the two moments where a
  * gap cannot be heard and time has nothing to stay in step with — once
- * the boot has gone quiet, and when norns clears a script.
+ * the boot has gone quiet, and once the next script is up and quiet after
+ * a script change.
+ *
+ * NOT AT THE CHANGE ITSELF. It used to be done the instant norns cleared
+ * the old script, which is also the instant the old engine is freed, the
+ * next one loaded, and — with the input on — the microphone closed and
+ * opened again. A phone whose output was stopped there did not get it
+ * back: a black screen, then the page asking for a touch that changed
+ * nothing, until it was reloaded. So it waits for `# script init`, for
+ * the output to be flat, and for no microphone to be open or opening, and
+ * gives up if that does not happen soon after the change.
+ *
+ * AND A TOUCH THAT DOES NOT BRING THE OUTPUT BACK IS NOT ASKED FOR AGAIN.
+ * The page then says that the sound is gone and offers the restart that
+ * brings it back, instead of a veil that waits for ever.
  *
  * IT DECIDES ON THE LATENCY, NOT ON THE COUNT. Every start of the output
  * is itself counted as three or four underruns that leave nothing
@@ -53,6 +67,13 @@ export interface ReclaimSources {
   log(line: string): void;
   /** The output did not come back by itself; `false` when it finally has. */
   stuck(waiting: boolean): void;
+  /** A microphone is open, or being opened: the output is not stopped then. */
+  inputBusy?(): boolean;
+  /**
+   * Not even a touch brought the output back: only a restart will. `false`
+   * if it comes back after all.
+   */
+  lost?(gone: boolean): void;
 }
 
 export type ReclaimVerdict = "untried" | "works" | "useless";
@@ -62,6 +83,8 @@ export interface Reclaim {
   heard(loud: boolean): void;
   /** norns printed `# script clear`. The first is its own startup. */
   scriptCleared(): void;
+  /** norns printed `# script init`: the next script's engine is loaded and its init runs. */
+  scriptUp(): void;
   /** Try now, whatever the moment. For a console and for the tests. */
   force(): Promise<void>;
   readonly verdict: ReclaimVerdict;
@@ -79,6 +102,10 @@ export const AFTER_WAIT_MS = 2000;
 export const AFTER_MEASURE_MS = 1500;
 /** How often the underrun count is looked at. Levels arrive twenty times a second. */
 export const LOOK_EVERY_MS = 1000;
+/** After a script change, how long the next script has to fall quiet. Past that it plays: the margin stays. */
+export const AFTER_CHANGE_MS = 10_000;
+/** After a touch, how long the output has to come back before it is called lost. */
+export const LOST_AFTER_MS = 4000;
 
 const ms1 = (v: number): string => v.toFixed(1);
 
@@ -96,6 +123,11 @@ export function createReclaim(src: ReclaimSources): Reclaim {
   let quietArmed = false;
   let quietFrom = 0;
   let lookedAt = -Infinity;
+  /** A script change happened; the next script is not up yet. */
+  let owed = false;
+  /** When the next script came up, while the change is still owed its moment. */
+  let upAt: number | null = null;
+  const inputBusy = (): boolean => src.inputBusy?.() === true;
 
   const settles = async (want: string, within: number): Promise<boolean> => {
     const deadline = src.now() + within;
@@ -121,16 +153,31 @@ export function createReclaim(src: ReclaimSources): Reclaim {
     if (await settles("running", SETTLE_MS)) return;
     src.log("audio: the output was stopped to take back latency and has not restarted by itself — touch the page");
     src.stuck(true);
+    // The first touch, which is all the browser could have been waiting for.
+    let touchedAt: number | null = null;
+    let gone = false;
+    const touched = (): void => {
+      touchedAt ??= src.now();
+      ask();
+    };
     const events = ["pointerdown", "keydown", "touchstart"] as const;
-    for (const e of events) globalThis.addEventListener?.(e, ask, true);
+    for (const e of events) globalThis.addEventListener?.(e, touched, true);
     try {
       while (src.state() !== "running") {
         ask();
+        if (!gone && touchedAt !== null && src.now() - touchedAt >= LOST_AFTER_MS) {
+          gone = true;
+          src.log("audio: a touch did not bring the output back either — norns-js has to restart to get the sound back");
+          src.stuck(false);
+          src.lost?.(true);
+        }
         await src.sleep(250);
       }
+      if (gone) src.log("audio: the output came back after all");
     } finally {
-      for (const e of events) globalThis.removeEventListener?.(e, ask, true);
+      for (const e of events) globalThis.removeEventListener?.(e, touched, true);
       src.stuck(false);
+      if (gone) src.lost?.(false);
     }
   };
 
@@ -230,8 +277,22 @@ export function createReclaim(src: ReclaimSources): Reclaim {
           src.resetLatency();
         }
       }
-      if (!quietArmed || busy) return;
-      if (loud) quietFrom = now;
+      if (busy) return;
+      // After a script change: the next script is up, and quiet.
+      if (upAt !== null) {
+        if (now - upAt > AFTER_CHANGE_MS) {
+          upAt = null;
+          return;
+        }
+        if (loud || inputBusy()) quietFrom = now;
+        if (now - quietFrom < QUIET_MS) return;
+        upAt = null;
+        void attempt();
+        return;
+      }
+      if (!quietArmed) return;
+      // A microphone being opened is not quiet, whatever the output says.
+      if (loud || inputBusy()) quietFrom = now;
       if (now - quietFrom < QUIET_MS) return;
       quietArmed = false;
       void attempt().then((r) => {
@@ -253,7 +314,15 @@ export function createReclaim(src: ReclaimSources): Reclaim {
         return;
       }
       quietArmed = false;
-      void attempt();
+      // Not now: see the top of this file. When the next script is up.
+      owed = true;
+      upAt = null;
+    },
+    scriptUp(): void {
+      if (!owed) return;
+      owed = false;
+      upAt = src.now();
+      quietFrom = upAt;
     },
     force: async () => void (await attempt()),
     get verdict() {

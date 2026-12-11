@@ -35,6 +35,13 @@
 // them again at every opening — a 404 in the console apiece. The absence
 // is kept, as an empty answer with the day on it, and asked about again
 // after a week in case somebody has drawn one.
+//
+// ONLY norns.community's. A picture of one of the scripts made for
+// norns-js that is missing is one that is not published YET. A phone
+// showed atom and cercle without their pictures while the same addresses
+// opened by hand: one 404 at the wrong moment, kept for a week, does
+// exactly that. Those are asked again at every opening, and an absence
+// already kept for one of them is not believed.
 
 export interface CoverStore {
   /** An object URL for the picture, or null when the project has none. */
@@ -165,6 +172,8 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
    * and the answer for the old address must not stand in for the new one.
    */
   const addressFor = (name: string): string => opts.addressOf?.(name) ?? coverAddress(name, base);
+  /** norns.community's pictures; a missing one of ours is only not there yet. */
+  const remembersAbsence = (address: string): boolean => address.startsWith(`${base}/`);
 
   const read = async (address: string, ticket: Ticket): Promise<string | null> => {
     const store = await opened();
@@ -173,7 +182,7 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
       if (kept !== undefined) {
         const absent = kept.headers.get(ABSENT_HEADER);
         if (absent === null) return objectUrl(await kept.blob());
-        if (now() - Number(absent) < ABSENT_FOR_MS) return null;
+        if (remembersAbsence(address) && now() - Number(absent) < ABSENT_FOR_MS) return null;
       }
     } catch {
       /* a cache that will not answer is a cache that is not there */
@@ -181,7 +190,7 @@ export function createCoverStore(opts: CoverStoreOptions = {}): CoverStore {
     await slot(address, ticket);
     try {
       const res = await doFetch(address, { mode: "cors", credentials: "omit" });
-      if (res.status === 404 && store !== null && store !== undefined) {
+      if (res.status === 404 && remembersAbsence(address) && store !== null && store !== undefined) {
         // Not there, which is an answer. Anything else — a 500, a 403 —
         // is the site having a bad minute and is asked again next time.
         try {

@@ -10,9 +10,11 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  AFTER_CHANGE_MS,
   AFTER_MEASURE_MS,
   AFTER_WAIT_MS,
   LOOK_EVERY_MS,
+  LOST_AFTER_MS,
   QUIET_MS,
   createReclaim,
   type ReclaimSources,
@@ -136,6 +138,15 @@ async function bootGoesQuiet(f: Fake, r: ReturnType<typeof createReclaim>): Prom
   await f.settle();
 }
 
+/** A script change: norns clears, the next script comes up, and the output stays flat. */
+async function changeScript(f: Fake, r: ReturnType<typeof createReclaim>): Promise<void> {
+  r.scriptCleared();
+  r.scriptUp();
+  f.t += QUIET_MS + 1;
+  r.heard(false);
+  await f.settle();
+}
+
 describe("giving back the latency an underrun left behind", () => {
   it("leaves alone an output whose only underruns are its own start", async () => {
     // Every Chromium start reads like this, and 29 ms against a device at
@@ -143,8 +154,7 @@ describe("giving back the latency an underrun left behind", () => {
     const f = fake();
     const r = createReclaim(f);
     await bootGoesQuiet(f, r);
-    r.scriptCleared();
-    await f.settle();
+    await changeScript(f, r);
     expect(f.suspends).toBe(0);
     expect(f.lines).toEqual([]);
     expect(r.verdict).toBe("untried");
@@ -187,11 +197,16 @@ describe("giving back the latency an underrun left behind", () => {
     expect(f.suspends).toBe(1);
   });
 
-  it("never does it for silence alone once a script has been loaded", async () => {
+  it("never does it for silence alone once a script has been playing", async () => {
     const f = fake();
     const r = createReclaim(f);
     await bootGoesQuiet(f, r);
     r.scriptCleared(); // a script is loaded; nothing to take back yet
+    r.scriptUp();
+    for (let i = 0; i * 100 <= AFTER_CHANGE_MS; i++) {
+      f.t += 100;
+      r.heard(true); // and it plays
+    }
     await f.settle();
     f.underrun(3); // it glitches while playing: the margin is the script's to keep
     for (let i = 0; i < 100; i++) {
@@ -201,8 +216,7 @@ describe("giving back the latency an underrun left behind", () => {
     await f.settle();
     expect(f.suspends).toBe(0);
     // The next script change is where it goes back.
-    r.scriptCleared();
-    await f.settle();
+    await changeScript(f, r);
     expect(f.suspends).toBe(1);
     expect(f.lines[0]).toContain("had left the output 44.0 ms late");
   });
@@ -213,10 +227,7 @@ describe("giving back the latency an underrun left behind", () => {
     f.underrun(5);
     await bootGoesQuiet(f, r);
     expect(f.suspends).toBe(1);
-    for (let i = 0; i < 5; i++) {
-      r.scriptCleared();
-      await f.settle();
-    }
+    for (let i = 0; i < 5; i++) await changeScript(f, r);
     expect(f.suspends).toBe(1);
   });
 
@@ -229,14 +240,12 @@ describe("giving back the latency an underrun left behind", () => {
     await bootGoesQuiet(f, r);
     expect(f.suspends).toBe(0);
     f.underrun(2);
-    r.scriptCleared();
-    await f.settle();
+    await changeScript(f, r);
     expect(f.suspends).toBe(1);
     expect(f.lines[0]).toContain("gave 15.0 ms back — 29.0 ms now");
     // Now 29 ms is known, and a single callback above it is worth taking.
     f.underrun(1);
-    r.scriptCleared();
-    await f.settle();
+    await changeScript(f, r);
     expect(f.suspends).toBe(2);
     expect(f.lines[1]).toContain("had left the output 34.0 ms late");
     expect(f.lines[1]).toContain("gave 5.0 ms back");
@@ -254,8 +263,7 @@ describe("giving back the latency an underrun left behind", () => {
     expect(f.lines[0]).toContain("gave nothing back on this machine (54.0 ms before, 54.0 ms after)");
     expect(f.lines[0]).toContain("it will not be tried again");
     f.underrun(9);
-    r.scriptCleared();
-    await f.settle();
+    await changeScript(f, r);
     await r.force();
     expect(f.suspends).toBe(1);
     expect(f.lines).toHaveLength(1);
@@ -271,8 +279,7 @@ describe("giving back the latency an underrun left behind", () => {
     expect(f.lines[0]).toContain("it underran again at once (54.0 ms before, 54.0 ms now)");
     // Not given up on: the next underrun and the next script change try again.
     f.underrun(1);
-    r.scriptCleared();
-    await f.settle();
+    await changeScript(f, r);
     expect(f.suspends).toBe(2);
     expect(r.verdict).toBe("works");
   });
@@ -303,8 +310,7 @@ describe("giving back the latency an underrun left behind", () => {
     const rb = createReclaim(b);
     b.underrun(5);
     await bootGoesQuiet(b, rb);
-    rb.scriptCleared(); // a script arrives before the figure does
-    await b.settle();
+    await changeScript(b, rb); // a script arrives before the figure does
     b.opts.device = 24;
     for (let i = 0; i < 20; i++) {
       b.t += 1000;
@@ -312,8 +318,7 @@ describe("giving back the latency an underrun left behind", () => {
     }
     await b.settle();
     expect(b.suspends).toBe(0);
-    rb.scriptCleared();
-    await b.settle();
+    await changeScript(b, rb);
     expect(b.suspends).toBe(1);
   });
 
@@ -377,6 +382,120 @@ describe("giving back the latency an underrun left behind", () => {
     expect(f.state()).toBe("running");
     expect(f.stuckCalls).toEqual([true, false]);
     expect(r.busy).toBe(false);
+  });
+
+  it("does not stop the output at the script change itself, only once the next script is up and quiet", async () => {
+    // The change is when the old engine is freed, the next one loaded and
+    // a microphone closed and opened again: a phone stopped there did not
+    // get its output back.
+    const f = fake();
+    const r = createReclaim(f);
+    await bootGoesQuiet(f, r);
+    f.underrun(5);
+    r.scriptCleared();
+    for (let i = 0; i < 30; i++) {
+      f.t += 100;
+      r.heard(false);
+    }
+    await f.settle();
+    expect(f.suspends).toBe(0);
+    r.scriptUp();
+    f.t += QUIET_MS - 1;
+    r.heard(false);
+    await f.settle();
+    expect(f.suspends).toBe(0);
+    f.t += 2;
+    r.heard(false);
+    await f.settle();
+    expect(f.suspends).toBe(1);
+    expect(r.verdict).toBe("works");
+  });
+
+  it("never stops the output while a microphone is open or opening", async () => {
+    const f = fake();
+    let mic = true;
+    f.inputBusy = () => mic;
+    const r = createReclaim(f);
+    f.underrun(5);
+    await bootGoesQuiet(f, r); // a listening script resumed at boot
+    expect(f.suspends).toBe(0);
+    r.scriptCleared();
+    r.scriptUp();
+    for (let i = 0; i < 50; i++) {
+      f.t += 100;
+      r.heard(false); // silent, but the microphone is open
+    }
+    await f.settle();
+    expect(f.suspends).toBe(0);
+    // Closed: quiet counts from then.
+    mic = false;
+    f.t += 100;
+    r.heard(false);
+    await f.settle();
+    expect(f.suspends).toBe(0);
+    f.t += QUIET_MS;
+    r.heard(false);
+    await f.settle();
+    expect(f.suspends).toBe(1);
+  });
+
+  it("lets the change go when the next script plays at once", async () => {
+    const f = fake();
+    const r = createReclaim(f);
+    await bootGoesQuiet(f, r);
+    f.underrun(5);
+    r.scriptCleared();
+    r.scriptUp();
+    for (let i = 0; i * 100 <= AFTER_CHANGE_MS + 100; i++) {
+      f.t += 100;
+      r.heard(true);
+    }
+    for (let i = 0; i < 20; i++) {
+      f.t += 1000;
+      r.heard(false);
+    }
+    await f.settle();
+    expect(f.suspends).toBe(0);
+  });
+
+  it("offers a restart when a touch does not bring the output back, and takes it away if it comes back", async () => {
+    const f = fake({ resumeWorks: false });
+    const lost: boolean[] = [];
+    f.lost = (g) => lost.push(g);
+    const g = globalThis as unknown as Record<string, unknown>;
+    const had = [g["addEventListener"], g["removeEventListener"]];
+    const handlers = new Map<string, () => void>();
+    g["addEventListener"] = (e: string, h: () => void) => void handlers.set(e, h);
+    g["removeEventListener"] = (e: string) => void handlers.delete(e);
+    try {
+      const r = createReclaim(f);
+      f.underrun(5);
+      r.scriptCleared();
+      f.t += QUIET_MS + 1;
+      r.heard(false);
+      for (let i = 0; i < 200 && f.stuckCalls.length === 0; i++) await f.step();
+      expect(f.stuckCalls).toEqual([true]);
+      // Waiting for a touch is not a failure: the browser may want one.
+      for (let i = 0; i < 100; i++) await f.step();
+      expect(lost).toEqual([]);
+      handlers.get("pointerdown")!();
+      const touched = f.t;
+      for (let i = 0; i < 100 && lost.length === 0; i++) await f.step();
+      expect(lost).toEqual([true]);
+      expect(f.t - touched).toBeGreaterThanOrEqual(LOST_AFTER_MS);
+      // The veil goes: it was asking for something that does not help.
+      expect(f.stuckCalls).toEqual([true, false]);
+      expect(f.lines.some((l) => l.includes("has to restart to get the sound back"))).toBe(true);
+      f.opts.resumeWorks = true;
+      await f.settle();
+      expect(lost).toEqual([true, false]);
+      expect(f.state()).toBe("running");
+      expect(r.busy).toBe(false);
+      expect(handlers.size).toBe(0);
+    } finally {
+      g["addEventListener"] = had[0];
+      g["removeEventListener"] = had[1];
+    }
   });
 
   it("measures after the restart has had time to find its level", async () => {
