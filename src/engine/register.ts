@@ -39,6 +39,8 @@ export interface RegisterEngineOptions {
   readonly onReady?: () => void;
   /** A script asked for an engine by name. */
   readonly onLoadEngine?: (name: string) => void;
+  /** A script started a poll, by its name (`amp_in_l`, `cpu_peak`, ...). */
+  readonly onStartPoll?: (name: string) => void;
   /**
    * Loads sound files into scsynth's buffers. Without it, `Buffer.read`
    * answers "no loader" rather than hanging — see src/engine/buffers.ts for
@@ -403,7 +405,12 @@ export function registerEngine(
   // errored. Every script with a level meter or a phase readout — glut,
   // mangl, otis, pedalboard, reels, takt — has had a dead meter.
   const pollIdx = (v: unknown): number => Math.trunc(Number(v ?? 0)) - 1;
-  registry.implement("start_poll", (idx) => toSclang("/poll/start", [pollIdx(idx)]));
+  registry.implement("start_poll", (idx) => {
+    toSclang("/poll/start", [pollIdx(idx)]);
+    // state.polls keeps the 1-based id Lua passes here.
+    const name = state.polls.find((p) => p.id === Math.trunc(Number(idx ?? 0)))?.name;
+    if (name !== undefined) opts.onStartPoll?.(name);
+  });
   registry.implement("stop_poll", (idx) => toSclang("/poll/stop", [pollIdx(idx)]));
   registry.implement("set_poll_time", (idx, dt) =>
     toSclang("/poll/time", [pollIdx(idx), Number(dt ?? 0)]),

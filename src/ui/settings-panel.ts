@@ -1154,7 +1154,9 @@ export function createSettingsPanel(opts: SettingsPanelOptions): SettingsPanel {
   inRow.append(inSelect);
   const inToggleRow = el("div", "sp-row");
   const inToggle = el("button", "sp-reset", "capture off");
-  inToggleRow.append(inToggle);
+  // ALLOWED, NOT OPEN: the microphone opens while a script listens to it,
+  // and closes with the script (main.ts, applyInputDevice).
+  inToggleRow.append(inToggle, el("span", "sp-sub", "opens only while a script listens"));
   const grantRow = el("div", "sp-row");
   const grantButton = el("button", "sp-reset", "allow the microphone");
   grantRow.append(grantButton);

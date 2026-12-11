@@ -65,18 +65,44 @@ describe("the page", () => {
 
   it("says it when a silent script's engine hears the input", () => {
     expect(main).toMatch(/verdict\?\.kind === "nothing-arrives" && engineHearsInput/);
-    expect(main).toMatch(/onLoadEngine: \(name\) => void \(engineHearsInput = engineReadsInput\(vfs, name\)\)/);
+    expect(main).toMatch(/engineHearsInput = engineReadsInput\(vfs, name\);\s*if \(engineHearsInput\) scriptListensNow\(\);/);
   });
 
   it("shows the looper's warning on the page too, not only in the log", () => {
-    expect(main).toMatch(/onWantsInput: \(\) => inputHint\(/);
+    expect(main).toMatch(/onWantsInput: \(\) => \{\s*scriptListensNow\(\);\s*inputHint\(/);
     expect(main).toMatch(/showInputNotice\(/);
   });
 
   it("forgets it with the script", () => {
     const clear = main.slice(main.indexOf('line.startsWith("# script clear")'), main.indexOf("rawLog(line);"));
     expect(clear).toMatch(/engineHearsInput = false/);
+    expect(clear).toMatch(/scriptListens = false/);
     expect(clear).toMatch(/getElementById\("input-notice"\)\?\.remove\(\)/);
+  });
+});
+
+// A phone whistled from the boot on, with no script loaded: the gear's
+// switch was on, so the microphone was open, and the monitor sent it
+// straight to the speaker beside it. The microphone now opens only while a
+// script listens, and closes with the script.
+describe("the microphone, open only while a script listens", () => {
+  const main = fs.readFileSync(path.join(__dirname, "..", "src", "main.ts"), "utf8");
+  const apply = main.slice(main.indexOf("const applyInputDevice = async"), main.indexOf("const scriptListensNow"));
+
+  it("is not opened with nothing listening, even with the switch on", () => {
+    expect(apply).toMatch(/if \(!settings\.audioInOn \|\| !scriptListens \|\| !audioContext \|\| !adcInput\) \{/);
+  });
+
+  it("closes an open that a cleared script or a later call overtook", () => {
+    expect(apply).toMatch(/if \(turn !== inputTurn \|\| !settings\.audioInOn \|\| !scriptListens\) \{\s*opened\.stop\(\);/);
+  });
+
+  it("closes with the script", () => {
+    expect(main).toMatch(/onScriptClear\.push\(\(\) => \{\s*if \(liveInput !== null\) void applyInputDevice\(\);/);
+  });
+
+  it("opens for a script that polls the input's level or pitch", () => {
+    expect(main).toMatch(/onStartPoll: \(name\) => \{\s*if \(\/\^\(amp\|pitch\)_in_\/\.test\(name\)\) scriptListensNow\(\);/);
   });
 });
 

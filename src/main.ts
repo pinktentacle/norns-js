@@ -206,6 +206,13 @@ let scriptIsLoaded = false;
 let saidInputIsOff = false;
 /** The loaded engine reads the audio input somewhere in its classes. */
 let engineHearsInput = false;
+/**
+ * The loaded script listens to the input: its engine reads it, softcut
+ * records it, or it polls its level or pitch. The microphone is open only
+ * then (and only when the gear allows it); a page with nothing listening
+ * has no microphone at all, so nothing can whistle through it.
+ */
+let scriptListens = false;
 /** How many `# script clear` have gone by, and who wants to hear the next. */
 let scriptClears = 0;
 /** more than one now: the latency reclaim and the download queue. */
@@ -218,6 +225,7 @@ const log = (line: string): void => {
     // says nothing about this one.
     saidInputIsOff = false;
     engineHearsInput = false;
+    scriptListens = false;
     document.getElementById("input-notice")?.remove();
     scriptClears++;
     for (const f of onScriptClear) f();
@@ -2032,28 +2040,43 @@ async function main(): Promise<void> {
     else log(`audio out: ${audioError}`);
   };
 
+  /** Counts the calls, so an open overtaken by a later call closes itself. */
+  let inputTurn = 0;
   const applyInputDevice = async (): Promise<void> => {
+    const turn = ++inputTurn;
     // ALWAYS STOPPED FIRST, even when turning it on with a new device: two
     // live capture streams into one input is two microphones summed, and
     // the second would be the only one anybody noticed.
+    const wasOpen = liveInput !== null;
     if (liveInput) {
       liveInput.stop();
       liveInput = null;
     }
-    if (!settings.audioInOn || !audioContext || !adcInput) {
-      if (settings.audioInOn && !adcInput) {
+    // ONLY WHILE A SCRIPT LISTENS. The gear's switch allows the microphone;
+    // the script decides when it is open. A phone whistled from the boot on
+    // with the switch on and no script at all: a microphone nobody listens
+    // to is only a way for the speaker to hear itself.
+    if (!settings.audioInOn || !scriptListens || !audioContext || !adcInput) {
+      if (settings.audioInOn && scriptListens && !adcInput) {
         audioError = "the mixer is not up; there is nowhere for an input to go";
       }
+      if (wasOpen) log(`audio in: closed — ${settings.audioInOn ? "no script listens to it" : "turned off"}`);
       return;
     }
     try {
-      liveInput = await openAudioInput({
+      const opened = await openAudioInput({
         context: audioContext,
         destination: adcInput,
         destinationInput: 1,
         deviceId: settings.audioIn,
         log: (l) => log(l),
       });
+      // The script went, or another call came, while the browser opened it.
+      if (turn !== inputTurn || !settings.audioInOn || !scriptListens) {
+        opened.stop();
+        return;
+      }
+      liveInput = opened;
       audioError = "";
     } catch (e) {
       const err = e as Error;
@@ -2064,6 +2087,17 @@ async function main(): Promise<void> {
       settings.setAudio({ inOn: false });
     }
   };
+
+  /** The loaded script listens: open the microphone, if the gear allows it. */
+  const scriptListensNow = (): void => {
+    if (scriptListens) return;
+    scriptListens = true;
+    void applyInputDevice();
+  };
+  // and closed with the script (`log` has put scriptListens back to false).
+  onScriptClear.push(() => {
+    if (liveInput !== null) void applyInputDevice();
+  });
 
   /**
    * A SCRIPT THAT LISTENS TO AN INPUT THAT IS OFF, said where it
@@ -5298,7 +5332,10 @@ async function main(): Promise<void> {
          * Once per script, because these call it per voice and per
          * channel — `oooooo` does it twelve times in one pass.
          */
-        onWantsInput: () => inputHint("records from the audio input", "a looper ships no sound of its own"),
+        onWantsInput: () => {
+          scriptListensNow();
+          inputHint("records from the audio input", "a looper ships no sound of its own");
+        },
         files: {
           vfs,
           paths: tapePaths,
@@ -5421,7 +5458,14 @@ async function main(): Promise<void> {
       callbacks: cb,
       log: (l) => log(l),
       // whether this engine can hear the input; see input-use.ts.
-      onLoadEngine: (name) => void (engineHearsInput = engineReadsInput(vfs, name)),
+      onLoadEngine: (name) => {
+        engineHearsInput = engineReadsInput(vfs, name);
+        if (engineHearsInput) scriptListensNow();
+      },
+      // a script following the input's level or pitch listens to it too.
+      onStartPoll: (name) => {
+        if (/^(amp|pitch)_in_/.test(name)) scriptListensNow();
+      },
       buffers: bufferLoader,
       soundData: createSoundData({
         vfs,

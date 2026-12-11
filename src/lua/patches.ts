@@ -126,6 +126,24 @@ export const LUA_PATCHES: readonly LuaPatch[] = [
       "20 Hz, left nmQuadroDubber and larc recording nothing (measured: 0.006 " +
       "against 0.72). The same on a norns, until a restart; nobody chose it",
   },
+  {
+    module: "core/state",
+    // state.lua:67 -- one line, see the note on the first state patch.
+    find: "  -- if previously-saved state.clock.midi_out is a number,",
+    replace:
+      "  -- norns-js: the monitor starts off. Here the input is a microphone" + "\n" +
+      "  -- beside the speaker, and at 0 dB the two whistle." + "\n" +
+      "  state.mix.monitor = -math.huge" + "\n" +
+      "  -- if previously-saved state.clock.midi_out is a number,",
+    why:
+      "a phone whistled from the boot on, with no script loaded, through " +
+      "every restart. state.lua:16 starts the monitor at 0 dB, the input " +
+      "straight to the output; on a norns the input is a line jack and the " +
+      "output headphones, here it is a microphone a few centimetres from the " +
+      "speaker, taken raw (no echo cancellation), and that is a Larsen loop " +
+      "(measured: 0.1 in, 0.1 out, no script). Every boot starts it off; " +
+      "raised on the MIX page, it holds until the next boot",
+  },
 ];
 
 /**

@@ -11,6 +11,16 @@
 // than discovering: the same microphone went from 1 channel at 48 kHz
 // processed to 2 channels at its native 44.1 kHz. The browser resamples on
 // the way in and scsynth never sees the device rate.
+//
+// ECHO CANCELLATION IS ASKED FOR NOW, the other two still refused. A phone
+// whistled through its own speaker (a Larsen loop): its microphone is a few
+// centimetres from the speaker, and an effect or an echo that plays the
+// input closes the loop. Telephone apps have no Larsen because they cancel
+// the speaker out of the microphone, and so does this. What it costs is
+// written above: the input can be ducked while the output sounds, and it
+// arrives processed and mono. Automatic gain and noise suppression stay
+// off: the first is a compressor and the second a gate, and neither stops
+// a Larsen.
 
 export interface AudioInputOptions {
   /** Where the samples go. crone's worklet node, whose input 1 is the adc. */
@@ -26,7 +36,7 @@ export interface AudioInputOptions {
    */
   readonly destinationInput?: number;
   readonly context: AudioContext;
-  /** Ask for the browser's processing instead of refusing it. Default false. */
+  /** Ask for all of the browser's processing, gain and noise too. Default false: echo cancellation only. */
   readonly processed?: boolean;
   /**
    * Which capture device, from `listAudioDevices`. Empty or absent is the
@@ -96,7 +106,7 @@ export async function openAudioInput(opts: AudioInputOptions): Promise<AudioInpu
     : {
         audio: {
           ...pick,
-          echoCancellation: false,
+          echoCancellation: true,
           autoGainControl: false,
           noiseSuppression: false,
         },
